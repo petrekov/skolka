@@ -1,5 +1,5 @@
 import { useEffect, useState, type CSSProperties } from 'react'
-import { music, sfx } from '../../audio/engine'
+import { music, setMusicVolume, sfx } from '../../audio/engine'
 import { mountainKing } from '../../audio/songs'
 import CertImg from './CertImg'
 import SideFire from './SideFire'
@@ -11,6 +11,7 @@ import './mikulas.css'
 const MUSIC_START = 52
 const MUSIC_END = 142
 const DANCE_SECONDS = MUSIC_END - MUSIC_START
+const DANCE_GAIN = 1.8 // zesílení nahrávky (vrcholy hlídá kompresor)
 
 // naměřené tempo nahrávky (čas v s → údery za minutu)
 const TEMPO: [number, number][] = [
@@ -123,8 +124,13 @@ export default function Dance({ onDone }: StationProps) {
     // načíst všechny pózy předem, ať se při změně nebliká
     for (const p of POSES) new Image().src = `/img/cert/${p.img}.webp`
     // podkres před startem: tichý plíživý začátek stejné skladby
-    music.play(mountainKing, { key: 'grieg' })
-    return () => music.stop()
+    // tanec hraje hlasitěji (nahrávka má tichý úvod)
+    setMusicVolume(0.95)
+    music.play(mountainKing, { key: 'grieg', gain: DANCE_GAIN })
+    return () => {
+      music.stop()
+      setMusicVolume(0.55)
+    }
   }, [])
 
   // takt se bere přímo z přehrávané hudby
@@ -157,7 +163,7 @@ export default function Dance({ onDone }: StationProps) {
 
   const start = () => {
     setBeat(0)
-    music.play(mountainKing, { key: 'grieg', start: MUSIC_START })
+    music.play(mountainKing, { key: 'grieg', start: MUSIC_START, gain: DANCE_GAIN })
     setPhase('wait')
   }
 

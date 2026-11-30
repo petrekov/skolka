@@ -241,12 +241,12 @@ class Player {
   private virtualStart = 0
 
   /** `file`: nahrávka /audio/<key>.mp3 (od `start` sekund); když chybí, hraje syntéza `song`. */
-  play(song: Song, file?: { key: string; start?: number }) {
+  play(song: Song, file?: { key: string; start?: number; gain?: number }) {
     this.stop()
     const c = audio()
     this.bus = c.createGain()
     this.bus.gain.setValueAtTime(0.0001, c.currentTime)
-    this.bus.gain.exponentialRampToValueAtTime(1, c.currentTime + 0.4)
+    this.bus.gain.exponentialRampToValueAtTime(file?.gain ?? 1, c.currentTime + 0.4)
     this.bus.connect(musicBus)
     const myBus = this.bus
     this.virtualStart = file?.start ?? 0
