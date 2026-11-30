@@ -6,53 +6,65 @@ import CertImg from './CertImg'
 import type { StationProps } from './MikulasGame'
 import './mikulas.css'
 
-const TREATS = ['bonbony', 'jablicka', 'hvezda', 'darky', 'bonbony', 'jablicka', 'hvezda', 'darky']
-const pic = (n: string) => `/img/dopis/${n}.webp`
+// Finále: Lucifer prohlásí děti za své čestné čertíky. Hraje celý kankán.
+const LINES = [
+  'Prokázali jste, že na to máte!',
+  'Od dnešního dne jste moji čestní čertíci.',
+  'Další úkoly najdete v dopisech ve třídě.',
+]
+const DANCE = ['nahoru', 'skok', 'tocime', 'mavej', 'rohy', 'netopyr']
+const BEAT_MS = 60000 / 90 // polovina tempa kankánu (~180 BPM)
 
 export default function Finale(_: StationProps) {
   const [beat, setBeat] = useState(0)
+
   useEffect(() => {
     sfx.tada()
     music.play(finalePolka, { key: 'tanec' })
-    const t = setInterval(() => setBeat((b) => b + 1), 60000 / finalePolka.bpm)
+    for (const p of DANCE) new Image().src = `/img/cert/${p}.webp`
+    const t = setInterval(() => setBeat((b) => b + 1), BEAT_MS)
     return () => {
       clearInterval(t)
       music.stop()
     }
   }, [])
 
+  // každé 2 doby jiná taneční póza, na lichou dobu poskok
+  const pose = DANCE[Math.floor(beat / 2) % DANCE.length]
+  const hop = beat % 2 === 1
+
   return (
-    <div className="layer center" style={{ gap: '2vmin' }}>
-      <Snow />
-      {TREATS.map((t, i) => (
-        <img
-          key={i}
-          src={pic(t)}
-          alt=""
+    <div className="layer center hell-bg finale">
+      <Snow count={110} opacity={0.95} color="#ffd36a" rise />
+
+      <div className="finale-head">
+        <img className="finale-star" src="/img/ui/star.webp" alt="" draggable={false} />
+        <h1 className="title done-badge">Zvládli jste to!</h1>
+      </div>
+
+      <div className="letter scroll short finale-scroll">
+        {LINES.map((l, i) => (
+          <p key={i} className={'letter-line' + (i === 0 ? ' hello' : '')} style={{ animationDelay: `${0.6 + i * 0.8}s` }}>
+            {l}
+          </p>
+        ))}
+        <p className="letter-line sign" style={{ animationDelay: `${0.6 + LINES.length * 0.8}s` }}>
+          — Lucifer, vládce pekel
+        </p>
+      </div>
+
+      <img className="lucifer-jump" src="/img/ui/lucifer-skok.webp" alt="Lucifer" draggable={false} />
+
+      <div className="finale-cert">
+        <CertImg
+          pose={pose}
           style={{
-            position: 'absolute',
-            width: '10vmin',
-            left: `${6 + ((i * 37) % 88)}%`,
-            top: `${10 + ((i * 53) % 70)}%`,
-            animation: `floaty ${2.5 + (i % 3) * 0.6}s ease-in-out ${-i * 0.4}s infinite`,
-            opacity: 0.85,
+            transform: hop ? 'translateY(-8%) rotate(4deg)' : 'rotate(-4deg)',
+            transition: 'transform 0.2s cubic-bezier(.34,1.5,.64,1)',
+            transformOrigin: '50% 100%',
           }}
         />
-      ))}
-      <h1 className="title done-badge" style={{ position: 'relative' }}>
-        Hurá! Čert vrátil košík!
-      </h1>
-      <div style={{ position: 'relative', display: 'flex', alignItems: 'flex-end', gap: '4vmin' }}>
-        <img src={pic('mikulas')} alt="" style={{ height: '40vmin', animation: 'floaty 3s ease-in-out 0s infinite' }} />
-        <div style={{ width: '30vmin', height: '40vmin' }}>
-          <CertImg pose="mavej" style={{ transform: `rotate(${beat % 2 ? 5 : -5}deg)`, transition: 'transform 0.3s' }} />
-        </div>
-        <img src={pic('kosik')} alt="" style={{ height: '26vmin', animation: 'floaty 3s ease-in-out -1.5s infinite' }} />
-        <img src={pic('andel')} alt="" style={{ height: '30vmin', animation: 'floaty 3s ease-in-out -0.7s infinite' }} />
       </div>
-      <p className="subtitle" style={{ position: 'relative' }}>
-        Jste moc šikovné děti!
-      </p>
     </div>
   )
 }

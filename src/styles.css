@@ -102,9 +102,9 @@ button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-family: 'Almendra', 'Cinzel Decorative', serif;
-  font-size: clamp(22px, 4.4vmin, 62px);
-  font-weight: 700;
+  font-family: 'Cinzel', 'Cinzel Decorative', serif;
+  font-size: clamp(20px, 3.9vmin, 56px);
+  font-weight: 900;
   line-height: 1;
   letter-spacing: 0.02em;
   white-space: nowrap;
@@ -296,9 +296,9 @@ button {
   width: clamp(170px, 24vmin, 320px);
   aspect-ratio: 753 / 344;
   padding: 0 12% 1.5%;
-  font-family: 'Almendra', serif;
-  font-weight: 700;
-  font-size: clamp(15px, 2.4vmin, 30px);
+  font-family: 'Cinzel', serif;
+  font-weight: 900;
+  font-size: clamp(14px, 2.1vmin, 26px);
   white-space: nowrap;
   color: #eaffea;
   text-shadow: 0 1px 0 #063a10, 0 0 6px #000;

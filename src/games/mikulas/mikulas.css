@@ -401,3 +401,55 @@
     transform: translateY(0) scale(1, 1);
   }
 }
+
+/* ---------- finále ---------- */
+.finale {
+  flex-direction: column;
+  gap: 2vmin;
+}
+.finale-head {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 2vmin;
+  margin-left: 22vmin;
+  margin-right: 22vmin;
+}
+.finale-star {
+  height: 15vmin;
+  filter: drop-shadow(0 0 3vmin rgba(255, 210, 80, 0.9));
+  animation:
+    popIn 0.8s ease-out both,
+    starSpin 3s ease-in-out 0.8s infinite;
+}
+@keyframes starSpin {
+  0%,
+  100% {
+    transform: rotate(-8deg) scale(1);
+  }
+  50% {
+    transform: rotate(8deg) scale(1.1);
+  }
+}
+.hell-bg .letter.finale-scroll {
+  width: min(54vw, 96vh);
+  margin: 0 22vmin;
+  z-index: 2;
+}
+.finale-cert {
+  position: absolute;
+  right: 11vmin;
+  bottom: 2vmin;
+  width: 30vmin;
+  height: 48vmin;
+  z-index: 3;
+  filter: drop-shadow(0 0 2vmin rgba(255, 140, 40, 0.5));
+}
+
+/* všechny texty na papyru na střed */
+.letter.scroll .letter-line,
+.letter.scroll .letter-line.quest,
+.letter.scroll .letter-line.sign {
+  text-align: center;
+}
