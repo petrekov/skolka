@@ -10,7 +10,6 @@ import './mikulas.css'
 const LINES = [
   'Prokázali jste, že na to máte!',
   'Od dnešního dne jste moji čestní čertíci.',
-  'Další úkoly najdete v dopisech ve třídě.',
 ]
 const DANCE = ['nahoru', 'skok', 'tocime', 'mavej', 'rohy', 'netopyr']
 const BEAT_MS = 60000 / 90 // polovina tempa kankánu (~180 BPM)

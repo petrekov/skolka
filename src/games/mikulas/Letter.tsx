@@ -21,7 +21,6 @@ const PAGES: string[][] = [
     'Zjistěte, proč {cert|čert}, {andel|anděl} a {mikulas|Mikuláš} chodí po zemi.',
     '## Úkol druhý',
     'Rozfoukejte pravý čertovský {ohen|oheň}! Je tak horký, že by celá školka shořela – proto ho foukejte do mé kouzelné {tabule|tabule}.',
-    'Další úkoly najdete v dopisech ve třídě.',
     '— Lucifer, vládce pekel',
   ],
 ]
