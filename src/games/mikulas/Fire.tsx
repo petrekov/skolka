@@ -92,7 +92,7 @@ export default function Fire({ onDone }: StationProps) {
   const start = () => {
     st.current.t = 0
     st.current.nextGust = 0.6
-    // kouzelný valčík (stejný jako u lektvaru), zrychluje s rozhořívajícím se ohněm
+    // kouzelný valčík, zrychluje s rozhořívajícím se ohněm
     music.play(magicWaltz)
     music.setTempo(0.85)
     setPhase('blow')

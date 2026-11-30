@@ -11,9 +11,7 @@ Webové minihry pro interaktivní tabuli (děti 5 let). React + Vite, nasazeno n
 3. **Zpráva od Lucifera** – už je mu teplo, radostí skáče a zve děti k tanci.
 4. **Tanec s čertem** – 1,5 min na Griegova Krále hor: začne pomalu, s hudbou zrychlují
    i pózy a na konci je chaos (pózy se střídají podle naměřeného tempa nahrávky).
-5. **Míchání lektvaru** – děti krouží rukama po tabuli (nebo ve vzduchu a učitelka zapne
-   „Míchat samo“). Lektvar mění barvu, přísady se rozpouštějí.
-6. **Finále**.
+5. **Finále** – Lucifer prohlásí děti za své čestné čertíky.
 
 Zvuk se rozjede po prvním dotyku tabule (prohlížeče jinak hudbu nepustí).
 
@@ -29,8 +27,7 @@ node scripts/slice-sheet.mjs assets-src/arch.png public/img/dopis 4x3 jmeno1,jme
 ```
 (mřížka může být i nepravidelná, např. `2,4,2`; `blobs:3` najde 3 samostatné postavy, i když se
 překrývají; `MAX_SIDE=1600` pro větší výstup; `HOLE_MIN_AREA=150 HOLE_PURITY=0.15` zprůhlední
-i malé bílé mezery mezi rukou a tělem). Kotlík má otvor vybarvený #00FF00 a
-`node scripts/chroma-hole.mjs public/img/ui/kotel.webp` z něj udělá průhlednou díru a vypíše její rozměry.
+i malé bílé mezery mezi rukou a tělem).
 
 ### Hudba
 Nahrávky v `public/audio/` jsou volné dílo (public domain) z Wikimedia Commons:

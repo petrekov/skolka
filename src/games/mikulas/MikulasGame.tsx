@@ -3,7 +3,6 @@ import { isMuted, music, setMuted, unlockAudio } from '../../audio/engine'
 import Letter from './Letter'
 import Dance from './Dance'
 import Fire from './Fire'
-import Cauldron from './Cauldron'
 import Finale from './Finale'
 import LuciferMessage from './LuciferMessage'
 
@@ -14,7 +13,6 @@ const STATIONS = [
   { name: 'Oheň', C: Fire },
   { name: 'Zpráva', C: LuciferMessage },
   { name: 'Tanec', C: Dance },
-  { name: 'Lektvar', C: Cauldron },
   { name: 'Konec', C: Finale },
 ]
 
