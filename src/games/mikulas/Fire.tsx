@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { music, sfx } from '../../audio/engine'
-import { ambient, fireDrums } from '../../audio/songs'
+import { ambient, magicWaltz } from '../../audio/songs'
 import { useCanvasLoop } from '../../components/useCanvasLoop'
 import { FireSim } from './fireSim'
 import type { StationProps } from './MikulasGame'
@@ -92,8 +92,8 @@ export default function Fire({ onDone }: StationProps) {
   const start = () => {
     st.current.t = 0
     st.current.nextGust = 0.6
-    // Offenbachův kankán (public/audio/tanec.mp3) od 1:07 – jeho závěr přijde s plným ohněm
-    music.play(fireDrums, { key: 'tanec', start: 67 })
+    // kouzelný valčík (stejný jako u lektvaru), zrychluje s rozhořívajícím se ohněm
+    music.play(magicWaltz)
     music.setTempo(0.85)
     setPhase('blow')
   }

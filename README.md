@@ -7,7 +7,7 @@ Webové minihry pro interaktivní tabuli (děti 5 let). React + Vite, nasazeno n
 1. **Dopis od Lucifera** – uvítací dopis pro třídu Chobotniček na ohořelém papyru (2 stránky).
    Některá slova jsou obrázky, dotykem se ukáže slovo. V pozadí tichý ambient.
 2. **Rozfoukání čertovského ohně** – 40 s, oheň v pekelném ohništi se postupně rozhoří
-   (děti foukají do tabule, nic se neměří). Hudba: závěr Offenbachova kankánu.
+   (děti foukají do tabule, nic se neměří). Hudba: kouzelný valčík, zrychluje s ohněm.
 3. **Zpráva od Lucifera** – už je mu teplo, radostí skáče a zve děti k tanci.
 4. **Tanec s čertem** – 1,5 min na Griegova Krále hor: začne pomalu, s hudbou zrychlují
    i pózy a na konci je chaos (pózy se střídají podle naměřeného tempa nahrávky).
