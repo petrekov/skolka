@@ -112,7 +112,7 @@ export default function Letter({ onDone }: StationProps) {
       </div>
       <img className="peek-lucifer" src="/img/ui/lucifer.webp" alt="Lucifer" draggable={false} />
       <button className="big-btn next-btn" onClick={() => (last ? onDone() : turn(page + 1))}>
-        {last ? 'Jdeme na to! ▶' : 'Další stránka ▶'}
+        {last ? 'Jdeme na to!' : 'Další stránka'}
       </button>
     </div>
   )

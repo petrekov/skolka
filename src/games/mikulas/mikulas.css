@@ -36,8 +36,7 @@
 .progress > b {
   position: absolute;
   top: 50%;
-  font-size: 5vmin;
-  transform: translate(-50%, -55%);
+  transform: translate(-50%, -52%);
   transition: left 0.3s linear;
   filter: drop-shadow(0 0 0.6vmin rgba(255, 160, 40, 0.9));
 }
@@ -333,4 +332,72 @@
   left: 9%;
   right: 9%;
   bottom: 6%;
+}
+
+.dance-stage.chaos {
+  animation: chaosShake 0.18s linear infinite, chaosHue 1.2s linear infinite;
+}
+@keyframes chaosShake {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(-0.6vmin, 0.4vmin);
+  }
+  50% {
+    transform: translate(0.5vmin, -0.5vmin);
+  }
+  75% {
+    transform: translate(-0.4vmin, -0.3vmin);
+  }
+}
+@keyframes chaosHue {
+  from {
+    filter: hue-rotate(0deg) brightness(1.1);
+  }
+  to {
+    filter: hue-rotate(360deg) brightness(1.1);
+  }
+}
+.pose-label.chaos {
+  animation: popIn 0.25s ease-out both, chaosShake 0.2s linear infinite;
+}
+.progress > b img {
+  display: block;
+  height: 9vmin;
+}
+
+.hell-bg .letter.short {
+  width: min(62vw, 110vh);
+  aspect-ratio: 16 / 9;
+}
+.lucifer-jump {
+  position: absolute;
+  left: 1vmin;
+  bottom: -4vmin;
+  height: 68vmin;
+  z-index: 3;
+  pointer-events: none;
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 0 2vmin rgba(255, 120, 40, 0.6));
+  animation: luciferJump 2.2s cubic-bezier(0.3, 0, 0.4, 1) infinite;
+}
+@keyframes luciferJump {
+  0%,
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  12% {
+    transform: translateY(0) scale(1.06, 0.92);
+  }
+  40% {
+    transform: translateY(-14vmin) scale(0.97, 1.04) rotate(-3deg);
+  }
+  62% {
+    transform: translateY(0) scale(1.05, 0.94);
+  }
+  72% {
+    transform: translateY(0) scale(1, 1);
+  }
 }

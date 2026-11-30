@@ -51,7 +51,7 @@ export default function Finale(_: StationProps) {
         <img src={pic('andel')} alt="" style={{ height: '30vmin', animation: 'floaty 3s ease-in-out -0.7s infinite' }} />
       </div>
       <p className="subtitle" style={{ position: 'relative' }}>
-        Jste moc šikovné děti! <span className="emoji">⭐</span>
+        Jste moc šikovné děti!
       </p>
     </div>
   )

@@ -1,60 +1,123 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import { music, sfx } from '../../audio/engine'
-import { devilPolka } from '../../audio/songs'
+import { mountainKing } from '../../audio/songs'
 import CertImg from './CertImg'
 import SideFire from './SideFire'
 import type { StationProps } from './MikulasGame'
 import './mikulas.css'
 
-const DANCE_SECONDS = 90
-// Kankán (public/audio/tanec.mp3) má ~180 BPM; čert se hýbe na každou druhou dobu.
-const BPM = 90
+// Hudba: Grieg – V jeskyni krále hor (public/audio/grieg.mp3). Skladba sama zrychluje,
+// tanec bere úsek 0:52–2:22 (90 s): začne pomalu, graduje a na konci je chaos.
+const MUSIC_START = 52
+const MUSIC_END = 142
+const DANCE_SECONDS = MUSIC_END - MUSIC_START
+
+// naměřené tempo nahrávky (čas v s → údery za minutu)
+const TEMPO: [number, number][] = [
+  [50, 105],
+  [60, 115],
+  [70, 122],
+  [80, 135],
+  [90, 145],
+  [97, 165],
+  [105, 175],
+  [115, 190],
+  [125, 205],
+  [142, 215],
+]
+function bpmAt(t: number) {
+  if (t <= TEMPO[0][0]) return TEMPO[0][1]
+  for (let i = 1; i < TEMPO.length; i++)
+    if (t <= TEMPO[i][0]) {
+      const [t0, b0] = TEMPO[i - 1]
+      const [t1, b1] = TEMPO[i]
+      return b0 + ((b1 - b0) * (t - t0)) / (t1 - t0)
+    }
+  return TEMPO[TEMPO.length - 1][1]
+}
+
+// počet dob od začátku tance v daném čase hudby
+const DT = 0.05
+const BEATS: number[] = [0]
+for (let t = MUSIC_START; t < MUSIC_END + 5; t += DT) BEATS.push(BEATS[BEATS.length - 1] + (bpmAt(t) / 60) * DT)
+function beatAt(t: number) {
+  const i = Math.max(0, Math.min(BEATS.length - 2, (t - MUSIC_START) / DT))
+  const k = Math.floor(i)
+  return BEATS[k] + (BEATS[k + 1] - BEATS[k]) * (i - k)
+}
+function timeOfBeat(b: number) {
+  let t = MUSIC_START
+  while (t < MUSIC_END && beatAt(t) < b) t += 0.1
+  return t
+}
+
+// kolik dob drží čert jednu pózu podle toho, jak daleko je hudba (0–1)
+const beatsPerPose = (p: number) => (p < 0.2 ? 12 : p < 0.4 ? 8 : p < 0.6 ? 6 : p < 0.75 ? 4 : p < 0.88 ? 2 : 1)
+
+// dopředu spočítaný rozpis: na které době začíná každá další póza
+const CHANGES: number[] = (() => {
+  const total = beatAt(MUSIC_END)
+  const out = [0]
+  let b = 0
+  while (b < total) {
+    b += beatsPerPose((timeOfBeat(b) - MUSIC_START) / DANCE_SECONDS)
+    out.push(b)
+  }
+  return out
+})()
 
 // Pohyb obrázku do rytmu (sudá/lichá doba).
 type Move = 'bounce' | 'flip' | 'wobble' | 'pulse' | 'squat' | 'jump' | 'flap'
-function moveStyle(m: Move, odd: boolean): CSSProperties {
-  const t = (x: string) => ({ transform: x })
+function moveTransform(m: Move, odd: boolean): string {
   switch (m) {
     case 'bounce':
-      return t(odd ? 'translateY(-3%)' : 'none')
+      return odd ? 'translateY(-3%)' : ''
     case 'flip':
-      return t(`scaleX(${odd ? -1 : 1}) translateY(${odd ? '-2%' : '0'})`)
+      return `scaleX(${odd ? -1 : 1}) translateY(${odd ? '-2%' : '0'})`
     case 'wobble':
-      return t(`rotate(${odd ? 6 : -6}deg)`)
+      return `rotate(${odd ? 6 : -6}deg)`
     case 'pulse':
-      return t(`scale(${odd ? 1.07 : 1})`)
+      return `scale(${odd ? 1.07 : 1})`
     case 'squat':
-      return t(odd ? 'scaleY(0.9)' : 'none')
+      return odd ? 'scaleY(0.9)' : ''
     case 'jump':
-      return t(odd ? 'translateY(-12%)' : 'none')
+      return odd ? 'translateY(-12%)' : ''
     case 'flap':
-      return t(`scaleX(${odd ? 1.08 : 0.96}) rotate(${odd ? 3 : -3}deg)`)
+      return `scaleX(${odd ? 1.08 : 0.96}) rotate(${odd ? 3 : -3}deg)`
   }
 }
 
-// Obrázky: public/img/cert/<img>.webp (z archu assets-src/cert-pozy.png)
-export const POSES: { label: string; icon: string; img: string; move: Move }[] = [
-  { label: 'Ruce nahoru!', icon: '🙌', img: 'nahoru', move: 'bounce' },
-  { label: 'Dupej!', icon: '🐾', img: 'dupej', move: 'flip' },
-  { label: 'Čertí rohy!', icon: '😈', img: 'rohy', move: 'wobble' },
-  { label: 'Tleskáme!', icon: '👏', img: 'tleskej', move: 'pulse' },
-  { label: 'Vrtíme ocáskem!', icon: '😜', img: 'ocasek', move: 'wobble' },
-  { label: 'Na jedné noze!', icon: '🦩', img: 'noha', move: 'wobble' },
-  { label: 'Strašíme: BÚ!', icon: '👻', img: 'bu', move: 'pulse' },
-  { label: 'Dřepy!', icon: '⬇️', img: 'drep', move: 'squat' },
-  { label: 'Mávej!', icon: '👋', img: 'mavej', move: 'wobble' },
-  { label: 'Skáčeme!', icon: '🦘', img: 'skok', move: 'jump' },
-  { label: 'Letí netopýr!', icon: '🦇', img: 'netopyr', move: 'flap' },
-  { label: 'Točíme se!', icon: '🌀', img: 'tocime', move: 'flip' },
+// Obrázky: public/img/cert/<img>.webp
+export const POSES: { label: string; img: string; move: Move }[] = [
+  { label: 'Ruce nahoru!', img: 'nahoru', move: 'bounce' },
+  { label: 'Dupej!', img: 'dupej', move: 'flip' },
+  { label: 'Čertí rohy!', img: 'rohy', move: 'wobble' },
+  { label: 'Tleskáme!', img: 'tleskej', move: 'pulse' },
+  { label: 'Vrtíme ocáskem!', img: 'ocasek', move: 'wobble' },
+  { label: 'Na jedné noze!', img: 'noha', move: 'wobble' },
+  { label: 'Strašíme: BÚ!', img: 'bu', move: 'pulse' },
+  { label: 'Dřepy!', img: 'drep', move: 'squat' },
+  { label: 'Mávej!', img: 'mavej', move: 'wobble' },
+  { label: 'Skáčeme!', img: 'skok', move: 'jump' },
+  { label: 'Letí netopýr!', img: 'netopyr', move: 'flap' },
+  { label: 'Točíme se!', img: 'tocime', move: 'flip' },
 ]
 
+// prvních 12 póz popořadě, pak pseudonáhodně (nikdy dvakrát stejná za sebou)
+const ORDER: number[] = []
+for (let n = 0; n < CHANGES.length + 1; n++) {
+  if (n < POSES.length) ORDER.push(n)
+  else {
+    const r = Math.abs((Math.sin(n * 12.9898) * 43758.5453) % 1)
+    const pick = Math.floor(r * (POSES.length - 1))
+    const prev = ORDER[n - 1]
+    ORDER.push(pick >= prev ? pick + 1 : pick)
+  }
+}
+
 export default function Dance({ onDone }: StationProps) {
-  const [phase, setPhase] = useState<'ready' | 'dance' | 'done'>('ready')
+  const [phase, setPhase] = useState<'ready' | 'wait' | 'dance' | 'done'>('ready')
   const [beat, setBeat] = useState(0)
-  const [slow, setSlow] = useState(true)
-  const beatsPerPose = slow ? 12 : 6
-  const beatMs = 60000 / BPM
-  const elapsed = (beat * beatMs) / 1000
 
   useEffect(() => {
     // načíst všechny pózy předem, ať se při změně nebliká
@@ -62,55 +125,79 @@ export default function Dance({ onDone }: StationProps) {
     return () => music.stop()
   }, [])
 
+  // takt se bere přímo z přehrávané hudby
   useEffect(() => {
-    if (phase !== 'dance') return
-    const t = setInterval(() => setBeat((b) => b + 1), beatMs)
-    return () => clearInterval(t)
-  }, [phase, beatMs])
-
-  useEffect(() => {
-    if (phase === 'dance' && elapsed >= DANCE_SECONDS) {
-      music.stop()
-      sfx.tada()
-      setPhase('done')
+    if (phase !== 'wait' && phase !== 'dance') return
+    let raf = 0
+    let last = -1
+    const loop = () => {
+      const t = music.position
+      if (t !== null && t >= MUSIC_START - 1) {
+        if (t >= MUSIC_END) {
+          music.stop()
+          sfx.tada()
+          setPhase('done')
+          return
+        }
+        const b = Math.floor(beatAt(Math.max(MUSIC_START, t)))
+        if (b !== last) {
+          last = b
+          setBeat(b)
+          setPhase('dance')
+          music.setTempo(bpmAt(t) / 105) // jen pro syntézu, když chybí nahrávka
+        }
+      }
+      raf = requestAnimationFrame(loop)
     }
-  }, [phase, elapsed])
-
-  // jiskřička a "pop" při každé nové póze
-  const poseNo = Math.floor(beat / beatsPerPose)
-  useEffect(() => {
-    if (phase === 'dance' && poseNo > 0) sfx.sparkle()
-  }, [poseNo, phase])
+    raf = requestAnimationFrame(loop)
+    return () => cancelAnimationFrame(raf)
+  }, [phase])
 
   const start = () => {
     setBeat(0)
-    music.play(devilPolka, { key: 'tanec' })
-    setPhase('dance')
+    music.play(mountainKing, { key: 'grieg', start: MUSIC_START })
+    setPhase('wait')
   }
 
-  const poseIdx = Math.floor(beat / beatsPerPose) % POSES.length
-  const pose = POSES[poseIdx]
-  const shown = phase === 'dance' ? pose : phase === 'done' ? POSES[0] : POSES[8]
-  const pct = Math.min(100, (elapsed / DANCE_SECONDS) * 100)
-  const beatsLeft = beatsPerPose - (beat % beatsPerPose)
-  const next = POSES[(poseIdx + 1) % POSES.length]
+  let poseNo = 0
+  while (poseNo + 1 < CHANGES.length && CHANGES[poseNo + 1] <= beat) poseNo++
+  const span = CHANGES[poseNo + 1] - CHANGES[poseNo]
+  const beatsLeft = CHANGES[poseNo + 1] - beat
+  const pose = POSES[ORDER[poseNo]]
+  const next = POSES[ORDER[poseNo + 1]]
+  const pct = Math.min(100, (beat / CHANGES[CHANGES.length - 1]) * 100)
+  const chaos = span <= 2
   const odd = beat % 2 === 1
+  const dancing = phase === 'dance'
+
+  // jiskřička při každé nové póze (v chaosu už ne, to by bylo moc)
+  useEffect(() => {
+    if (dancing && poseNo > 0 && !chaos) sfx.sparkle()
+  }, [poseNo, dancing, chaos])
+
+  const shown = dancing ? pose : phase === 'done' ? POSES[0] : POSES[8]
+  const transform = [moveTransform(shown.move, dancing && odd), dancing && chaos ? `rotate(${odd ? 10 : -10}deg)` : ''].join(' ').trim() || 'none'
+  const imgStyle: CSSProperties = {
+    transform,
+    transition: `transform ${chaos ? 0.12 : 0.22}s cubic-bezier(.34,1.5,.64,1)`,
+    transformOrigin: '50% 100%',
+  }
 
   return (
     <div className="layer">
-      <div className={'dance-stage' + (phase === 'dance' && odd ? ' beat' : '')}>
+      <div className={'dance-stage' + (dancing && odd ? ' beat' : '') + (dancing && chaos ? ' chaos' : '')}>
         <div className="dance-light" style={{ left: '10%' }} />
         <div className="dance-light" style={{ right: '10%', animationDelay: '-2s' }} />
       </div>
-      <SideFire side="left" beat={phase === 'dance' ? beat : -1} />
-      <SideFire side="right" beat={phase === 'dance' ? beat : -1} />
+      <SideFire side="left" beat={dancing ? beat : -1} />
+      <SideFire side="right" beat={dancing ? beat : -1} />
 
-      {phase === 'dance' && (
+      {dancing && (
         <>
-          <div key={poseIdx} className="pose-label title">
-            {pose.label}
+          <div key={poseNo} className={'pose-label title' + (chaos ? ' chaos' : '')}>
+            {span === 1 ? 'Rychle, rychle!' : pose.label}
           </div>
-          {beatsLeft <= 4 && elapsed + (beatsLeft * beatMs) / 1000 < DANCE_SECONDS && (
+          {span >= 6 && beatsLeft <= 3 && poseNo + 2 < CHANGES.length && (
             <div className="next-pose">
               <span>Pozor, teď!</span>
               <CertImg pose={next.img} />
@@ -120,52 +207,41 @@ export default function Dance({ onDone }: StationProps) {
       )}
 
       <div className="dance-cert">
-        <div key={phase === 'dance' ? poseIdx : phase} className="pose-pop">
-          <CertImg pose={shown.img} style={{ ...moveStyle(shown.move, phase !== 'ready' && beat % 2 === 1), transition: 'transform 0.22s cubic-bezier(.34,1.5,.64,1)', transformOrigin: '50% 100%' }} />
+        <div key={dancing ? poseNo : phase} className="pose-pop">
+          <CertImg pose={shown.img} style={imgStyle} />
         </div>
       </div>
 
-      {phase === 'ready' && (
+      {(phase === 'ready' || phase === 'wait') && (
         <div className="layer center" style={{ gap: '3vmin', justifyContent: 'flex-start', paddingTop: '5vmin' }}>
           <h1 className="title">Tancujeme s čertem!</h1>
-          <p className="subtitle">Dělejte všechno, co čert.</p>
+          <p className="subtitle">Dělejte všechno, co čert. Začneme pomalu…</p>
           <div style={{ flex: 1 }} />
           <div style={{ display: 'flex', gap: '3vmin', marginBottom: '6vmin', alignItems: 'center' }}>
-            <button className="big-btn" onClick={start}>
-              Tancovat ▶
+            <button className="big-btn" onClick={start} disabled={phase === 'wait'}>
+              {phase === 'wait' ? 'Ladíme…' : 'Tancovat'}
             </button>
           </div>
         </div>
       )}
 
-      {phase === 'dance' && (
-        <>
-          <div className="progress">
-            <i style={{ clipPath: `inset(0 ${100 - pct * 0.86 - 7}% 0 0)` }} />
-            <b className="emoji" style={{ left: `${7 + pct * 0.86}%` }}>
-              😈
-            </b>
-          </div>
-          <button
-            className={'pill-btn' + (false ? ' on' : '')}
-            onClick={() => setSlow((s) => !s)}
-            title="Jak dlouho drží čert jednu pózu"
-          >
-            {slow ? '🐢 pomalu' : '🐇 rychle'}
-          </button>
-        </>
+      {dancing && (
+        <div className="progress">
+          <i style={{ clipPath: `inset(0 ${100 - pct * 0.86 - 7}% 0 0)` }} />
+          <b style={{ left: `${7 + pct * 0.86}%` }}>
+            <img src="/img/ui/star.webp" alt="" />
+          </b>
+        </div>
       )}
 
       {phase === 'done' && (
         <>
           <div className="top-banner center">
-            <h1 className="title done-badge">
-              Výborně! <span className="emoji">🎉</span>
-            </h1>
+            <h1 className="title done-badge">Výborně!</h1>
             <p className="subtitle">Čert je celý udýchaný.</p>
           </div>
           <button className="big-btn next-btn" onClick={onDone}>
-            Dál ▶
+            Dál
           </button>
         </>
       )}

@@ -34,6 +34,7 @@ export function audio() {
 export function unlockAudio() {
   const c = audio()
   if (c.state !== 'running') void c.resume()
+  music.resumeIfBlocked()
 }
 
 export function setMuted(m: boolean) {
@@ -236,6 +237,8 @@ class Player {
   private bus: GainNode | null = null
   tempo = 1
   private el: HTMLAudioElement | null = null
+  private songStart = 0
+  private virtualStart = 0
 
   /** `file`: nahrávka /audio/<key>.mp3 (od `start` sekund); když chybí, hraje syntéza `song`. */
   play(song: Song, file?: { key: string; start?: number }) {
@@ -246,6 +249,7 @@ class Player {
     this.bus.gain.exponentialRampToValueAtTime(1, c.currentTime + 0.4)
     this.bus.connect(musicBus)
     const myBus = this.bus
+    this.virtualStart = file?.start ?? 0
     if (file) {
       tryFile(file.key).then((url) => {
         if (this.bus !== myBus) return
@@ -261,8 +265,25 @@ class Player {
     el.preload = 'auto'
     audio().createMediaElementSource(el).connect(this.bus!)
     el.currentTime = start
-    void el.play()
+    el.play().catch(() => {
+      /* prohlížeč čeká na první dotyk – spustí se v unlockAudio() */
+    })
     this.el = el
+  }
+
+  /** Nahrávka, kterou prohlížeč zablokoval (ještě nebyl dotyk), se spustí teď. */
+  resumeIfBlocked() {
+    if (this.el && this.el.paused) void this.el.play().catch(() => {})
+  }
+
+  /**
+   * Kde v hudbě právě jsme (sekundy v nahrávce, u syntézy od `start` + uběhlý čas).
+   * null = hudba ještě nezačala (nahrávka se načítá).
+   */
+  get position(): number | null {
+    if (this.el) return this.el.paused || this.el.readyState < 3 ? null : this.el.currentTime
+    if (this.song) return this.virtualStart + Math.max(0, audio().currentTime - this.songStart)
+    return null
   }
 
   /** Běží teď nahrávka (ne syntéza)? */
@@ -281,6 +302,7 @@ class Player {
       }
     this.step = 0
     this.nextTime = audio().currentTime + 0.1
+    this.songStart = this.nextTime
     this.timer = window.setInterval(() => this.tick(), 25)
     this.tick()
   }

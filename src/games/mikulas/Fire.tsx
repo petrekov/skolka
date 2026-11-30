@@ -89,8 +89,8 @@ export default function Fire({ onDone }: StationProps) {
   const start = () => {
     st.current.t = 0
     st.current.nextGust = 0.6
-    // závěr Griegova Krále hor (od 1:54), vrchol přijde s plným ohněm
-    music.play(fireDrums, { key: 'grieg', start: 114 })
+    // Offenbachův kankán (public/audio/tanec.mp3) od 1:07 – jeho závěr přijde s plným ohněm
+    music.play(fireDrums, { key: 'tanec', start: 67 })
     music.setTempo(0.85)
     setPhase('blow')
   }
@@ -117,7 +117,7 @@ export default function Fire({ onDone }: StationProps) {
         {phase === 'done' && (
           <>
             <h1 className="title done-badge">
-              Oheň v pekle hoří! <span className="emoji">🔥</span>
+              Oheň v pekle hoří!
             </h1>
             <p className="subtitle">Lucifer vám děkuje. To byl ale silný vítr!</p>
           </>
@@ -134,14 +134,14 @@ export default function Fire({ onDone }: StationProps) {
       {phase === 'blow' && (
         <div className="progress">
           <i style={{ clipPath: `inset(0 ${100 - pct * 0.86 - 7}% 0 0)` }} />
-          <b className="emoji" style={{ left: `${7 + pct * 0.86}%` }}>
-            🔥
+          <b style={{ left: `${7 + pct * 0.86}%` }}>
+            <img src="/img/ui/star.webp" alt="" />
           </b>
         </div>
       )}
       {phase === 'done' && (
         <button className="big-btn next-btn" onClick={onDone}>
-          Dál ▶
+          Dál
         </button>
       )}
     </div>

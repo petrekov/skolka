@@ -1,7 +1,8 @@
 // Rozstříhá arch obrázků na bílém pozadí na jednotlivé průhledné PNG.
 //
 //   node scripts/slice-sheet.mjs <arch.png> <cilova-slozka> <sloupce>x<radky> jmeno1,jmeno2,...
-//   (nebo místo mřížky počty v řádcích, např. 2,4,2)
+//   (nebo místo mřížky počty v řádcích, např. 2,4,2;
+//    nebo blobs:3 = najdi 3 největší souvislé postavy, i když se jejich obrysy vodorovně překrývají)
 //
 // Pozadí = bílé pixely spojené s okrajem archu (flood fill), takže bílé části uvnitř
 // obrázků (vousy, křídla) zůstanou neprůhledné. Mřížka se hledá podle prázdných pruhů.
@@ -14,7 +15,8 @@ if (!src || !outDir || !gridArg || !namesArg) {
   console.error('Použití: node scripts/slice-sheet.mjs arch.png public/img/dopis 4x3 a,b,c,...')
   process.exit(1)
 }
-const PER_ROW = gridArg.includes('x')
+const BLOBS = gridArg.startsWith('blobs:') ? Number(gridArg.slice(6)) : 0
+const PER_ROW = BLOBS ? [BLOBS] : gridArg.includes('x')
   ? (() => {
       const [c, r] = gridArg.split('x').map(Number)
       return Array(r).fill(c)
@@ -126,15 +128,61 @@ function splits(counts, k) {
   return edges.slice(0, -1).map((e, i) => [e, edges[i + 1]])
 }
 
-const rowCounts = new Array(H).fill(0)
-for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (!bg[y * W + x]) rowCounts[y]++
-const rows = splits(rowCounts, ROWS)
-
 const cells = []
-for (const [ri, [y0, y1]] of rows.entries()) {
-  const colCounts = new Array(W).fill(0)
-  for (let y = y0; y < y1; y++) for (let x = 0; x < W; x++) if (!bg[y * W + x]) colCounts[x]++
-  for (const [x0, x1] of splits(colCounts, PER_ROW[ri])) cells.push({ x0, x1, y0, y1 })
+let ownerOf = null // u režimu blobs: který obrázek vlastní daný pixel
+if (BLOBS) {
+  const label = new Int32Array(W * H).fill(-1)
+  const comps = []
+  for (let s0 = 0; s0 < W * H; s0++) {
+    if (bg[s0] || label[s0] >= 0) continue
+    const id = comps.length
+    const c = { id, n: 0, x0: W, x1: 0, y0: H, y1: 0, sx: 0, sy: 0 }
+    qh = qt = 0
+    q[qt++] = s0
+    label[s0] = id
+    while (qh < qt) {
+      const i = q[qh++]
+      const x = i % W
+      const y = (i / W) | 0
+      c.n++
+      c.sx += x
+      c.sy += y
+      if (x < c.x0) c.x0 = x
+      if (x > c.x1) c.x1 = x
+      if (y < c.y0) c.y0 = y
+      if (y > c.y1) c.y1 = y
+      for (const j of [x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, i - W, i + W])
+        if (j >= 0 && j < W * H && !bg[j] && label[j] < 0) {
+          label[j] = id
+          q[qt++] = j
+        }
+    }
+    comps.push(c)
+  }
+  const main = [...comps].sort((a, b) => b.n - a.n).slice(0, BLOBS)
+  main.sort((a, b) => a.sx / a.n - b.sx / b.n)
+  // drobné kousky (oddělené špičky, jiskry) přiřadit postavě, do jejíhož rámečku padnou
+  const owner = new Int32Array(comps.length).fill(-1)
+  main.forEach((m, k) => (owner[m.id] = k))
+  for (const c of comps) {
+    if (owner[c.id] >= 0) continue
+    const cx = c.sx / c.n
+    const cy = c.sy / c.n
+    const k = main.findIndex((m) => cx >= m.x0 && cx <= m.x1 && cy >= m.y0 && cy <= m.y1)
+    if (k >= 0) owner[c.id] = k
+  }
+  ownerOf = new Int32Array(W * H).fill(-1)
+  for (let i = 0; i < W * H; i++) if (label[i] >= 0) ownerOf[i] = owner[label[i]]
+  for (const m of main) cells.push({ x0: m.x0, x1: m.x1 + 1, y0: m.y0, y1: m.y1 + 1 })
+} else {
+  const rowCounts = new Array(H).fill(0)
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (!bg[y * W + x]) rowCounts[y]++
+  const rows = splits(rowCounts, ROWS)
+  for (const [ri, [y0, y1]] of rows.entries()) {
+    const colCounts = new Array(W).fill(0)
+    for (let y = y0; y < y1; y++) for (let x = 0; x < W; x++) if (!bg[y * W + x]) colCounts[x]++
+    for (const [x0, x1] of splits(colCounts, PER_ROW[ri])) cells.push({ x0, x1, y0, y1 })
+  }
 }
 
 fs.mkdirSync(outDir, { recursive: true })
@@ -148,7 +196,7 @@ for (let n = 0; n < cells.length && n < names.length; n++) {
   let by1 = c.y0
   for (let y = c.y0; y < c.y1; y++)
     for (let x = c.x0; x < c.x1; x++)
-      if (!bg[y * W + x]) {
+      if (!bg[y * W + x] && (!ownerOf || ownerOf[y * W + x] === n)) {
         if (x < bx0) bx0 = x
         if (x > bx1) bx1 = x
         if (y < by0) by0 = y
@@ -168,7 +216,10 @@ for (let n = 0; n < cells.length && n < names.length; n++) {
       const o = (y * w + x) * 4
       let [r, g, b] = px(i)
       let a = 255
-      if (bg[i]) {
+      if (ownerOf && !bg[i] && ownerOf[i] !== n) {
+        // kousek sousední postavy – pryč
+        a = 0
+      } else if (bg[i]) {
         const mn = Math.min(r, g, b)
         const t = Math.min(1, Math.max(0, (WHITE_HI - mn) / (WHITE_HI - WHITE_LO)))
         a = Math.round(t * 255)
