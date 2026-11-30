@@ -98,7 +98,7 @@ button {
   border: none;
   width: clamp(240px, 46vmin, 640px);
   aspect-ratio: 753 / 344;
-  padding: 0 12% 1.5%;
+  padding: 4.5% 12% 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -295,7 +295,7 @@ button {
   border: none;
   width: clamp(170px, 24vmin, 320px);
   aspect-ratio: 753 / 344;
-  padding: 0 12% 1.5%;
+  padding: 4.5% 12% 0;
   font-family: 'Cinzel', serif;
   font-weight: 900;
   font-size: clamp(14px, 2.1vmin, 26px);
