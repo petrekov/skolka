@@ -1,0 +1,400 @@
+// Jednoduchý zvukový engine nad Web Audio API.
+// Veškerá hudba je syntetizovaná v prohlížeči (žádné soubory, žádné licence).
+// Pokud do /public/audio/<klic>.mp3 nahrajete vlastní hudbu, použije se místo syntézy.
+
+let ctx: AudioContext | null = null
+let master: GainNode
+let musicBus: GainNode
+let sfxBus: GainNode
+let noiseBuf: AudioBuffer
+let muted = false
+
+export function audio() {
+  if (!ctx) {
+    ctx = new AudioContext()
+    master = ctx.createGain()
+    master.gain.value = 0.9
+    const comp = ctx.createDynamicsCompressor()
+    comp.threshold.value = -14
+    comp.ratio.value = 4
+    master.connect(comp).connect(ctx.destination)
+    musicBus = ctx.createGain()
+    musicBus.gain.value = 0.55
+    musicBus.connect(master)
+    sfxBus = ctx.createGain()
+    sfxBus.gain.value = 0.8
+    sfxBus.connect(master)
+    noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate)
+    const d = noiseBuf.getChannelData(0)
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1
+  }
+  return ctx
+}
+
+export function unlockAudio() {
+  const c = audio()
+  if (c.state !== 'running') void c.resume()
+}
+
+export function setMuted(m: boolean) {
+  muted = m
+  audio()
+  master.gain.setTargetAtTime(m ? 0 : 0.9, ctx!.currentTime, 0.05)
+}
+export const isMuted = () => muted
+
+export function setMusicVolume(v: number) {
+  audio()
+  musicBus.gain.setTargetAtTime(v, ctx!.currentTime, 0.3)
+}
+
+export const midiToFreq = (m: number) => 440 * Math.pow(2, (m - 69) / 12)
+
+const NOTE: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }
+export function noteToMidi(n: string): number {
+  const m = /^([A-G])(#|b)?(-?\d)$/.exec(n)
+  if (!m) throw new Error('Bad note ' + n)
+  let v = NOTE[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0)
+  return v + (parseInt(m[3]) + 1) * 12
+}
+
+// ---------- nástroje ----------
+export type Instrument = (dest: AudioNode, t: number, freq: number, dur: number, vel: number) => void
+
+function env(g: GainNode, t: number, a: number, peak: number, d: number, sustain: number, end: number, r: number) {
+  g.gain.setValueAtTime(0.0001, t)
+  g.gain.exponentialRampToValueAtTime(peak, t + a)
+  g.gain.exponentialRampToValueAtTime(Math.max(0.0001, peak * sustain), t + a + d)
+  g.gain.setValueAtTime(Math.max(0.0001, peak * sustain), Math.max(t + a + d, end))
+  g.gain.exponentialRampToValueAtTime(0.0001, Math.max(t + a + d, end) + r)
+}
+
+function osc(type: OscillatorType, freq: number, t: number, stop: number, detune = 0) {
+  const o = ctx!.createOscillator()
+  o.type = type
+  o.frequency.value = freq
+  o.detune.value = detune
+  o.start(t)
+  o.stop(stop)
+  return o
+}
+
+function lp(freq: number, q = 0.7) {
+  const f = ctx!.createBiquadFilter()
+  f.type = 'lowpass'
+  f.frequency.value = freq
+  f.Q.value = q
+  return f
+}
+
+export const inst: Record<string, Instrument> = {
+  // pizzicato smyčce (Grieg)
+  pizz(dest, t, f, _dur, vel) {
+    const g = ctx!.createGain()
+    const flt = lp(Math.min(4000, f * 6), 2)
+    flt.frequency.setValueAtTime(f * 8, t)
+    flt.frequency.exponentialRampToValueAtTime(f * 1.5, t + 0.25)
+    env(g, t, 0.004, 0.35 * vel, 0.25, 0.01, t + 0.05, 0.05)
+    osc('sawtooth', f, t, t + 0.4).connect(flt)
+    flt.connect(g).connect(dest)
+  },
+  // fagot – nízký nosový tón
+  bassoon(dest, t, f, dur, vel) {
+    const g = ctx!.createGain()
+    const flt = lp(900, 3)
+    env(g, t, 0.03, 0.22 * vel, 0.1, 0.7, t + dur * 0.85, 0.08)
+    osc('sawtooth', f, t, t + dur + 0.2).connect(flt)
+    osc('square', f, t, t + dur + 0.2, 6).connect(flt)
+    flt.connect(g).connect(dest)
+  },
+  // harmonika – polka
+  accordion(dest, t, f, dur, vel) {
+    const g = ctx!.createGain()
+    const flt = lp(2600, 1)
+    env(g, t, 0.02, 0.13 * vel, 0.08, 0.75, t + dur * 0.9, 0.06)
+    const vib = ctx!.createOscillator()
+    vib.frequency.value = 5.5
+    const vg = ctx!.createGain()
+    vg.gain.value = 7
+    vib.connect(vg)
+    vib.start(t)
+    vib.stop(t + dur + 0.2)
+    for (const det of [-9, 0, 11]) {
+      const o = osc(det === 0 ? 'square' : 'sawtooth', f, t, t + dur + 0.2, det)
+      vg.connect(o.detune)
+      o.connect(flt)
+    }
+    flt.connect(g).connect(dest)
+  },
+  bass(dest, t, f, dur, vel) {
+    const g = ctx!.createGain()
+    const flt = lp(600)
+    env(g, t, 0.005, 0.5 * vel, 0.18, 0.35, t + Math.min(dur, 0.3), 0.08)
+    osc('triangle', f, t, t + dur + 0.3).connect(flt)
+    osc('sawtooth', f, t, t + dur + 0.3).connect(lp(300)).connect(flt)
+    flt.connect(g).connect(dest)
+  },
+  chord(dest, t, f, _dur, vel) {
+    const g = ctx!.createGain()
+    const flt = lp(1800)
+    env(g, t, 0.005, 0.07 * vel, 0.12, 0.2, t + 0.08, 0.05)
+    osc('square', f, t, t + 0.35).connect(flt)
+    flt.connect(g).connect(dest)
+  },
+  bell(dest, t, f, dur, vel) {
+    const g = ctx!.createGain()
+    env(g, t, 0.003, 0.18 * vel, Math.max(0.6, dur), 0.01, t + 0.01, 0.3)
+    osc('sine', f, t, t + dur + 1.5).connect(g)
+    const g2 = ctx!.createGain()
+    env(g2, t, 0.002, 0.06 * vel, 0.25, 0.01, t + 0.01, 0.1)
+    osc('sine', f * 3.01, t, t + 0.6).connect(g2)
+    g.connect(dest)
+    g2.connect(dest)
+  },
+  pad(dest, t, f, dur, vel) {
+    const g = ctx!.createGain()
+    const flt = lp(700)
+    env(g, t, 0.6, 0.06 * vel, 0.2, 0.9, t + dur - 0.3, 0.8)
+    osc('sawtooth', f, t, t + dur + 1, -7).connect(flt)
+    osc('sawtooth', f, t, t + dur + 1, 7).connect(flt)
+    flt.connect(g).connect(dest)
+  },
+  kick(dest, t, _f, _d, vel) {
+    const o = osc('sine', 120, t, t + 0.4)
+    o.frequency.setValueAtTime(140, t)
+    o.frequency.exponentialRampToValueAtTime(40, t + 0.2)
+    const g = ctx!.createGain()
+    env(g, t, 0.002, 0.8 * vel, 0.25, 0.01, t + 0.01, 0.05)
+    o.connect(g).connect(dest)
+  },
+  tom(dest, t, f, _d, vel) {
+    const o = osc('sine', f, t, t + 0.6)
+    o.frequency.setValueAtTime(f * 1.5, t)
+    o.frequency.exponentialRampToValueAtTime(f, t + 0.15)
+    const g = ctx!.createGain()
+    env(g, t, 0.003, 0.6 * vel, 0.4, 0.01, t + 0.01, 0.1)
+    o.connect(g).connect(dest)
+  },
+  snare(dest, t, _f, _d, vel) {
+    noiseHit(dest, t, 0.18, 0.25 * vel, 'bandpass', 1800, 0.8)
+  },
+  hat(dest, t, _f, _d, vel) {
+    noiseHit(dest, t, 0.05, 0.12 * vel, 'highpass', 7000, 0.7)
+  },
+}
+
+function noiseHit(dest: AudioNode, t: number, len: number, peak: number, type: BiquadFilterType, freq: number, q: number) {
+  const s = ctx!.createBufferSource()
+  s.buffer = noiseBuf
+  const f = ctx!.createBiquadFilter()
+  f.type = type
+  f.frequency.value = freq
+  f.Q.value = q
+  const g = ctx!.createGain()
+  env(g, t, 0.002, peak, len, 0.01, t + 0.005, 0.02)
+  s.connect(f).connect(g).connect(dest)
+  s.start(t, Math.random() * 1.5)
+  s.stop(t + len + 0.1)
+}
+
+// ---------- sekvencer ----------
+export type NoteEvent = { step: number; midi: number[]; dur: number; vel: number }
+export type Track = { inst: keyof typeof inst; events: NoteEvent[]; vel?: number }
+export type Song = { bpm: number; stepsPerBeat: number; length: number; tracks: Track[] }
+
+/** "E5 E5 A4:2 - C4+E4+G4:4" → události. ":n" = délka v krocích, "-" = pauza, "|" = jen oddělovač taktu. */
+export function seq(line: string, opts: { start?: number; transpose?: number; vel?: number } = {}): NoteEvent[] {
+  let step = opts.start ?? 0
+  const out: NoteEvent[] = []
+  for (const tok of line.split(/\s+/).filter(Boolean)) {
+    if (tok === '|') continue
+    const [n, d] = tok.split(':')
+    const dur = d ? parseFloat(d) : 1
+    if (n !== '-') {
+      const accent = n.endsWith('!')
+      const notes = n.replace('!', '').split('+').map((x) => noteToMidi(x) + (opts.transpose ?? 0))
+      out.push({ step, midi: notes, dur, vel: (opts.vel ?? 1) * (accent ? 1.3 : 1) })
+    }
+    step += dur
+  }
+  return out
+}
+
+/** Opakuje vzor (např. bicí) každých `every` kroků až do `length`. */
+export function repeat(events: NoteEvent[], every: number, length: number): NoteEvent[] {
+  const out: NoteEvent[] = []
+  for (let off = 0; off < length; off += every) for (const e of events) out.push({ ...e, step: e.step + off })
+  return out
+}
+
+class Player {
+  song: Song | null = null
+  private byStep = new Map<number, { track: Track; ev: NoteEvent }[]>()
+  private step = 0
+  private nextTime = 0
+  private timer: number | null = null
+  private bus: GainNode | null = null
+  tempo = 1
+  private el: HTMLAudioElement | null = null
+
+  play(song: Song, fileKey?: string) {
+    this.stop()
+    const c = audio()
+    this.bus = c.createGain()
+    this.bus.gain.setValueAtTime(0.0001, c.currentTime)
+    this.bus.gain.exponentialRampToValueAtTime(1, c.currentTime + 0.4)
+    this.bus.connect(musicBus)
+    const myBus = this.bus
+    if (fileKey) {
+      tryFile(fileKey).then((url) => {
+        if (this.bus !== myBus) return
+        if (url) this.playFile(url)
+        else this.playSong(song)
+      })
+    } else this.playSong(song)
+  }
+
+  private playFile(url: string) {
+    const el = new Audio(url)
+    el.loop = true
+    el.crossOrigin = 'anonymous'
+    audio().createMediaElementSource(el).connect(this.bus!)
+    el.playbackRate = this.tempo
+    void el.play()
+    this.el = el
+  }
+
+  private playSong(song: Song) {
+    this.song = song
+    this.byStep.clear()
+    for (const track of song.tracks)
+      for (const ev of track.events) {
+        const s = Math.round(ev.step * 4) / 4
+        if (!this.byStep.has(s)) this.byStep.set(s, [])
+        this.byStep.get(s)!.push({ track, ev })
+      }
+    this.step = 0
+    this.nextTime = audio().currentTime + 0.1
+    this.timer = window.setInterval(() => this.tick(), 25)
+    this.tick()
+  }
+
+  private stepDur() {
+    const s = this.song!
+    return 60 / (s.bpm * this.tempo) / s.stepsPerBeat
+  }
+
+  private tick() {
+    const c = audio()
+    if (!this.song || !this.bus) return
+    if (this.nextTime < c.currentTime - 0.5) this.nextTime = c.currentTime + 0.05 // po uspání karty
+    // jemné kroky po čtvrtinách kvůli triolám/rytmům
+    while (this.nextTime < c.currentTime + 0.15) {
+      const sd = this.stepDur()
+      const list = this.byStep.get(this.step)
+      if (list)
+        for (const { track, ev } of list)
+          for (const m of ev.midi) inst[track.inst](this.bus, this.nextTime, midiToFreq(m), ev.dur * sd, ev.vel * (track.vel ?? 1))
+      this.step += 0.25
+      if (this.step >= this.song.length) this.step = 0
+      this.nextTime += sd * 0.25
+    }
+  }
+
+  setTempo(t: number) {
+    this.tempo = t
+    if (this.el) this.el.playbackRate = t
+  }
+
+  stop() {
+    if (this.timer) clearInterval(this.timer)
+    this.timer = null
+    this.song = null
+    if (this.el) {
+      this.el.pause()
+      this.el = null
+    }
+    if (this.bus && ctx) {
+      const b = this.bus
+      b.gain.cancelScheduledValues(ctx.currentTime)
+      b.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.15)
+      setTimeout(() => b.disconnect(), 1500)
+    }
+    this.bus = null
+    this.tempo = 1
+  }
+}
+
+const fileCache = new Map<string, Promise<string | null>>()
+function tryFile(key: string): Promise<string | null> {
+  if (!fileCache.has(key)) {
+    const url = `/audio/${key}.mp3`
+    fileCache.set(
+      key,
+      fetch(url, { method: 'HEAD' })
+        .then((r) => (r.ok && (r.headers.get('content-type') ?? '').includes('audio') ? url : null))
+        .catch(() => null),
+    )
+  }
+  return fileCache.get(key)!
+}
+
+export const music = new Player()
+
+// ---------- zvukové efekty ----------
+export const sfx = {
+  pop(pitch = 1) {
+    const c = audio()
+    const t = c.currentTime
+    const o = osc('triangle', 500 * pitch, t, t + 0.25)
+    o.frequency.exponentialRampToValueAtTime(1100 * pitch, t + 0.08)
+    const g = c.createGain()
+    env(g, t, 0.003, 0.35, 0.15, 0.01, t + 0.01, 0.05)
+    o.connect(g).connect(sfxBus)
+  },
+  tada() {
+    const c = audio()
+    const t = c.currentTime
+    ;['C5', 'E5', 'G5', 'C6'].forEach((n, i) => inst.bell(sfxBus, t + i * 0.11, midiToFreq(noteToMidi(n)), 1.2, 1.2))
+    ;['C4', 'E4', 'G4'].forEach((n) => inst.accordion(sfxBus, t + 0.33, midiToFreq(noteToMidi(n)), 1.2, 1.4))
+  },
+  sparkle() {
+    const c = audio()
+    const t = c.currentTime
+    for (let i = 0; i < 6; i++) inst.bell(sfxBus, t + i * 0.06 + Math.random() * 0.03, midiToFreq(84 + Math.floor(Math.random() * 14)), 0.4, 0.5)
+  },
+  whoosh(strength = 1) {
+    const c = audio()
+    const t = c.currentTime
+    const s = c.createBufferSource()
+    s.buffer = noiseBuf
+    const f = c.createBiquadFilter()
+    f.type = 'bandpass'
+    f.Q.value = 0.8
+    f.frequency.setValueAtTime(300, t)
+    f.frequency.exponentialRampToValueAtTime(1400, t + 0.6)
+    f.frequency.exponentialRampToValueAtTime(400, t + 1.4)
+    const g = c.createGain()
+    env(g, t, 0.35, 0.35 * strength, 0.3, 0.6, t + 0.9, 0.5)
+    s.connect(f).connect(g).connect(sfxBus)
+    s.start(t, Math.random())
+    s.stop(t + 2)
+  },
+  crackle(intensity = 1) {
+    const c = audio()
+    const t = c.currentTime
+    const n = 1 + Math.floor(Math.random() * 3 * intensity)
+    for (let i = 0; i < n; i++)
+      noiseHit(sfxBus, t + Math.random() * 0.12, 0.01 + Math.random() * 0.03, (0.1 + Math.random() * 0.25) * intensity, 'highpass', 1500 + Math.random() * 3000, 1)
+  },
+  bubble(intensity = 1) {
+    const c = audio()
+    const t = c.currentTime
+    const base = 180 + Math.random() * 300
+    const o = osc('sine', base, t, t + 0.2)
+    o.frequency.exponentialRampToValueAtTime(base * 2.6, t + 0.09)
+    const g = c.createGain()
+    env(g, t, 0.005, 0.25 * intensity, 0.08, 0.01, t + 0.01, 0.03)
+    o.connect(g).connect(sfxBus)
+  },
+}
