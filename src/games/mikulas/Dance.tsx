@@ -207,19 +207,19 @@ export default function Dance({ onDone }: StationProps) {
         </>
       )}
 
-      <div className="dance-cert">
+      <div className={'dance-cert' + (phase === 'ready' || phase === 'wait' ? ' side' : '')}>
         <div key={dancing ? poseNo : phase} className="pose-pop">
           <CertImg pose={shown.img} style={imgStyle} />
         </div>
       </div>
 
       {(phase === 'ready' || phase === 'wait') && (
-        <div className="layer center" style={{ gap: '3vmin', justifyContent: 'flex-start', paddingTop: '5vmin' }}>
+        <div className="layer center dance-ready">
           <h1 className="title">Tancujeme s čertem!</h1>
           <p className="subtitle">Dělejte všechno, co čert. Začneme pomalu…</p>
           <div style={{ flex: 1 }} />
-          <div style={{ display: 'flex', gap: '3vmin', marginBottom: '6vmin', alignItems: 'center' }}>
-            <button className="big-btn" onClick={start} disabled={phase === 'wait'}>
+          <div className="dance-ready-btn">
+            <button className="big-btn small" onClick={start} disabled={phase === 'wait'}>
               {phase === 'wait' ? 'Ladíme…' : 'Tancovat'}
             </button>
           </div>

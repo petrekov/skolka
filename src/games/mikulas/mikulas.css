@@ -453,3 +453,25 @@
 .letter.scroll .letter-line.sign {
   text-align: center;
 }
+
+/* úvod tance: čert stranou, texty a tlačítko vždy nad ním */
+.dance-cert {
+  transition: left 0.6s ease, width 0.6s ease, height 0.6s ease, bottom 0.6s ease;
+}
+.dance-cert.side {
+  left: 78%;
+  bottom: 4vmin;
+  width: 44vmin;
+  height: 58vmin;
+}
+.dance-ready {
+  z-index: 4;
+  gap: 2vmin;
+  justify-content: flex-start;
+  padding: 5vmin 34vmin 0 6vmin;
+  pointer-events: none;
+}
+.dance-ready-btn {
+  margin-bottom: 4vmin;
+  pointer-events: auto;
+}
