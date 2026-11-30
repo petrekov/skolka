@@ -3,7 +3,6 @@ import ReactDOM from 'react-dom/client'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import Home from './Home'
 import MikulasGame from './games/mikulas/MikulasGame'
-import PoseSheet from './games/mikulas/PoseSheet'
 import './styles.css'
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
@@ -12,7 +11,6 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/mikulas" element={<MikulasGame />} />
-        <Route path="/mikulas/pozy" element={<PoseSheet />} />
         <Route path="*" element={<Home />} />
       </Routes>
     </BrowserRouter>

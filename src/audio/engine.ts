@@ -1,6 +1,6 @@
 // Jednoduchý zvukový engine nad Web Audio API.
 // Veškerá hudba je syntetizovaná v prohlížeči (žádné soubory, žádné licence).
-// Pokud do /public/audio/<klic>.mp3 nahrajete vlastní hudbu, použije se místo syntézy.
+// Stanoviště můžou místo syntézy hrát nahrávku z /public/audio/<klic>.mp3 (když existuje).
 
 let ctx: AudioContext | null = null
 let master: GainNode
@@ -237,7 +237,8 @@ class Player {
   tempo = 1
   private el: HTMLAudioElement | null = null
 
-  play(song: Song, fileKey?: string) {
+  /** `file`: nahrávka /audio/<key>.mp3 (od `start` sekund); když chybí, hraje syntéza `song`. */
+  play(song: Song, file?: { key: string; start?: number }) {
     this.stop()
     const c = audio()
     this.bus = c.createGain()
@@ -245,23 +246,28 @@ class Player {
     this.bus.gain.exponentialRampToValueAtTime(1, c.currentTime + 0.4)
     this.bus.connect(musicBus)
     const myBus = this.bus
-    if (fileKey) {
-      tryFile(fileKey).then((url) => {
+    if (file) {
+      tryFile(file.key).then((url) => {
         if (this.bus !== myBus) return
-        if (url) this.playFile(url)
+        if (url) this.playFile(url, file.start ?? 0)
         else this.playSong(song)
       })
     } else this.playSong(song)
   }
 
-  private playFile(url: string) {
+  private playFile(url: string, start: number) {
     const el = new Audio(url)
     el.loop = true
-    el.crossOrigin = 'anonymous'
+    el.preload = 'auto'
     audio().createMediaElementSource(el).connect(this.bus!)
-    el.playbackRate = this.tempo
+    el.currentTime = start
     void el.play()
     this.el = el
+  }
+
+  /** Běží teď nahrávka (ne syntéza)? */
+  get isFile() {
+    return this.el !== null
   }
 
   private playSong(song: Song) {
@@ -301,9 +307,9 @@ class Player {
     }
   }
 
+  /** Zrychlení syntézy (nahrávky mají tempo své vlastní, ty se nemění). */
   setTempo(t: number) {
     this.tempo = t
-    if (this.el) this.el.playbackRate = t
   }
 
   stop() {

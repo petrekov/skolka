@@ -62,7 +62,7 @@ export default function Cauldron({ onDone }: StationProps) {
   s.current.auto = auto
 
   useEffect(() => {
-    music.play(magicWaltz, 'kotlik')
+    music.play(magicWaltz, { key: 'kotlik' })
     music.setTempo(0.7)
     return () => music.stop()
   }, [])
@@ -366,15 +366,14 @@ export default function Cauldron({ onDone }: StationProps) {
       </div>
       {!done && (
         <div className="progress">
-          <i style={{ width: `${pct}%`, background: 'linear-gradient(90deg,#4fbf4a,#9b4dff,#ff4fd8,#ffd24a)' }} />
-          <b className="emoji" style={{ left: `${pct}%` }}>
+          <i style={{ clipPath: `inset(0 ${100 - pct * 0.86 - 7}% 0 0)`, filter: `hue-rotate(${-pct * 2.4}deg)` }} />
+          <b className="emoji" style={{ left: `${7 + pct * 0.86}%` }}>
             🧪
           </b>
         </div>
       )}
       <button
-        className="tb-btn"
-        style={{ position: 'absolute', left: 16, bottom: 16, width: 'auto', borderRadius: 999, padding: '0 18px', fontFamily: 'var(--font)', fontSize: 20, fontWeight: 700, background: auto ? 'rgba(255,204,77,0.5)' : undefined }}
+        className={'pill-btn' + (auto ? ' on' : '')}
         onClick={() => setAuto((a) => !a)}
         title="Kotlík se míchá sám (děti míchají ve vzduchu)"
       >

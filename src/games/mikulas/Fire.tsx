@@ -2,21 +2,25 @@ import { useEffect, useRef, useState } from 'react'
 import { music, sfx } from '../../audio/engine'
 import { fireDrums } from '../../audio/songs'
 import { useCanvasLoop } from '../../components/useCanvasLoop'
-import { drawFirePit, FireSim } from './fireSim'
+import { FireSim } from './fireSim'
 import type { StationProps } from './MikulasGame'
 import './mikulas.css'
 
-const BLOW_SECONDS = 60
+const BLOW_SECONDS = 40
 const GUST_EVERY = 3.5
+// poloha ohniště v obrázku (poměr šířky/výšky obrázku)
+const PIT_X = 0.5
+const PIT_Y = 0.655
+const PIT_W = 0.35
 
 const smooth = (x: number) => x * x * (3 - 2 * x)
 
 export default function Fire({ onDone }: StationProps) {
   const ref = useRef<HTMLCanvasElement>(null)
   const sim = useRef(new FireSim())
+  const bg = useRef(Object.assign(new Image(), { src: '/img/ui/ohniste.webp' }))
   const [phase, setPhase] = useState<'ready' | 'blow' | 'done'>('ready')
   const [secs, setSecs] = useState(0)
-  const [gusts, setGusts] = useState<number[]>([])
   const st = useRef({ t: 0, nextGust: 1, phase: 'ready' as typeof phase, crackleAcc: 0, lastSec: -1 })
   st.current.phase = phase
 
@@ -31,7 +35,6 @@ export default function Fire({ onDone }: StationProps) {
         s.nextGust += GUST_EVERY
         fire.gust()
         sfx.whoosh(0.8)
-        setGusts((gs) => [...gs.slice(-3), Date.now()])
       }
       const sec = Math.floor(s.t)
       if (sec !== s.lastSec) {
@@ -56,41 +59,38 @@ export default function Fire({ onDone }: StationProps) {
       if (Math.random() < 0.8) sfx.crackle(0.3 + 0.7 * I)
     }
 
-    // scéna
-    const scale = Math.min(w, h) / 760
-    const cx = w / 2
-    const cy = h * 0.8
-    const sky = g.createLinearGradient(0, 0, 0, h)
-    sky.addColorStop(0, '#0d0820')
-    sky.addColorStop(0.65, `rgb(${30 + 50 * I},${16 + 14 * I},${45})`)
-    sky.addColorStop(1, '#120a16')
+    // scéna: vygenerované ohniště (assets-src/ohniste.png), roztažené jako "cover"
     g.globalCompositeOperation = 'source-over'
     g.globalAlpha = 1
-    g.fillStyle = sky
+    g.fillStyle = '#12060c'
     g.fillRect(0, 0, w, h)
-    // zem
-    g.fillStyle = `rgb(${28 + 40 * I},${20 + 18 * I},${22})`
-    g.beginPath()
-    g.ellipse(cx, h * 1.05, w * 0.85, h * 0.32, 0, 0, Math.PI * 2)
-    g.fill()
-    // stromy po stranách
-    g.fillStyle = '#07040d'
-    for (const [x, sz] of [
-      [0.06, 1.2],
-      [0.16, 0.8],
-      [0.86, 1.1],
-      [0.95, 0.9],
-    ])
-      tree(g, w * x, h * 0.86, Math.min(w, h) * 0.35 * sz)
-
-    drawFirePit(g, cx, cy, scale, I)
+    const img = bg.current
+    let cx = w / 2
+    let cy = h * 0.65
+    let pitW = w * 0.35
+    if (img.complete && img.naturalWidth) {
+      const k = Math.max(w / img.naturalWidth, h / img.naturalHeight)
+      const iw = img.naturalWidth * k
+      const ih = img.naturalHeight * k
+      const dx = (w - iw) / 2
+      const dy = (h - ih) / 2
+      g.drawImage(img, dx, dy, iw, ih)
+      cx = dx + iw * PIT_X
+      cy = dy + ih * PIT_Y
+      pitW = iw * PIT_W
+    }
+    // dokud oheň nehoří, je jeskyně potemnělá
+    g.fillStyle = `rgba(8,2,10,${0.55 * (1 - Math.min(1, I * 1.3))})`
+    g.fillRect(0, 0, w, h)
+    const scale = pitW / 330
     fire.draw(g, cx, cy, scale)
   })
 
   const start = () => {
     st.current.t = 0
     st.current.nextGust = 0.6
-    music.play(fireDrums, 'ohen')
+    // závěr Griegova Krále hor (od 1:54), vrchol přijde s plným ohněm
+    music.play(fireDrums, { key: 'grieg', start: 114 })
     music.setTempo(0.85)
     setPhase('blow')
   }
@@ -101,31 +101,25 @@ export default function Fire({ onDone }: StationProps) {
     <div className="layer">
       <canvas ref={ref} className="layer" style={{ width: '100%', height: '100%' }} />
 
-      {gusts.map((id) => (
-        <div key={id}>
-          <span className="wind left emoji">💨</span>
-          <span className="wind right emoji">💨</span>
-        </div>
-      ))}
 
       <div className="top-banner center" style={{ gap: '1vmin' }}>
         {phase === 'ready' && (
           <>
-            <h1 className="title">Rozfoukáme oheň!</h1>
-            <p className="subtitle">Až řeknu teď, všichni foukejte!</p>
+            <h1 className="title">Čertovský oheň v pekle</h1>
+            <p className="subtitle">Foukejte do kouzelné tabule – oheň ožije u Lucifera!</p>
           </>
         )}
         {phase === 'blow' && (
           <h1 className="title blow-text">
-            Foukejte! <span className="emoji">💨</span>
+            Foukejte!
           </h1>
         )}
         {phase === 'done' && (
           <>
             <h1 className="title done-badge">
-              Oheň hoří! <span className="emoji">🔥</span>
+              Oheň v pekle hoří! <span className="emoji">🔥</span>
             </h1>
-            <p className="subtitle">To byl ale silný vítr!</p>
+            <p className="subtitle">Lucifer vám děkuje. To byl ale silný vítr!</p>
           </>
         )}
       </div>
@@ -133,14 +127,14 @@ export default function Fire({ onDone }: StationProps) {
       {phase === 'ready' && (
         <div className="layer center" style={{ pointerEvents: 'none' }}>
           <button className="big-btn" style={{ pointerEvents: 'auto', marginTop: '10vmin' }} onClick={start}>
-            Foukat! <span className="emoji">💨</span>
+            Foukat!
           </button>
         </div>
       )}
       {phase === 'blow' && (
         <div className="progress">
-          <i style={{ width: `${pct}%` }} />
-          <b className="emoji" style={{ left: `${pct}%` }}>
+          <i style={{ clipPath: `inset(0 ${100 - pct * 0.86 - 7}% 0 0)` }} />
+          <b className="emoji" style={{ left: `${7 + pct * 0.86}%` }}>
             🔥
           </b>
         </div>
@@ -154,23 +148,3 @@ export default function Fire({ onDone }: StationProps) {
   )
 }
 
-function tree(g: CanvasRenderingContext2D, x: number, y: number, s: number) {
-  g.beginPath()
-  g.moveTo(x, y - s)
-  for (let i = 0; i < 4; i++) {
-    const yy = y - s + (s * (i + 1)) / 4
-    const ww = (s * 0.18 * (i + 1.5)) / 1.5
-    g.lineTo(x + ww, yy)
-    g.lineTo(x + ww * 0.45, yy)
-  }
-  g.lineTo(x + s * 0.05, y)
-  g.lineTo(x - s * 0.05, y)
-  for (let i = 3; i >= 0; i--) {
-    const yy = y - s + (s * (i + 1)) / 4
-    const ww = (s * 0.18 * (i + 1.5)) / 1.5
-    g.lineTo(x - ww * 0.45, yy)
-    g.lineTo(x - ww, yy)
-  }
-  g.closePath()
-  g.fill()
-}

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { isMuted, music, setMuted, sfx, unlockAudio } from '../../audio/engine'
 import Snow from '../../components/Snow'
-import Cert from './Cert'
+import CertImg from './CertImg'
 import Letter from './Letter'
 import Dance from './Dance'
 import Fire from './Fire'
@@ -67,7 +67,7 @@ export default function MikulasGame() {
         <div className="layer center" style={{ gap: '4vmin' }}>
           <Snow />
           <div style={{ width: '38vmin', position: 'relative' }}>
-            <Cert pose={{ lS: 150, lE: 60, rS: 150, rE: 60 }} />
+            <CertImg pose="rohy" />
           </div>
           <h1 className="title" style={{ position: 'relative' }}>
             Mikulášská výprava

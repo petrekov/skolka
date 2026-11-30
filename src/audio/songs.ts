@@ -41,7 +41,7 @@ const harmA = ['Am', 'Am', 'Dm', 'E', 'Am', 'Am', 'E', 'Am']
 const harmB = ['Am', 'Am', 'Dm', 'E', 'Dm', 'Dm', 'E', 'Am']
 const op = [oompah(harmA, 0), oompah(harmA, 32), oompah(harmB, 64), oompah(harmB, 96)]
 export const devilPolka: Song = {
-  bpm: 116,
+  bpm: 138,
   stepsPerBeat: 2,
   length: 128,
   tracks: [

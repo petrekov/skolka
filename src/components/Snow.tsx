@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 
-/** Jemně padající sníh přes celou obrazovku. */
-export default function Snow({ count = 140, opacity = 0.85 }: { count?: number; opacity?: number }) {
+/** Jemně padající sníh přes celou obrazovku (nebo s `rise` stoupající jiskry). */
+export default function Snow({ count = 140, opacity = 0.85, color = '#fff', rise = false }: { count?: number; opacity?: number; color?: string; rise?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
     const cv = ref.current!
@@ -27,12 +27,12 @@ export default function Snow({ count = 140, opacity = 0.85 }: { count?: number; 
       const dt = Math.min(0.05, (now - last) / 1000)
       last = now
       g.clearRect(0, 0, w, h)
-      g.fillStyle = '#fff'
+      g.fillStyle = color
       for (const f of flakes) {
-        f.y += f.s * dt * (0.6 + f.r / 4)
+        f.y += f.s * dt * (0.6 + f.r / 4) * (rise ? -1.6 : 1)
         f.p += dt
-        if (f.y > 1.02) {
-          f.y = -0.02
+        if (f.y > 1.02 || f.y < -0.02) {
+          f.y = rise ? 1.02 : -0.02
           f.x = Math.random()
         }
         const x = (f.x + Math.sin(f.p) * 0.01) * w
@@ -48,6 +48,6 @@ export default function Snow({ count = 140, opacity = 0.85 }: { count?: number; 
       cancelAnimationFrame(raf)
       window.removeEventListener('resize', resize)
     }
-  }, [count])
+  }, [count, color, rise])
   return <canvas ref={ref} className="layer" style={{ width: '100%', height: '100%', opacity, pointerEvents: 'none' }} />
 }

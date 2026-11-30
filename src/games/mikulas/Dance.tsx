@@ -1,42 +1,66 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { music, sfx } from '../../audio/engine'
 import { devilPolka } from '../../audio/songs'
-import Cert, { type Pose } from './Cert'
+import CertImg from './CertImg'
+import SideFire from './SideFire'
 import type { StationProps } from './MikulasGame'
 import './mikulas.css'
 
-const DANCE_SECONDS = 180
-const BPM = devilPolka.bpm
+const DANCE_SECONDS = 90
+// Kankán (public/audio/tanec.mp3) má ~180 BPM; čert se hýbe na každou druhou dobu.
+const BPM = 90
 
-type P = Partial<Pose>
-const HIPS: P = { lS: 35, lE: -75, rS: 35, rE: -75 }
-const SQUAT: P = { y: 44, lH: 50, lK: -100, rH: 50, rK: -100 }
-const ARMS_OUT: P = { lS: 90, lE: 0, rS: 90, rE: 0 }
+// Pohyb obrázku do rytmu (sudá/lichá doba).
+type Move = 'bounce' | 'flip' | 'wobble' | 'pulse' | 'squat' | 'jump' | 'flap'
+function moveStyle(m: Move, odd: boolean): CSSProperties {
+  const t = (x: string) => ({ transform: x })
+  switch (m) {
+    case 'bounce':
+      return t(odd ? 'translateY(-3%)' : 'none')
+    case 'flip':
+      return t(`scaleX(${odd ? -1 : 1}) translateY(${odd ? '-2%' : '0'})`)
+    case 'wobble':
+      return t(`rotate(${odd ? 6 : -6}deg)`)
+    case 'pulse':
+      return t(`scale(${odd ? 1.07 : 1})`)
+    case 'squat':
+      return t(odd ? 'scaleY(0.9)' : 'none')
+    case 'jump':
+      return t(odd ? 'translateY(-12%)' : 'none')
+    case 'flap':
+      return t(`scaleX(${odd ? 1.08 : 0.96}) rotate(${odd ? 3 : -3}deg)`)
+  }
+}
 
-export const POSES: { label: string; icon: string; frames: P[] }[] = [
-  { label: 'Ruce nahoru!', icon: '🙌', frames: [{ lS: 145, lE: 10, rS: 145, rE: 10 }, { lS: 155, lE: -8, rS: 155, rE: -8, y: -8 }] },
-  { label: 'Dupej!', icon: '🐾', frames: [{ ...HIPS, lH: 30, lK: -65, rot: 3 }, HIPS, { ...HIPS, rH: 30, rK: -65, rot: -3 }, HIPS] },
-  { label: 'Čertí rohy!', icon: '😈', frames: [{ lS: 150, lE: 60, rS: 150, rE: 60, head: -8 }, { lS: 150, lE: 60, rS: 150, rE: 60, head: 8 }] },
-  { label: 'Tleskáme!', icon: '👏', frames: [{ lS: 10, lE: -100, rS: 10, rE: -100 }, { lS: 42, lE: -60, rS: 42, rE: -60 }] },
-  { label: 'Vrtíme ocáskem!', icon: '😜', frames: [{ ...HIPS, rot: 8, tail: 35 }, { ...HIPS, rot: -8, tail: -30 }] },
-  { label: 'Na jedné noze!', icon: '🦩', frames: [{ ...ARMS_OUT, lH: 65, lK: -115, rot: -4 }, { lS: 100, lE: 0, rS: 82, rE: 0, lH: 65, lK: -115, rot: -1 }] },
-  { label: 'Strašíme: BÚ!', icon: '👻', frames: [{ lS: 125, lE: 45, rS: 125, rE: 45, mouth: 'open', y: -6 }, { lS: 116, lE: 30, rS: 116, rE: 30, mouth: 'open' }] },
-  { label: 'Dřepy!', icon: '⬇️', frames: [{ ...SQUAT, ...ARMS_OUT }, { ...SQUAT, ...ARMS_OUT }, { lS: 150, lE: 0, rS: 150, rE: 0, y: -6 }, { lS: 150, lE: 0, rS: 150, rE: 0 }] },
-  { label: 'Mávej!', icon: '👋', frames: [{ lS: 35, lE: -75, rS: 150, rE: 30 }, { lS: 35, lE: -75, rS: 150, rE: -25 }] },
-  { label: 'Skáčeme!', icon: '🦘', frames: [{ y: -55, lS: 145, lE: 0, rS: 145, rE: 0, lH: 18, lK: -35, rH: 18, rK: -35 }, { y: 14, lS: 40, lE: -20, rS: 40, rE: -20, lH: 22, lK: -42, rH: 22, rK: -42 }] },
-  { label: 'Letí netopýr!', icon: '🦇', frames: [{ lS: 105, lE: 25, rS: 105, rE: 25, rot: -6 }, { lS: 72, lE: -18, rS: 72, rE: -18, rot: 6 }] },
-  { label: 'Točíme se!', icon: '🌀', frames: [{ ...ARMS_OUT, flip: 1 }, { ...ARMS_OUT, flip: -1 }] },
+// Obrázky: public/img/cert/<img>.webp (z archu assets-src/cert-pozy.png)
+export const POSES: { label: string; icon: string; img: string; move: Move }[] = [
+  { label: 'Ruce nahoru!', icon: '🙌', img: 'nahoru', move: 'bounce' },
+  { label: 'Dupej!', icon: '🐾', img: 'dupej', move: 'flip' },
+  { label: 'Čertí rohy!', icon: '😈', img: 'rohy', move: 'wobble' },
+  { label: 'Tleskáme!', icon: '👏', img: 'tleskej', move: 'pulse' },
+  { label: 'Vrtíme ocáskem!', icon: '😜', img: 'ocasek', move: 'wobble' },
+  { label: 'Na jedné noze!', icon: '🦩', img: 'noha', move: 'wobble' },
+  { label: 'Strašíme: BÚ!', icon: '👻', img: 'bu', move: 'pulse' },
+  { label: 'Dřepy!', icon: '⬇️', img: 'drep', move: 'squat' },
+  { label: 'Mávej!', icon: '👋', img: 'mavej', move: 'wobble' },
+  { label: 'Skáčeme!', icon: '🦘', img: 'skok', move: 'jump' },
+  { label: 'Letí netopýr!', icon: '🦇', img: 'netopyr', move: 'flap' },
+  { label: 'Točíme se!', icon: '🌀', img: 'tocime', move: 'flip' },
 ]
 
 export default function Dance({ onDone }: StationProps) {
   const [phase, setPhase] = useState<'ready' | 'dance' | 'done'>('ready')
   const [beat, setBeat] = useState(0)
   const [slow, setSlow] = useState(true)
-  const beatsPerPose = slow ? 16 : 8
+  const beatsPerPose = slow ? 12 : 6
   const beatMs = 60000 / BPM
   const elapsed = (beat * beatMs) / 1000
 
-  useEffect(() => () => music.stop(), [])
+  useEffect(() => {
+    // načíst všechny pózy předem, ať se při změně nebliká
+    for (const p of POSES) new Image().src = `/img/cert/${p.img}.webp`
+    return () => music.stop()
+  }, [])
 
   useEffect(() => {
     if (phase !== 'dance') return
@@ -52,41 +76,53 @@ export default function Dance({ onDone }: StationProps) {
     }
   }, [phase, elapsed])
 
+  // jiskřička a "pop" při každé nové póze
+  const poseNo = Math.floor(beat / beatsPerPose)
+  useEffect(() => {
+    if (phase === 'dance' && poseNo > 0) sfx.sparkle()
+  }, [poseNo, phase])
+
   const start = () => {
     setBeat(0)
-    music.play(devilPolka, 'tanec')
+    music.play(devilPolka, { key: 'tanec' })
     setPhase('dance')
   }
 
   const poseIdx = Math.floor(beat / beatsPerPose) % POSES.length
   const pose = POSES[poseIdx]
-  const frame = phase === 'dance' ? pose.frames[beat % pose.frames.length] : phase === 'done' ? POSES[0].frames[beat % 2] : {}
+  const shown = phase === 'dance' ? pose : phase === 'done' ? POSES[0] : POSES[8]
   const pct = Math.min(100, (elapsed / DANCE_SECONDS) * 100)
+  const beatsLeft = beatsPerPose - (beat % beatsPerPose)
+  const next = POSES[(poseIdx + 1) % POSES.length]
+  const odd = beat % 2 === 1
 
   return (
     <div className="layer">
-      <div className="dance-stage">
+      <div className={'dance-stage' + (phase === 'dance' && odd ? ' beat' : '')}>
         <div className="dance-light" style={{ left: '10%' }} />
         <div className="dance-light" style={{ right: '10%', animationDelay: '-2s' }} />
       </div>
+      <SideFire side="left" beat={phase === 'dance' ? beat : -1} />
+      <SideFire side="right" beat={phase === 'dance' ? beat : -1} />
 
       {phase === 'dance' && (
         <>
-          <div key={poseIdx} className="pose-label">
-            <span className="emoji">{pose.icon}</span>
+          <div key={poseIdx} className="pose-label title">
             {pose.label}
           </div>
-          <div className="dance-side emoji" style={{ left: '9vmin', transform: `translateY(-50%) rotate(${beat % 2 ? -12 : 12}deg)` }}>
-            🔥
-          </div>
-          <div className="dance-side emoji" style={{ right: '14vmin', transform: `translateY(-50%) rotate(${beat % 2 ? 12 : -12}deg)` }}>
-            🔥
-          </div>
+          {beatsLeft <= 4 && elapsed + (beatsLeft * beatMs) / 1000 < DANCE_SECONDS && (
+            <div className="next-pose">
+              <span>Pozor, teď!</span>
+              <CertImg pose={next.img} />
+            </div>
+          )}
         </>
       )}
 
       <div className="dance-cert">
-        <Cert pose={frame} />
+        <div key={phase === 'dance' ? poseIdx : phase} className="pose-pop">
+          <CertImg pose={shown.img} style={{ ...moveStyle(shown.move, phase !== 'ready' && beat % 2 === 1), transition: 'transform 0.22s cubic-bezier(.34,1.5,.64,1)', transformOrigin: '50% 100%' }} />
+        </div>
       </div>
 
       {phase === 'ready' && (
@@ -105,14 +141,13 @@ export default function Dance({ onDone }: StationProps) {
       {phase === 'dance' && (
         <>
           <div className="progress">
-            <i style={{ width: `${pct}%` }} />
-            <b className="emoji" style={{ left: `${pct}%` }}>
+            <i style={{ clipPath: `inset(0 ${100 - pct * 0.86 - 7}% 0 0)` }} />
+            <b className="emoji" style={{ left: `${7 + pct * 0.86}%` }}>
               😈
             </b>
           </div>
           <button
-            className="tb-btn"
-            style={{ position: 'absolute', left: 16, bottom: 16, width: 'auto', borderRadius: 999, padding: '0 18px', fontFamily: 'var(--font)', fontSize: 20, fontWeight: 700 }}
+            className={'pill-btn' + (false ? ' on' : '')}
             onClick={() => setSlow((s) => !s)}
             title="Jak dlouho drží čert jednu pózu"
           >
