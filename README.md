@@ -5,7 +5,7 @@ Webové minihry pro interaktivní tabuli (děti 5 let). React + Vite, nasazeno n
 ## Mikulášská výprava (otevře se rovnou na adrese webu)
 
 1. **Dopis od Lucifera** – uvítací dopis pro třídu Chobotniček na ohořelém papyru (2 stránky).
-   Některá slova jsou obrázky, dotykem se ukáže slovo. Hudba: Grieg – V jeskyni krále hor.
+   Některá slova jsou obrázky, dotykem se ukáže slovo. V pozadí tichý ambient.
 2. **Rozfoukání čertovského ohně** – 40 s, oheň v pekelném ohništi se postupně rozhoří
    (děti foukají do tabule, nic se neměří). Hudba: závěr Offenbachova kankánu.
 3. **Zpráva od Lucifera** – už je mu teplo, radostí skáče a zve děti k tanci.

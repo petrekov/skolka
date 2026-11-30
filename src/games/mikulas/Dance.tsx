@@ -1,6 +1,6 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import { music, sfx } from '../../audio/engine'
-import { mountainKing } from '../../audio/songs'
+import { ambient, mountainKing } from '../../audio/songs'
 import CertImg from './CertImg'
 import SideFire from './SideFire'
 import type { StationProps } from './MikulasGame'
@@ -122,6 +122,7 @@ export default function Dance({ onDone }: StationProps) {
   useEffect(() => {
     // načíst všechny pózy předem, ať se při změně nebliká
     for (const p of POSES) new Image().src = `/img/cert/${p.img}.webp`
+    music.play(ambient)
     return () => music.stop()
   }, [])
 
@@ -134,7 +135,7 @@ export default function Dance({ onDone }: StationProps) {
       const t = music.position
       if (t !== null && t >= MUSIC_START - 1) {
         if (t >= MUSIC_END) {
-          music.stop()
+          music.play(ambient)
           sfx.tada()
           setPhase('done')
           return

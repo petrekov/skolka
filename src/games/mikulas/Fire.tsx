@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { music, sfx } from '../../audio/engine'
-import { fireDrums } from '../../audio/songs'
+import { ambient, fireDrums } from '../../audio/songs'
 import { useCanvasLoop } from '../../components/useCanvasLoop'
 import { FireSim } from './fireSim'
 import type { StationProps } from './MikulasGame'
@@ -24,7 +24,10 @@ export default function Fire({ onDone }: StationProps) {
   const st = useRef({ t: 0, nextGust: 1, phase: 'ready' as typeof phase, crackleAcc: 0, lastSec: -1 })
   st.current.phase = phase
 
-  useEffect(() => () => music.stop(), [])
+  useEffect(() => {
+    music.play(ambient)
+    return () => music.stop()
+  }, [])
 
   useCanvasLoop(ref, (g, w, h, dt) => {
     const s = st.current

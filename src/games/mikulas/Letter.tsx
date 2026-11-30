@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { music, setMusicVolume, sfx } from '../../audio/engine'
-import { mountainKing } from '../../audio/songs'
+import { ambient } from '../../audio/songs'
 import Snow from '../../components/Snow'
 import type { StationProps } from './MikulasGame'
 import './mikulas.css'
@@ -49,7 +49,7 @@ export default function Letter({ onDone }: StationProps) {
 
   useEffect(() => {
     setMusicVolume(0.35)
-    music.play(mountainKing, { key: 'grieg' })
+    music.play(ambient)
     for (const l of PAGES.flat()) for (const p of parse(l, 0)) if ('pic' in p) new Image().src = `/img/dopis/${p.pic}.webp`
     return () => {
       music.stop()

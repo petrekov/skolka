@@ -105,3 +105,17 @@ function isMinorThird(m: number) {
   const pc = m % 12
   return pc === 0 || pc === 5
 }
+
+// ---------------------------------------------------------------
+// Ambient – nerušivý podkres (dopis, čekání na start): táhlé akordy, občas zvonek
+// ---------------------------------------------------------------
+export const ambient: Song = {
+  bpm: 60,
+  stepsPerBeat: 2,
+  length: 64,
+  tracks: [
+    { inst: 'pad', vel: 0.9, events: seq('D3+F3+A3:16 A#2+D3+F3:16 G2+A#2+D3:16 A2+C#3+E3:16') },
+    { inst: 'pad', vel: 0.7, events: seq('D2:16 A#1:16 G1:16 A1:16') },
+    { inst: 'bell', vel: 0.35, events: seq('- - - - A5:4 - - - - - - - - D6:4 - - - - - - - - - - F5:4 - - - - - - - - - - - - - - - - - - E5:4 - - - - - - - - - - - - - - -') },
+  ],
+}
