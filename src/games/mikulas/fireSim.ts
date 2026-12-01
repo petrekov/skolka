@@ -28,6 +28,8 @@ function sprites() {
 
 export class FireSim {
   intensity = 0.05
+  /** 0.5–1: na slabém zařízení méně (zato větších) plamenů */
+  density = 1
   private flames: Part[] = []
   private embers: Part[] = []
   private smoke: Part[] = []
@@ -50,7 +52,9 @@ export class FireSim {
     const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5
 
     // nové plameny
-    this.acc[0] += dt * (25 + 420 * I)
+    const d = this.density
+    const grow = Math.pow(d, -0.25)
+    this.acc[0] += dt * (22 + 340 * I) * d
     while (this.acc[0] > 1) {
       this.acc[0]--
       if (I < 0.03) break
@@ -62,11 +66,11 @@ export class FireSim {
         vy: -(50 + 270 * I) * rnd(0.6, 1.2),
         life: 0,
         max: (0.45 + 0.6 * I) * rnd(0.7, 1.3),
-        size: (16 + 62 * I) * rnd(0.7, 1.3),
+        size: (16 + 62 * I) * grow * rnd(0.7, 1.3),
       })
     }
     // jiskry
-    this.acc[1] += dt * (1 + 28 * I)
+    this.acc[1] += dt * (1 + 28 * I) * d
     while (this.acc[1] > 1) {
       this.acc[1]--
       this.embers.push({ x: gauss() * 60 * (0.3 + I), y: -10, vx: rnd(-40, 40), vy: -rnd(120, 380) * (0.4 + I), life: 0, max: rnd(1.2, 2.8), size: rnd(1.5, 4) })
