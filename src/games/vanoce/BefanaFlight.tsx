@@ -62,25 +62,25 @@ const star = (() => {
 
 /**
  * Dráhy v souřadnicích 0..1 (x zleva doprava, y shora dolů).
- * Rychlost = kolik šířek obrazovky za sekundu. Befana letí hodně rychle (každý let ~3–4 s),
+ * Rychlost = kolik šířek obrazovky za sekundu. Befana letí hodně rychle (každý let ~1,5–2,5 s),
  * děti kreslí celou paží ve vzduchu s ní. Pořadí střídá vlny, zuby a kulaté tvary.
  */
 export const ROUTES: Route[] = [
-  { name: 'Vlnky', speed: 0.39, f: (t) => [t, 0.5 + 0.16 * Math.sin(TAU * 2 * t)] },
-  { name: 'Velké kopce', speed: 0.39, f: (t) => [t, 0.52 - 0.3 * Math.sin(TAU * 1.5 * t)] },
+  { name: 'Vlnky', speed: 0.78, f: (t) => [t, 0.5 + 0.16 * Math.sin(TAU * 2 * t)] },
+  { name: 'Velké kopce', speed: 0.78, f: (t) => [t, 0.52 - 0.3 * Math.sin(TAU * 1.5 * t)] },
   {
     name: 'Velký kruh',
-    speed: 0.41,
+    speed: 0.82,
     f: (t) => {
       const a = Math.PI + TAU * t
       return [0.5 + 0.46 * ASP * Math.cos(a), 0.5 - 0.46 * Math.sin(a)]
     },
   },
-  { name: 'Zuby', speed: 0.49, f: (t) => [t, 0.5 - 0.22 * tri(5 * t)] },
-  { name: 'Kolečka', speed: 0.59, f: circles(3, 0.22) },
+  { name: 'Zuby', speed: 0.98, f: (t) => [t, 0.5 - 0.22 * tri(5 * t)] },
+  { name: 'Kolečka', speed: 1.18, f: circles(3, 0.22) },
   {
     name: 'Smyčky',
-    speed: 0.41,
+    speed: 0.82,
     f: (t) => {
       const a = TAU * 4 * t
       return [t - 0.055 * Math.sin(a), 0.52 + 0.16 * Math.cos(a) - 0.04]
@@ -88,16 +88,16 @@ export const ROUTES: Route[] = [
   },
   {
     name: 'Osmička',
-    speed: 0.84,
+    speed: 1.68,
     f: (t) => {
       const a = TAU * 2 * t
       return [0.5 + 0.47 * Math.sin(a), 0.5 + 0.72 * Math.sin(a) * Math.cos(a)]
     },
   },
-  { name: 'Prudce nahoru a dolů', speed: 0.49, f: (t) => [t, 0.5 - 0.36 * tri(3 * t + 0.25)] },
+  { name: 'Prudce nahoru a dolů', speed: 0.98, f: (t) => [t, 0.5 - 0.36 * tri(3 * t + 0.25)] },
   {
     name: 'Spirála',
-    speed: 0.53,
+    speed: 1.06,
     f: (t) => {
       const a = Math.PI + TAU * 3 * t
       const r = 1 - 0.88 * t
@@ -106,17 +106,17 @@ export const ROUTES: Route[] = [
   },
   {
     name: 'Obří smyčky',
-    speed: 0.42,
+    speed: 0.84,
     f: (t) => {
       const a = TAU * 2 * t
       return [t - 0.13 * Math.sin(a), 0.5 + 0.3 * Math.cos(a) - 0.1]
     },
   },
-  { name: 'Hvězda', speed: 0.49, f: star },
-  { name: 'Rychlé zuby', speed: 0.77, f: (t) => [t, 0.5 - 0.26 * tri(7 * t)] },
+  { name: 'Hvězda', speed: 0.98, f: star },
+  { name: 'Rychlé zuby', speed: 1.54, f: (t) => [t, 0.5 - 0.26 * tri(7 * t)] },
   {
     name: 'Kolotoč',
-    speed: 0.46,
+    speed: 0.92,
     f: (t) => {
       const a = TAU * 3 * t
       return [t - 0.09 * Math.sin(a), 0.5 + 0.22 * Math.cos(a) - 0.06]
