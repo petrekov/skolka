@@ -7,7 +7,7 @@ import { toggleFullscreen } from './components/GameShell'
 
 // Čertovský úkol (Mikuláš) už na úvodní stránce není, hra zůstává dostupná na adrese /mikulas.
 const GAMES = [
-  { to: '/vanoce', title: 'Vánoce', img: '/img/vanoce/jezisek.webp', kind: 'vanoce', draft: true },
+  { to: '/vanoce', title: 'Vánoce', img: '/img/vanoce/jezisek.webp', kind: 'vanoce' },
 ]
 
 /** Výběr hry. */
@@ -36,7 +36,6 @@ export default function Home() {
                 <img src={g.img} alt="" draggable={false} />
               </span>
               <span className="game-card-title">{g.title}</span>
-              {g.draft && <span className="game-card-tag">Rozpracováno</span>}
             </button>
           ))}
         </div>
