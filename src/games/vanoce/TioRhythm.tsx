@@ -25,31 +25,33 @@ function program(): Bar[] {
 
 const note = (step: number, midi: number[], dur: number, vel = 1): NoteEvent => ({ step, midi, dur, vel })
 
-/** Doprovod (katalánsko-španělské kadence Am–G–F–E) + bubnování polínka v ukázkových taktech. */
+/** Jemný hudební podkres (táhlé akordy C–G–Am–F a zvonek) + hlasité ťukání a tleskání polínka. */
 function buildSong(bars: Bar[]): Song {
   const bass: NoteEvent[] = []
   const chords: NoteEvent[] = []
   const drum: NoteEvent[] = []
   const tick: NoteEvent[] = []
   const claps: NoteEvent[] = []
+  const bells: NoteEvent[] = []
   const prog = [
-    [45, [57, 60, 64]],
-    [43, [55, 59, 62]],
-    [41, [53, 57, 60]],
-    [40, [52, 56, 59]],
+    [36, [60, 64, 67]],
+    [43, [59, 62, 67]],
+    [45, [60, 64, 69]],
+    [41, [60, 65, 69]],
   ] as const
   bars.forEach((b, i) => {
     const s0 = i * STEPS
     for (let beat = 0; beat < 4; beat++) tick.push(note(s0 + beat * 2, [beat === 0 ? 96 : 89], 0.5, b.count ? 1 : 0.5))
     if (b.count) return
     const [root, ch] = prog[i % 4]
-    bass.push(note(s0, [root], 1.5), note(s0 + 4, [root + 7], 1.5))
-    chords.push(note(s0 + 2, [...ch], 0.8, 0.7), note(s0 + 6, [...ch], 0.8, 0.7))
-    // ukázka: polínko hlasitě tleská a ťuká rytmus; děti: tišší tleskání jako opora
+    bass.push(note(s0, [root], STEPS))
+    chords.push(note(s0, [...ch], STEPS))
+    bells.push(note(s0, [ch[2] + 12], 2, 0.8))
+    // ukázka: polínko hlasitě tleská a ťuká rytmus; děti: tleskání jako opora (o něco tišší)
     ;[...b.pattern].forEach((c, k) => {
       if (c !== 'x') return
       if (b.demo) drum.push(note(s0 + k, [52], 1, 1)), claps.push(note(s0 + k, [52], 1, 1))
-      else claps.push(note(s0 + k, [52], 1, 0.6))
+      else claps.push(note(s0 + k, [52], 1, 0.85))
     })
   })
   return {
@@ -57,11 +59,12 @@ function buildSong(bars: Bar[]): Song {
     stepsPerBeat: 2,
     length: bars.length * STEPS + 16,
     tracks: [
-      { inst: 'bass', events: bass, vel: 0.45 },
-      { inst: 'chord', events: chords, vel: 0.22 },
-      { inst: 'knock', events: drum, vel: 2 },
-      { inst: 'hat', events: tick, vel: 0.6 },
-      { inst: 'clap', events: claps, vel: 1.8 },
+      { inst: 'pad', events: bass, vel: 0.8 },
+      { inst: 'pad', events: chords, vel: 0.9 },
+      { inst: 'bell', events: bells, vel: 0.35 },
+      { inst: 'knock', events: drum, vel: 2.2 },
+      { inst: 'hat', events: tick, vel: 0.5 },
+      { inst: 'clap', events: claps, vel: 2.4 },
     ],
   }
 }

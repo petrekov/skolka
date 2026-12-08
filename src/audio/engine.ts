@@ -187,9 +187,10 @@ export const inst: Record<string, Instrument> = {
     // (jen střední a vyšší frekvence – slyšet je to i z malých reproduktorů tabule)
     for (let i = 0; i < 4; i++) {
       const dt = i * 0.009 + Math.random() * 0.006
-      noiseHit(dest, t + dt, 0.035, 1.1 * vel, 'bandpass', 1200 + Math.random() * 600, 0.9)
+      noiseHit(dest, t + dt, 0.045, 1.4 * vel, 'bandpass', 1100 + Math.random() * 600, 0.8)
     }
-    noiseHit(dest, t + 0.035, 0.16, 0.6 * vel, 'bandpass', 1400, 0.7)
+    noiseHit(dest, t, 0.07, 0.8 * vel, 'bandpass', 750, 1) // „tělo“ tlesknutí
+    noiseHit(dest, t + 0.035, 0.22, 0.9 * vel, 'bandpass', 1300, 0.6)
   },
   /** Ťuknutí do dřeva (polínko) – dutý dřevěný zvuk ve středních frekvencích. */
   knock(dest, t, _f, _d, vel) {
