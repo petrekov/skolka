@@ -182,6 +182,14 @@ export const inst: Record<string, Instrument> = {
   hat(dest, t, _f, _d, vel) {
     noiseHit(dest, t, 0.05, 0.12 * vel, 'highpass', 7000, 0.7)
   },
+  /** Tlesknutí skupiny dětí: pár rychlých šumových úderů s drobným rozptylem + krátký dozvuk. */
+  clap(dest, t, _f, _d, vel) {
+    for (let i = 0; i < 4; i++) {
+      const dt = i * 0.009 + Math.random() * 0.006
+      noiseHit(dest, t + dt, 0.03, 0.5 * vel, 'bandpass', 1100 + Math.random() * 500, 1.4)
+    }
+    noiseHit(dest, t + 0.035, 0.14, 0.3 * vel, 'bandpass', 1300, 1)
+  },
 }
 
 function noiseHit(dest: AudioNode, t: number, len: number, peak: number, type: BiquadFilterType, freq: number, q: number) {

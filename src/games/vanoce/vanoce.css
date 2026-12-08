@@ -1,0 +1,696 @@
+/* sdílené prvky (pergamen, ukazatel postupu, tlačítko Dál…) */
+@import '../mikulas/mikulas.css';
+
+/* ---------- Vánoce kolem světa ---------- */
+.v-bg {
+  background-color: #0c1630;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+.v-bg::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 60% 50%, rgba(8, 12, 30, 0.05), rgba(8, 12, 30, 0.55) 85%);
+  pointer-events: none;
+}
+.v-cover {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.v-title {
+  color: #fff6dc;
+  text-shadow:
+    0 0.04em 0 #1d3a7a,
+    0 0.08em 0 #0e1f4a,
+    0 0 0.4em rgba(140, 200, 255, 0.7),
+    0 0.12em 0.3em rgba(0, 0, 0, 0.6);
+}
+
+/* postava vlevo u zprávy */
+.v-char {
+  position: absolute;
+  left: 1vw;
+  bottom: -3vh;
+  height: 86vh;
+  max-width: 34vw;
+  object-fit: contain;
+  object-position: bottom;
+  z-index: 3;
+  pointer-events: none;
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 0 2.5vmin rgba(255, 240, 200, 0.45)) drop-shadow(0 1.5vmin 2vmin rgba(0, 0, 0, 0.5));
+  animation: vBreath 5s ease-in-out infinite;
+}
+@keyframes vBreath {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-1vmin) rotate(-0.8deg);
+  }
+}
+
+/* pergamen zprávy – posunutý doprava od postavy */
+.letter.scroll.v-scroll {
+  position: relative;
+  z-index: 4;
+  margin-left: 30vw;
+  margin-right: 90px;
+  width: min(60vw, 112vh);
+  aspect-ratio: 16 / 10;
+  padding: 5.5% 9% 7%;
+  background-image: url(/img/vanoce/ui/papir.webp);
+  filter: drop-shadow(0 0 2.5vmin rgba(200, 230, 255, 0.45)) drop-shadow(0 2vmin 3vmin rgba(0, 0, 0, 0.6));
+}
+.letter.scroll.v-scroll .letter-line {
+  font-size: clamp(18px, 3.5vmin, 60px);
+  line-height: 1.25;
+}
+.letter.scroll.v-scroll .letter-line.hello,
+.letter.scroll.v-scroll .letter-line.sign {
+  color: #1d4a8a;
+}
+.letter.scroll.v-scroll .letter-line.hello {
+  font-size: clamp(22px, 4.4vmin, 74px);
+}
+
+/* ---------- zasněžený les ---------- */
+.v-moroz-happy {
+  position: absolute;
+  right: 4vw;
+  bottom: -2vh;
+  height: 72vh;
+  z-index: 3;
+  pointer-events: none;
+  filter: drop-shadow(0 0 3vmin rgba(200, 230, 255, 0.7));
+  animation: vSlideIn 1s cubic-bezier(0.3, 1.4, 0.5, 1) both, vBreath 4s 1s ease-in-out infinite;
+}
+@keyframes vSlideIn {
+  from {
+    transform: translateX(40vw);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+/* ---------- let s Befanou ---------- */
+.v-route {
+  animation: popIn 0.5s ease-out both;
+}
+.v-route-dots {
+  position: absolute;
+  left: 50%;
+  bottom: 3vmin;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 1.4vmin;
+  z-index: 4;
+}
+.v-route-dots i {
+  width: 2.4vmin;
+  height: 2.4vmin;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.25);
+  border: 0.3vmin solid rgba(255, 230, 160, 0.6);
+}
+.v-route-dots i.on {
+  background: #ffd36a;
+  box-shadow: 0 0 1.5vmin #ffd36a;
+  transform: scale(1.3);
+}
+.v-route-dots i.done {
+  background: rgba(255, 211, 106, 0.6);
+}
+.v-befana-ready {
+  height: 30vh;
+  margin-bottom: 2vmin;
+  filter: drop-shadow(0 0 2vmin rgba(255, 220, 140, 0.6));
+  animation: floaty 2.4s ease-in-out infinite;
+}
+.v-befana-done {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  height: 34vh;
+  margin: -17vh 0 0 -20vh;
+  z-index: 3;
+  pointer-events: none;
+  filter: drop-shadow(0 0 2vmin rgba(255, 220, 140, 0.6));
+  animation: vLoop 4s linear infinite;
+}
+@keyframes vLoop {
+  from {
+    transform: rotate(0deg) translateX(18vh) rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg) translateX(18vh) rotate(-360deg);
+  }
+}
+
+/* ---------- ucho Joulupukkiho ---------- */
+.v-ear {
+  background: #0a1430;
+  touch-action: none;
+}
+.v-ear-stage {
+  animation: vListen 6s ease-in-out infinite;
+  transform-origin: 50% 50%;
+}
+@keyframes vListen {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.012);
+  }
+}
+.v-aurora {
+  position: absolute;
+  inset: 0 0 45% 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  opacity: 0.55;
+  background:
+    linear-gradient(100deg, transparent 10%, rgba(80, 255, 170, 0.35) 30%, transparent 45%),
+    linear-gradient(80deg, transparent 40%, rgba(120, 140, 255, 0.3) 60%, transparent 75%);
+  background-size: 200% 100%;
+  filter: blur(2vmin);
+  animation: vAurora 14s ease-in-out infinite alternate;
+}
+@keyframes vAurora {
+  from {
+    background-position: 0% 0%, 100% 0%;
+  }
+  to {
+    background-position: 100% 0%, 0% 0%;
+  }
+}
+.v-ear-glow {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(ellipse, rgba(255, 240, 170, 0.75), rgba(255, 200, 90, 0) 70%);
+  opacity: 0;
+  transition: opacity 1.5s;
+}
+.v-ear.clean .v-ear-glow {
+  opacity: 1;
+  animation: vGlow 2s ease-in-out infinite;
+}
+@keyframes vGlow {
+  50% {
+    opacity: 0.6;
+  }
+}
+.v-ear-wave {
+  position: absolute;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 0.8vmin solid rgba(255, 236, 170, 0.8);
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0.4);
+  opacity: 0;
+  animation: vWave 2.4s ease-out infinite;
+}
+@keyframes vWave {
+  0% {
+    transform: translate(-50%, -50%) scale(0.4);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.6);
+    opacity: 0;
+  }
+}
+.v-junk {
+  position: absolute;
+  transform: translate(-50%, -50%) rotate(var(--rot));
+  padding: 0;
+  border: none;
+  background: none;
+  touch-action: none;
+  z-index: 2;
+  filter: drop-shadow(0 0.5vmin 0.6vmin rgba(0, 0, 0, 0.55));
+  animation: vWiggle 3s ease-in-out infinite;
+}
+.v-junk::before {
+  /* větší plocha pro dotyk malým prstem */
+  content: '';
+  position: absolute;
+  inset: -25%;
+}
+.v-junk img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.v-junk:nth-child(3n) {
+  animation-delay: -1s;
+}
+.v-junk:nth-child(3n + 1) {
+  animation-delay: -2s;
+}
+.v-junk.dragging {
+  z-index: 8;
+  animation: none;
+  transform: translate(-50%, -50%) rotate(var(--rot)) scale(1.25);
+  filter: drop-shadow(0 2vmin 1.4vmin rgba(0, 0, 0, 0.5));
+}
+.v-junk.gone {
+  pointer-events: none;
+  z-index: 4;
+  animation: none;
+  transform: translate(-50%, -50%) rotate(calc(var(--rot) + 90deg)) scale(0.35);
+  opacity: 0;
+  transition: left 0.3s ease-in, top 0.3s ease-in, transform 0.3s ease-in, opacity 0.2s 0.25s;
+}
+@keyframes vWiggle {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) rotate(var(--rot));
+  }
+  50% {
+    transform: translate(-50%, -52%) rotate(calc(var(--rot) + 6deg));
+  }
+}
+/* koš na nepořádek – vlevo dole, mimo ucho i mimo panel učitelky */
+.v-bin {
+  position: absolute;
+  left: 4vw;
+  bottom: 3vh;
+  height: 30vmin;
+  z-index: 5;
+  pointer-events: none;
+  filter: drop-shadow(0 1vmin 1.5vmin rgba(0, 0, 0, 0.6));
+  transform-origin: 50% 100%;
+}
+.v-bin.wait {
+  animation: vBinWait 1.2s ease-in-out infinite;
+}
+.v-bin.gulp {
+  animation: vBinGulp 0.5s 0.2s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@keyframes vBinWait {
+  50% {
+    transform: scale(1.06);
+    filter: drop-shadow(0 0 3vmin rgba(255, 230, 150, 0.9));
+  }
+}
+@keyframes vBinGulp {
+  0% {
+    transform: scale(1, 1);
+  }
+  40% {
+    transform: scale(1.12, 0.88);
+  }
+  100% {
+    transform: scale(1, 1);
+  }
+}
+.v-burst {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+}
+.v-burst i {
+  position: absolute;
+  width: 1.6vmin;
+  height: 1.6vmin;
+  margin: -0.8vmin;
+  border-radius: 50%;
+  background: #fff3b0;
+  box-shadow: 0 0 1.5vmin #ffd36a;
+  animation: vBurst 0.8s ease-out forwards;
+}
+@keyframes vBurst {
+  from {
+    transform: rotate(var(--a)) translateX(0) scale(1);
+    opacity: 1;
+  }
+  to {
+    transform: rotate(var(--a)) translateX(9vmin) scale(0.2);
+    opacity: 0;
+  }
+}
+.v-joulu-done {
+  position: absolute;
+  right: 3vw;
+  bottom: -2vh;
+  height: 66vh;
+  z-index: 4;
+  pointer-events: none;
+  filter: drop-shadow(0 0 3vmin rgba(255, 230, 160, 0.7));
+  animation: vSlideIn 1s cubic-bezier(0.3, 1.4, 0.5, 1) both, vBreath 4s 1s ease-in-out infinite;
+}
+
+/* ---------- rytmus s polínkem Tió ---------- */
+.v-tio-wrap {
+  position: absolute;
+  left: 50%;
+  bottom: 8vh;
+  width: 46vmin;
+  height: 32vmin;
+  transform: translateX(-50%);
+  z-index: 2;
+}
+.v-tio-log {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom;
+  transform-origin: 50% 100%;
+  z-index: 2;
+  filter: drop-shadow(0 1.5vmin 1.5vmin rgba(0, 0, 0, 0.5));
+  animation: vBreath 3s ease-in-out infinite;
+}
+.v-tio-log.hop {
+  animation: vHop 0.32s cubic-bezier(0.3, 0, 0.4, 1);
+}
+@keyframes vHop {
+  0% {
+    transform: scale(1.08, 0.88);
+  }
+  45% {
+    transform: translateY(-5vmin) scale(0.95, 1.06) rotate(-3deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+.v-treat {
+  position: absolute;
+  left: 50%;
+  bottom: 40%;
+  width: 9vmin;
+  height: 9vmin;
+  margin-left: -4.5vmin;
+  object-fit: contain;
+  z-index: 3;
+  filter: drop-shadow(0 0.5vmin 0.5vmin rgba(0, 0, 0, 0.5));
+  animation: vDrop 0.9s cubic-bezier(0.25, -0.6, 0.6, 1) forwards;
+}
+@keyframes vDrop {
+  0% {
+    transform: translate(0, 0) scale(0.4) rotate(0deg);
+  }
+  100% {
+    transform: translate(var(--dx), calc(14vmin + var(--land))) scale(1) rotate(var(--rot));
+  }
+}
+.v-rhythm {
+  display: flex;
+  gap: 1.6vmin;
+  padding: 1.4vmin 2.4vmin;
+  border-radius: 4vmin;
+  background: rgba(30, 14, 6, 0.55);
+  border: 0.4vmin solid rgba(255, 210, 120, 0.5);
+  pointer-events: none;
+}
+.v-rhythm.you {
+  background: rgba(70, 40, 0, 0.6);
+  border-color: #ffd36a;
+  box-shadow: 0 0 3vmin rgba(255, 210, 100, 0.6);
+}
+.v-rhythm i {
+  width: 7vmin;
+  height: 7vmin;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  transition: transform 0.08s;
+}
+.v-rhythm i.rest::after {
+  content: '';
+  width: 1.4vmin;
+  height: 1.4vmin;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.35);
+}
+.v-rhythm i.hit {
+  background: radial-gradient(circle at 40% 35%, #c98a4a, #6a3a14);
+  border: 0.4vmin solid #f0c27a;
+}
+.v-rhythm.you i.hit {
+  background: radial-gradient(circle at 40% 35%, #fff1b0, #e0a020);
+  border-color: #fff4c8;
+}
+.v-rhythm i img {
+  width: 80%;
+  height: 80%;
+  object-fit: contain;
+}
+.v-rhythm i.past {
+  opacity: 0.45;
+}
+.v-rhythm i.now {
+  transform: scale(1.35);
+  opacity: 1;
+  box-shadow: 0 0 2.5vmin #fff1b0;
+}
+.v-you {
+  color: #ffe9a0;
+}
+.v-clap {
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  width: 18vmin;
+  margin: -9vmin 0 0 -9vmin;
+  z-index: 5;
+  pointer-events: none;
+  animation: vClap 0.45s ease-out forwards;
+}
+@keyframes vClap {
+  0% {
+    transform: scale(0.6);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+
+/* ---------- islandští skřítci v závějích ---------- */
+.v-lads {
+  touch-action: none;
+}
+.v-spot {
+  --size: calc(13vmin * var(--s));
+  position: absolute;
+  width: var(--size);
+  height: var(--size);
+  transform: translate(-50%, -100%);
+  border: none;
+  padding: 0;
+  background: none;
+  touch-action: none;
+}
+.v-spot::before {
+  /* větší plocha pro dotyk */
+  content: '';
+  position: absolute;
+  inset: -20% -15% -10%;
+}
+.v-spot-hole {
+  position: absolute;
+  inset: 0;
+  /* ořízne jen dole – skřítek vyleze nad sníh */
+  clip-path: inset(-400% -150% 12% -150%);
+  pointer-events: none;
+}
+.v-hat {
+  position: absolute;
+  left: 50%;
+  bottom: -10%;
+  height: 100%;
+  transform: translateX(-50%) rotate(var(--tilt));
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 0.4vmin 0.5vmin rgba(0, 0, 0, 0.35));
+  animation: vPeek 3.5s ease-in-out infinite;
+}
+.v-spot:nth-child(2n) .v-hat {
+  animation-delay: -1.3s;
+}
+.v-spot:nth-child(3n) .v-hat {
+  animation-delay: -2.4s;
+}
+@keyframes vPeek {
+  0%,
+  100% {
+    transform: translateX(-50%) rotate(var(--tilt));
+  }
+  50% {
+    transform: translateX(-50%) translateY(-6%) rotate(calc(var(--tilt) * -0.4));
+  }
+}
+.v-spot.empty .v-hat {
+  animation: vHatOff 0.9s cubic-bezier(0.3, -0.2, 0.6, 1) forwards;
+}
+@keyframes vHatOff {
+  0% {
+    transform: translateX(-50%) rotate(var(--tilt));
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(-50%) translateY(-260%) rotate(calc(var(--tilt) + 300deg)) scale(0.7);
+    opacity: 0;
+  }
+}
+.v-lad {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  height: 260%;
+  transform: translateX(-50%);
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 0 1.5vmin rgba(255, 240, 180, 0.8));
+  /* vyskočí velký, po chvíli se zmenší, ať nezakrývá ostatní čepice */
+  animation: vLadUp 0.7s cubic-bezier(0.3, 1.5, 0.5, 1) both, vLadSettle 0.7s 2.4s ease-in-out forwards;
+}
+@keyframes vLadSettle {
+  from {
+    transform: translateX(-50%) scale(1);
+  }
+  to {
+    transform: translateX(-50%) scale(0.5);
+    filter: drop-shadow(0 0 0.8vmin rgba(255, 240, 180, 0.6));
+  }
+}
+.v-spot.found {
+  pointer-events: none;
+}
+.v-spot.found .v-lad-name {
+  animation: vNamePop 0.5s 0.3s both, vNameSettle 0.7s 2.4s ease-in-out forwards;
+}
+@keyframes vNameSettle {
+  to {
+    transform: translateX(-50%) scale(0.75);
+    opacity: 0.85;
+  }
+}
+@keyframes vLadUp {
+  from {
+    transform: translateX(-50%) translateY(90%);
+  }
+  to {
+    transform: translateX(-50%) translateY(0);
+  }
+}
+.v-snowlip {
+  position: absolute;
+  left: -35%;
+  right: -35%;
+  bottom: -14%;
+  height: 40%;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 30%, #ffffff 30%, #e8f1ff 55%, rgba(200, 220, 255, 0) 72%);
+}
+.v-puff {
+  position: absolute;
+  left: 50%;
+  bottom: 10%;
+  pointer-events: none;
+}
+.v-puff i {
+  position: absolute;
+  width: 2.4vmin;
+  height: 2.4vmin;
+  margin: -1.2vmin;
+  border-radius: 50%;
+  background: #fff;
+  animation: vPuff 0.7s ease-out forwards;
+}
+@keyframes vPuff {
+  from {
+    transform: rotate(var(--a)) translateX(0);
+    opacity: 1;
+  }
+  to {
+    transform: rotate(var(--a)) translateX(7vmin) scale(0.3);
+    opacity: 0;
+  }
+}
+.v-lad-name {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 0.15em 0.6em;
+  border-radius: 0.5em;
+  font-family: 'Cinzel', serif;
+  font-weight: 900;
+  font-size: clamp(13px, calc(2.4vmin * var(--s)), 34px);
+  color: #2a1600;
+  background: #ffe39a;
+  box-shadow: 0 0.3vmin 0.6vmin rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+  animation: vNamePop 0.5s 0.3s both;
+  z-index: 2;
+}
+
+/* ---------- vánoční vzhled (místo pekelných tlačítek, pergamenu a ukazatele) ---------- */
+.xmas .big-btn {
+  background-image: url(/img/vanoce/ui/btn-red.webp);
+  text-shadow:
+    0 0.06em 0 #4a0010,
+    0 0 0.2em rgba(60, 0, 10, 0.9);
+  filter: drop-shadow(0 0.15em 0.25em rgba(0, 0, 0, 0.6)) drop-shadow(0 0 0.4em rgba(255, 230, 160, 0.45));
+}
+.xmas .big-btn.green {
+  background-image: url(/img/vanoce/ui/btn-green.webp);
+  text-shadow:
+    0 0.05em 0 #06301a,
+    0 0 0.25em rgba(0, 40, 15, 0.9);
+}
+.xmas .tb-btn,
+.xmas .tb-dot {
+  background-image: url(/img/vanoce/ui/round-blue.webp);
+}
+.xmas .tb-btn {
+  text-shadow: 0 2px 0 #0a1a40, 0 0 6px #000;
+}
+.xmas .tb-dot.on {
+  background-image: url(/img/vanoce/ui/round-red.webp);
+}
+.xmas .progress {
+  background-image: url(/img/vanoce/ui/bar-frame.webp);
+}
+.xmas .progress > i {
+  background-image: url(/img/vanoce/ui/bar-fill.webp);
+}
+.xmas .progress > b {
+  filter: drop-shadow(0 0 0.6vmin rgba(200, 235, 255, 0.95));
+}
+.xmas .progress {
+  aspect-ratio: 900 / 212;
+}
+@keyframes vNamePop {
+  0% {
+    transform: translateX(-50%) scale(0.3);
+    opacity: 0;
+  }
+  70% {
+    transform: translateX(-50%) scale(1.12);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(-50%) scale(1);
+  }
+}

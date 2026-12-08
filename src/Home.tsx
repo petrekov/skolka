@@ -1,0 +1,51 @@
+import { useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { music, unlockAudio } from './audio/engine'
+import { ambient } from './audio/songs'
+import Snow from './components/Snow'
+import { toggleFullscreen } from './components/GameShell'
+
+const GAMES = [
+  { to: '/mikulas', title: 'Čertovský úkol', img: '/img/ui/lucifer.webp', kind: 'cert' },
+  { to: '/vanoce', title: 'Vánoce', img: '/img/vanoce/jezisek.webp', kind: 'vanoce', draft: true },
+]
+
+/** Výběr hry. */
+export default function Home() {
+  const nav = useNavigate()
+
+  useEffect(() => {
+    music.play(ambient)
+    const first = () => unlockAudio()
+    window.addEventListener('pointerdown', first, { capture: true, once: true })
+    return () => {
+      music.stop()
+      window.removeEventListener('pointerdown', first, { capture: true })
+    }
+  }, [])
+
+  return (
+    <div className="screen home">
+      <Snow count={90} opacity={0.8} />
+      <div className="layer center home-inner">
+        <h1 className="title home-title">Hry pro Chobotničky</h1>
+        <div className="home-grid">
+          {GAMES.map((g) => (
+            <button key={g.to} className={'game-card ' + g.kind} onClick={() => nav(g.to)}>
+              <span className="game-card-art">
+                <img src={g.img} alt="" draggable={false} />
+              </span>
+              <span className="game-card-title">{g.title}</span>
+              {g.draft && <span className="game-card-tag">Rozpracováno</span>}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="toolbar">
+        <button className="tb-btn small" title="Celá obrazovka (F)" onClick={toggleFullscreen}>
+          ⛶
+        </button>
+      </div>
+    </div>
+  )
+}
