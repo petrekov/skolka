@@ -63,6 +63,7 @@ function makeSpots(): Spot[] {
 export default function YuleLads(_: StationProps) {
   const spots = useMemo(makeSpots, [])
   const [open, setOpen] = useState<Set<number>>(() => new Set())
+  const [fresh, setFresh] = useState<number | null>(null)
   const found = spots.filter((s) => s.lad !== null && open.has(s.id)).length
   const done = found === LADS.length
 
@@ -84,7 +85,10 @@ export default function YuleLads(_: StationProps) {
   const pick = (s: Spot) => {
     if (open.has(s.id)) return
     setOpen((o) => new Set(o).add(s.id))
-    if (s.lad !== null) sfx.sparkle()
+    if (s.lad !== null) {
+      setFresh(s.id)
+      sfx.sparkle()
+    }
     else sfx.pop(0.7)
   }
 
@@ -101,7 +105,8 @@ export default function YuleLads(_: StationProps) {
           ['--tilt' as string]: `${s.tilt}deg`,
           ['--dx' as string]: `${s.dx}%`,
           ['--dy' as string]: `${s.dy}%`,
-          zIndex: Math.round(s.y * 100),
+          // právě nalezený skřítek je navrchu, ať ho nic nezakryje
+          zIndex: s.id === fresh ? 120 : Math.round(s.y * 100),
         }
         return (
           <button
@@ -129,10 +134,24 @@ export default function YuleLads(_: StationProps) {
                 ))}
               </span>
             )}
-            {lad && isOpen && <span className="v-lad-name">{lad.name}</span>}
           </button>
         )
       })}
+
+      {/* jmenovky ve vlastní vrstvě nad všemi čepicemi a závějemi */}
+      <div className="v-names">
+        {spots.map((s) =>
+          s.lad !== null && open.has(s.id) ? (
+            <span
+              key={s.id}
+              className={'v-lad-name' + (s.id === fresh ? ' fresh' : '')}
+              style={{ left: `${s.x * 100}%`, top: `${s.y * 100}%`, ['--s' as string]: s.s }}
+            >
+              {LADS[s.lad].name}
+            </span>
+          ) : null,
+        )}
+      </div>
 
       <div className="top-banner center" style={{ gap: '1vmin' }}>
         {!done ? (

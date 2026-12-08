@@ -124,6 +124,9 @@ export const ROUTES: Route[] = [
   },
 ]
 
+/** Celý let: všech 13 tvarů a pak ještě 7 oblíbených znovu (zrcadlově), ať let trvá o polovinu déle. */
+const FLIGHT: Route[] = [...ROUTES, ...[0, 4, 6, 8, 10, 1, 12].map((i) => ROUTES[i])]
+
 const SHOW_S = 0.7 // jak dlouho se dráha ukazuje, než Befana vyletí
 const PAUSE_S = 0.2 // pauza po doletu
 const SAMPLES = 400
@@ -200,7 +203,7 @@ export default function BefanaFlight(_: StationProps) {
       g.clearRect(0, 0, w, h)
       if (s.phase !== 'fly') return
       if (!s.t0) s.t0 = now
-      const r = ROUTES[s.route]
+      const r = FLIGHT[s.route]
       const flip = s.route % 2 === 1
       const key = `${s.route}|${w}|${h}`
       if (s.key !== key) {
@@ -294,7 +297,7 @@ export default function BefanaFlight(_: StationProps) {
       // konec dráhy -> další
       if (flown >= p.total && el > SHOW_S + flyS + PAUSE_S) {
         s.sparks = []
-        if (s.route + 1 >= ROUTES.length) {
+        if (s.route + 1 >= FLIGHT.length) {
           s.phase = 'done'
           setPhase('done')
           sfx.tada()
@@ -331,7 +334,7 @@ export default function BefanaFlight(_: StationProps) {
         )}
         {phase === 'fly' && (
           <h1 key={route} className="title v-title v-route">
-            {ROUTES[route].name}
+            {FLIGHT[route].name}
           </h1>
         )}
         {phase === 'done' && (
@@ -352,7 +355,7 @@ export default function BefanaFlight(_: StationProps) {
       )}
       {phase === 'fly' && (
         <div className="v-route-dots">
-          {ROUTES.map((_, i) => (
+          {FLIGHT.map((_, i) => (
             <i key={i} className={i < route ? 'done' : i === route ? 'on' : ''} />
           ))}
         </div>

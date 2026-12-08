@@ -574,8 +574,17 @@
 .v-spot.found {
   pointer-events: none;
 }
-.v-spot.found .v-lad-name {
+.v-names {
+  position: absolute;
+  inset: 0;
+  z-index: 130;
+  pointer-events: none;
+}
+.v-names .v-lad-name {
   animation: vNamePop 0.5s 0.3s both, vNameSettle 0.7s 2.4s ease-in-out forwards;
+}
+.v-names .v-lad-name.fresh {
+  z-index: 1;
 }
 @keyframes vNameSettle {
   to {
@@ -628,8 +637,7 @@
 }
 .v-lad-name {
   position: absolute;
-  left: 50%;
-  top: 100%;
+  margin-top: 0.4vmin;
   transform: translateX(-50%);
   white-space: nowrap;
   padding: 0.15em 0.6em;
@@ -641,8 +649,6 @@
   background: #ffe39a;
   box-shadow: 0 0.3vmin 0.6vmin rgba(0, 0, 0, 0.4);
   pointer-events: none;
-  animation: vNamePop 0.5s 0.3s both;
-  z-index: 2;
 }
 
 /* ---------- vánoční vzhled (místo pekelných tlačítek, pergamenu a ukazatele) ---------- */
