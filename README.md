@@ -31,7 +31,12 @@ a dá dětem úkol:
 5. **Tió de Nadal (Katalánsko)** – rytmická ozvěna: polínko zabubnuje, děti zopakují tleskáním
    (tleskání zní i z reproduktoru), z polínka padají dobroty.
 6. **13 skřítků (Island)** – na zasněženém svahu kouká z závějí, zpoza kamenů a keříků 30 čepic
-   (různě natočených a zapadlých), skřítek je jen pod 13 z nich.
+   (různě natočených a zapadlých), skřítek je jen pod 13 z nich. Čepice mají rozestupy, aby žádnou
+   úplně nezakryla závěj vepředu, a klepnutí otevře vždy nejbližší zavřenou čepici.
+7. **Konec** – všichni dárkonoši u stromku mávají a děkují dětem; tlačítko Konec vrátí domů.
+
+Všechny obrázky Vánoc se po spuštění hry stahují na pozadí (`preload.ts`), aby byly na každém
+stanovišti hned vidět.
 
 Nahraný hlas postavy (dabing) stačí uložit jako `public/audio/hlas/<postava>.mp3`
 (jezisek, moroz, befana, joulupukki, tio, skritci) – přehraje se u zprávy a hudba se ztiší.

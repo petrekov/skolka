@@ -8,6 +8,7 @@ import BefanaFlight from './BefanaFlight'
 import EarClean from './EarClean'
 import TioRhythm from './TioRhythm'
 import YuleLads from './YuleLads'
+import Farewell from './Farewell'
 
 // Vánoce kolem světa (pracovní název): Ježíšek přivede kamarády z jiných zemí,
 // kteří také nosí dárky, a každý z nich má pro děti úkol.
@@ -145,6 +146,7 @@ const STATIONS: Station[] = [
   { name: 'Rytmus', C: TioRhythm },
   { name: 'Island', C: LadsMsg },
   { name: 'Skřítci', C: YuleLads },
+  { name: 'Konec', C: Farewell },
 ]
 
 export default function VanoceGame() {

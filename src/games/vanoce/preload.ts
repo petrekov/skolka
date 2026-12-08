@@ -7,7 +7,7 @@ const IMG = '/img/vanoce'
 /** Všechny obrázky Vánoc – stáhnou se na pozadí hned po spuštění hry, ať je na každém stanovišti všechno hned vidět. */
 const ALL = [
   ...['jezisek', 'moroz', 'moroz-radost', 'befana', 'befana-let', 'joulupukki', 'tio', 'kos'].map((n) => `${IMG}/${n}.webp`),
-  ...['noc', 'les', 'les-snih-1', 'les-snih-2', 'les-snih', 'italie', 'korvatunturi', 'katalansko', 'island', 'island-svah'].map((n) => `${IMG}/${n}.webp`),
+  ...['noc', 'les', 'les-snih-1', 'les-snih-2', 'les-snih', 'italie', 'korvatunturi', 'katalansko', 'island', 'island-svah', 'rozlouceni'].map((n) => `${IMG}/${n}.webp`),
   ...JUNK.map((n) => `${IMG}/nepor/${n}.webp`),
   ...[...TREATS, 'ruce'].map((n) => `${IMG}/pamlsky/${n}.webp`),
   ...[...LADS.map((l) => l.key), ...new Set(COVERS), 'cepice', 'skupina'].map((n) => `${IMG}/skritci/${n}.webp`),
