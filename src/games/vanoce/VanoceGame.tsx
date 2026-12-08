@@ -1,5 +1,5 @@
 import GameShell, { type Station, type StationProps } from '../../components/GameShell'
-import { devilPolka } from '../../audio/songs'
+import { magicWaltz } from '../../audio/songs'
 import Message from './Message'
 import SnowForest from './SnowForest'
 import BefanaFlight from './BefanaFlight'
@@ -58,7 +58,7 @@ const BefanaMsg = ({ onDone }: StationProps) => (
     img={`${IMG}/befana.webp`}
     bg={`${IMG}/italie.webp`}
     musicKey="befana"
-    song={devilPolka}
+    song={magicWaltz}
     voice="befana"
     snow={false}
     lines={[

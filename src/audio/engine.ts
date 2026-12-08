@@ -184,11 +184,26 @@ export const inst: Record<string, Instrument> = {
   },
   /** Tlesknutí skupiny dětí: pár rychlých šumových úderů s drobným rozptylem + krátký dozvuk. */
   clap(dest, t, _f, _d, vel) {
+    // (jen střední a vyšší frekvence – slyšet je to i z malých reproduktorů tabule)
     for (let i = 0; i < 4; i++) {
       const dt = i * 0.009 + Math.random() * 0.006
-      noiseHit(dest, t + dt, 0.03, 0.5 * vel, 'bandpass', 1100 + Math.random() * 500, 1.4)
+      noiseHit(dest, t + dt, 0.035, 1.1 * vel, 'bandpass', 1200 + Math.random() * 600, 0.9)
     }
-    noiseHit(dest, t + 0.035, 0.14, 0.3 * vel, 'bandpass', 1300, 1)
+    noiseHit(dest, t + 0.035, 0.16, 0.6 * vel, 'bandpass', 1400, 0.7)
+  },
+  /** Ťuknutí do dřeva (polínko) – dutý dřevěný zvuk ve středních frekvencích. */
+  knock(dest, t, _f, _d, vel) {
+    for (const [f, p] of [
+      [620, 0.9],
+      [1450, 0.35],
+    ] as const) {
+      const o = osc('sine', f * 1.15, t, t + 0.2)
+      o.frequency.exponentialRampToValueAtTime(f, t + 0.03)
+      const g = ctx!.createGain()
+      env(g, t, 0.001, p * vel, 0.09, 0.01, t + 0.002, 0.03)
+      o.connect(g).connect(dest)
+    }
+    noiseHit(dest, t, 0.015, 0.5 * vel, 'bandpass', 2500, 1)
   },
 }
 

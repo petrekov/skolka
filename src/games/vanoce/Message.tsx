@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { music, setMusicVolume, sfx, type Song } from '../../audio/engine'
-import { ambient } from '../../audio/songs'
+import { xmasAmbient } from '../../audio/songs'
 import Snow from '../../components/Snow'
 import type { StationProps } from '../../components/GameShell'
 import { useVoice } from './useVoice'
@@ -24,7 +24,7 @@ type Props = StationProps & {
 }
 
 /** Zpráva od postavy: obrázek postavy + pergamen s textem + tlačítko dál. */
-export default function Message({ onDone, lines, sign, img, bg, button, musicKey, song = ambient, voice, snow = true }: Props) {
+export default function Message({ onDone, lines, sign, img, bg, button, musicKey, song = xmasAmbient, voice, snow = true }: Props) {
   useEffect(() => {
     sfx.sparkle()
     setMusicVolume(0.3)

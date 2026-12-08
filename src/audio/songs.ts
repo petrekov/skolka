@@ -119,3 +119,21 @@ export const ambient: Song = {
     { inst: 'bell', vel: 0.35, events: seq('- - - - A5:4 - - - - - - - - D6:4 - - - - - - - - - - F5:4 - - - - - - - - - - - - - - - - - - E5:4 - - - - - - - - - - - - - - -') },
   ],
 }
+
+// ---------------------------------------------------------------
+// Vánoční podkres – klidné durové akordy C–Am–F–G a zvonkohra (místo čertovského ambientu)
+// ---------------------------------------------------------------
+export const xmasAmbient: Song = {
+  bpm: 66,
+  stepsPerBeat: 2,
+  length: 64,
+  tracks: [
+    { inst: 'pad', vel: 0.7, events: seq('C3+E3+G3:16 A2+C3+E3:16 F2+A2+C3:16 G2+B2+D3:16') },
+    { inst: 'pad', vel: 0.5, events: seq('C2:16 A1:16 F1:16 G1:16') },
+    {
+      inst: 'bell',
+      vel: 0.4,
+      events: seq('E5:2 G5:2 C6:4 - - - - - - - - A5:2 C6:2 E6:4 - - - - - - - - F5:2 A5:2 C6:4 - - - - - - - - G5:2 B5:2 D6:4 - - - - C6:4 - - - -'),
+    },
+  ],
+}

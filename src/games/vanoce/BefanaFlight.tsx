@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { music, setMusicVolume, sfx } from '../../audio/engine'
-import { devilPolka } from '../../audio/songs'
+import { magicWaltz } from '../../audio/songs'
 import { useCanvasLoop } from '../../components/useCanvasLoop'
 import type { StationProps } from '../../components/GameShell'
 import './vanoce.css'
@@ -62,25 +62,25 @@ const star = (() => {
 
 /**
  * Dráhy v souřadnicích 0..1 (x zleva doprava, y shora dolů).
- * Rychlost = kolik šířek obrazovky za sekundu. Befana letí svižně (každý let ~6–9 s),
+ * Rychlost = kolik šířek obrazovky za sekundu. Befana letí hodně rychle (každý let ~3–4 s),
  * děti kreslí celou paží ve vzduchu s ní. Pořadí střídá vlny, zuby a kulaté tvary.
  */
 export const ROUTES: Route[] = [
-  { name: 'Vlnky', speed: 0.19, f: (t) => [t, 0.5 + 0.16 * Math.sin(TAU * 2 * t)] },
-  { name: 'Velké kopce', speed: 0.19, f: (t) => [t, 0.52 - 0.3 * Math.sin(TAU * 1.5 * t)] },
+  { name: 'Vlnky', speed: 0.39, f: (t) => [t, 0.5 + 0.16 * Math.sin(TAU * 2 * t)] },
+  { name: 'Velké kopce', speed: 0.39, f: (t) => [t, 0.52 - 0.3 * Math.sin(TAU * 1.5 * t)] },
   {
     name: 'Velký kruh',
-    speed: 0.2,
+    speed: 0.41,
     f: (t) => {
       const a = Math.PI + TAU * t
       return [0.5 + 0.46 * ASP * Math.cos(a), 0.5 - 0.46 * Math.sin(a)]
     },
   },
-  { name: 'Zuby', speed: 0.24, f: (t) => [t, 0.5 - 0.22 * tri(5 * t)] },
-  { name: 'Kolečka', speed: 0.22, f: circles(3, 0.22) },
+  { name: 'Zuby', speed: 0.49, f: (t) => [t, 0.5 - 0.22 * tri(5 * t)] },
+  { name: 'Kolečka', speed: 0.59, f: circles(3, 0.22) },
   {
     name: 'Smyčky',
-    speed: 0.2,
+    speed: 0.41,
     f: (t) => {
       const a = TAU * 4 * t
       return [t - 0.055 * Math.sin(a), 0.52 + 0.16 * Math.cos(a) - 0.04]
@@ -88,16 +88,16 @@ export const ROUTES: Route[] = [
   },
   {
     name: 'Osmička',
-    speed: 0.28,
+    speed: 0.84,
     f: (t) => {
       const a = TAU * 2 * t
       return [0.5 + 0.47 * Math.sin(a), 0.5 + 0.72 * Math.sin(a) * Math.cos(a)]
     },
   },
-  { name: 'Prudce nahoru a dolů', speed: 0.24, f: (t) => [t, 0.5 - 0.36 * tri(3 * t + 0.25)] },
+  { name: 'Prudce nahoru a dolů', speed: 0.49, f: (t) => [t, 0.5 - 0.36 * tri(3 * t + 0.25)] },
   {
     name: 'Spirála',
-    speed: 0.26,
+    speed: 0.53,
     f: (t) => {
       const a = Math.PI + TAU * 3 * t
       const r = 1 - 0.88 * t
@@ -106,17 +106,17 @@ export const ROUTES: Route[] = [
   },
   {
     name: 'Obří smyčky',
-    speed: 0.21,
+    speed: 0.42,
     f: (t) => {
       const a = TAU * 2 * t
       return [t - 0.13 * Math.sin(a), 0.5 + 0.3 * Math.cos(a) - 0.1]
     },
   },
-  { name: 'Hvězda', speed: 0.24, f: star },
-  { name: 'Rychlé zuby', speed: 0.32, f: (t) => [t, 0.5 - 0.26 * tri(7 * t)] },
+  { name: 'Hvězda', speed: 0.49, f: star },
+  { name: 'Rychlé zuby', speed: 0.77, f: (t) => [t, 0.5 - 0.26 * tri(7 * t)] },
   {
     name: 'Kolotoč',
-    speed: 0.23,
+    speed: 0.46,
     f: (t) => {
       const a = TAU * 3 * t
       return [t - 0.09 * Math.sin(a), 0.5 + 0.22 * Math.cos(a) - 0.06]
@@ -124,8 +124,8 @@ export const ROUTES: Route[] = [
   },
 ]
 
-const SHOW_S = 2.2 // jak dlouho se dráha ukazuje, než Befana vyletí
-const PAUSE_S = 1.2 // pauza po doletu
+const SHOW_S = 0.7 // jak dlouho se dráha ukazuje, než Befana vyletí
+const PAUSE_S = 0.2 // pauza po doletu
 const SAMPLES = 400
 
 type Prepared = { pts: Pt[]; len: number[]; total: number }
@@ -186,7 +186,7 @@ export default function BefanaFlight(_: StationProps) {
 
   useEffect(() => {
     setMusicVolume(0.3)
-    music.play(devilPolka, { key: 'befana' })
+    music.play(magicWaltz, { key: 'befana' })
     return () => {
       music.stop()
       setMusicVolume(0.55)
@@ -312,7 +312,7 @@ export default function BefanaFlight(_: StationProps) {
   const start = () => {
     Object.assign(st.current, { route: 0, t0: 0, key: '', sparks: [] })
     setRoute(0)
-    music.play(devilPolka, { key: 'befana' })
+    music.play(magicWaltz, { key: 'befana' })
     setMusicVolume(0.5)
     sfx.whoosh(0.8)
     setPhase('fly')

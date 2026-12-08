@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { music, setMusicVolume, sfx } from '../../audio/engine'
-import { ambient } from '../../audio/songs'
+import { xmasAmbient } from '../../audio/songs'
 import Snow from '../../components/Snow'
 import type { StationProps } from '../../components/GameShell'
 import './vanoce.css'
@@ -68,7 +68,7 @@ export default function EarClean(_: StationProps) {
 
   useEffect(() => {
     setMusicVolume(0.35)
-    music.play(ambient, { key: 'rano' })
+    music.play(xmasAmbient, { key: 'rano' })
     for (const j of JUNK) new Image().src = `/img/vanoce/nepor/${j}.webp`
     return () => {
       music.stop()

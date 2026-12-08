@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { music, unlockAudio } from './audio/engine'
-import { ambient } from './audio/songs'
+import { xmasAmbient } from './audio/songs'
 import Snow from './components/Snow'
 import { toggleFullscreen } from './components/GameShell'
 
@@ -15,7 +15,7 @@ export default function Home() {
   const nav = useNavigate()
 
   useEffect(() => {
-    music.play(ambient)
+    music.play(xmasAmbient)
     const first = () => unlockAudio()
     window.addEventListener('pointerdown', first, { capture: true, once: true })
     return () => {

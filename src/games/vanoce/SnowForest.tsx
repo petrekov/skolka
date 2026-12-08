@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { music, setMusicVolume, sfx } from '../../audio/engine'
-import { ambient, magicWaltz } from '../../audio/songs'
+import { magicWaltz, xmasAmbient } from '../../audio/songs'
 import { useCanvasLoop } from '../../components/useCanvasLoop'
 import type { StationProps } from '../../components/GameShell'
 import './vanoce.css'
@@ -42,7 +42,7 @@ export default function SnowForest({ onDone }: StationProps) {
 
   useEffect(() => {
     setMusicVolume(0.3)
-    music.play(ambient)
+    music.play(xmasAmbient)
     for (const n of STAGES) new Image().src = `${IMG}/${n}.webp`
     new Image().src = `${IMG}/moroz-radost.webp`
     return () => {

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { music, setMusicVolume, sfx, type NoteEvent, type Song } from '../../audio/engine'
-import { ambient } from '../../audio/songs'
+import { xmasAmbient } from '../../audio/songs'
 import type { StationProps } from '../../components/GameShell'
 import './vanoce.css'
 
@@ -45,19 +45,23 @@ function buildSong(bars: Bar[]): Song {
     const [root, ch] = prog[i % 4]
     bass.push(note(s0, [root], 1.5), note(s0 + 4, [root + 7], 1.5))
     chords.push(note(s0 + 2, [...ch], 0.8, 0.7), note(s0 + 6, [...ch], 0.8, 0.7))
-    // ukázka: bubnuje polínko; děti: zní tleskání, ať slyší, kdy tlesknout
-    ;[...b.pattern].forEach((c, k) => c === 'x' && (b.demo ? drum : claps).push(note(s0 + k, [52], 1, 1)))
+    // ukázka: polínko hlasitě tleská a ťuká rytmus; děti: tišší tleskání jako opora
+    ;[...b.pattern].forEach((c, k) => {
+      if (c !== 'x') return
+      if (b.demo) drum.push(note(s0 + k, [52], 1, 1)), claps.push(note(s0 + k, [52], 1, 1))
+      else claps.push(note(s0 + k, [52], 1, 0.6))
+    })
   })
   return {
     bpm: BPM,
     stepsPerBeat: 2,
     length: bars.length * STEPS + 16,
     tracks: [
-      { inst: 'bass', events: bass, vel: 0.8 },
-      { inst: 'chord', events: chords, vel: 0.35 },
-      { inst: 'tom', events: drum, vel: 1.3 },
+      { inst: 'bass', events: bass, vel: 0.45 },
+      { inst: 'chord', events: chords, vel: 0.22 },
+      { inst: 'knock', events: drum, vel: 2 },
       { inst: 'hat', events: tick, vel: 0.6 },
-      { inst: 'clap', events: claps, vel: 1.4 },
+      { inst: 'clap', events: claps, vel: 1.8 },
     ],
   }
 }
@@ -77,7 +81,7 @@ export default function TioRhythm({ onDone }: StationProps) {
 
   useEffect(() => {
     setMusicVolume(0.35)
-    music.play(ambient)
+    music.play(xmasAmbient)
     for (const t of TREATS) new Image().src = `/img/vanoce/pamlsky/${t}.webp`
     return () => {
       music.stop()
@@ -109,7 +113,7 @@ export default function TioRhythm({ onDone }: StationProps) {
         if (step >= total) {
           setPhase('done')
           sfx.tada()
-          music.play(ambient)
+          music.play(xmasAmbient)
           return
         }
         setPos({ bar: Math.floor(step / STEPS), step: step % STEPS })
@@ -124,7 +128,7 @@ export default function TioRhythm({ onDone }: StationProps) {
     last.current = -1
     setDrops([])
     setPos({ bar: 0, step: -1 })
-    setMusicVolume(0.7)
+    setMusicVolume(1)
     music.play(song)
     setPhase('play')
   }
