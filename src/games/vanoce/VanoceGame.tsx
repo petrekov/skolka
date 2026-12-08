@@ -1,4 +1,6 @@
+import { useEffect } from 'react'
 import GameShell, { type Station, type StationProps } from '../../components/GameShell'
+import { preloadVanoce } from './preload'
 import { magicWaltz } from '../../audio/songs'
 import Message from './Message'
 import SnowForest from './SnowForest'
@@ -79,6 +81,7 @@ const JoulupukkiMsg = ({ onDone }: StationProps) => (
     img={`${IMG}/joulupukki.webp`}
     bg={`${IMG}/korvatunturi.webp`}
     musicKey="rano"
+    musicGain={0.4}
     voice="joulupukki"
     lines={[
       '# Hyvää joulua, děti!',
@@ -145,5 +148,6 @@ const STATIONS: Station[] = [
 ]
 
 export default function VanoceGame() {
+  useEffect(preloadVanoce, [])
   return <GameShell stations={STATIONS} theme="xmas" />
 }

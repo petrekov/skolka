@@ -16,7 +16,7 @@ const BG_H = 1024
 /** Vnitřek ucha v obrázku (poměr 0..1): střed a poloosy elipsy, kam se rozmístí nepořádek. */
 const EAR = { cx: 0.53, cy: 0.4, rx: 0.12, ry: 0.18 }
 
-const JUNK = ['snih', 'sisky', 'vetvicka', 'list', 'pirko', 'papir', 'stuha', 'rukavice', 'ponozka', 'kamen', 'jehlici', 'kolecko']
+export const JUNK = ['snih', 'sisky', 'vetvicka', 'list', 'pirko', 'papir', 'stuha', 'rukavice', 'ponozka', 'kamen', 'jehlici', 'kolecko']
 
 type Piece = { id: number; kind: string; x: number; y: number; rot: number; size: number }
 type Drag = { pid: number; x: number; y: number; dx: number; dy: number }
@@ -68,7 +68,7 @@ export default function EarClean({ onDone }: StationProps) {
 
   useEffect(() => {
     setMusicVolume(0.5)
-    music.play(xmasAmbient, { key: 'rano', gain: 2.2 })
+    music.play(xmasAmbient, { key: 'rano', gain: 0.8 }) // nahrávka je vyrovnaná (bez náhlého zesílení)
     for (const j of JUNK) new Image().src = `/img/vanoce/nepor/${j}.webp`
     return () => {
       music.stop()

@@ -26,7 +26,7 @@ export const LADS = [
 const SPOTS = 30
 const DIR = '/img/vanoce/skritci'
 /** Čím je čepice zakrytá: závěje (nejčastěji), kameny a keříky – namalované ve stejném světle jako pozadí. */
-const COVERS = ['zavej-1', 'zavej-2', 'zavej-3', 'zavej-1', 'zavej-2', 'kamen-1', 'kamen-2', 'ker']
+export const COVERS = ['zavej-1', 'zavej-2', 'zavej-3', 'zavej-1', 'zavej-2', 'kamen-1', 'kamen-2', 'ker']
 
 type Spot = { id: number; x: number; y: number; s: number; lad: number | null; tilt: number; dx: number; dy: number; cover: string; flip: boolean }
 

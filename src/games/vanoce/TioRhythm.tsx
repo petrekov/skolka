@@ -12,7 +12,7 @@ const STEPS = 8 // osminy v jednom taktu 4/4
 const ROUNDS = 3 // kolikrát se každý rytmus zopakuje (ukázka + děti)
 /** x = tlesk, . = pauza (osminy) – od nejjednoduššího po těžší */
 const PATTERNS = ['x.x.x.x.', 'x.x.xxx.', 'xx..xx..', 'x..xx.x.', 'xxxxx.x.', 'x.xxx.xx']
-const TREATS = ['turron', 'darek-cerveny', 'darek-zeleny', 'lizatko', 'mince', 'pomeranc', 'pernicek', 'hulka']
+export const TREATS = ['turron', 'darek-cerveny', 'darek-zeleny', 'lizatko', 'mince', 'pomeranc', 'pernicek', 'hulka']
 
 type Bar = { pattern: string; demo: boolean; count?: boolean }
 

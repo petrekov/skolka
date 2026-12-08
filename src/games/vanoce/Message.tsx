@@ -17,6 +17,8 @@ type Props = StationProps & {
   button: string
   /** hudba: soubor /audio/<key>.mp3, jinak záložní syntetická píseň */
   musicKey?: string
+  /** zesílení nahrávky hudby (nahrávky mají různou hlasitost) */
+  musicGain?: number
   song?: Song
   /** nahraný hlas postavy: /audio/hlas/<voice>.mp3 (když existuje) */
   voice?: string
@@ -24,16 +26,16 @@ type Props = StationProps & {
 }
 
 /** Zpráva od postavy: obrázek postavy + pergamen s textem + tlačítko dál. */
-export default function Message({ onDone, lines, sign, img, bg, button, musicKey, song = xmasAmbient, voice, snow = true }: Props) {
+export default function Message({ onDone, lines, sign, img, bg, button, musicKey, musicGain, song = xmasAmbient, voice, snow = true }: Props) {
   useEffect(() => {
     sfx.sparkle()
     setMusicVolume(0.3)
-    music.play(song, musicKey ? { key: musicKey } : undefined)
+    music.play(song, musicKey ? { key: musicKey, gain: musicGain } : undefined)
     return () => {
       music.stop()
       setMusicVolume(0.55)
     }
-  }, [musicKey, song])
+  }, [musicKey, musicGain, song])
   useVoice(voice)
 
   return (
