@@ -68,8 +68,8 @@ export default function YuleLads(_: StationProps) {
   const done = found === LADS.length
 
   useEffect(() => {
-    setMusicVolume(0.35)
-    music.play(xmasAmbient, { key: 'vila' })
+    setMusicVolume(0.5)
+    music.play(xmasAmbient, { key: 'vila', gain: 3.5 }) // nahrávka je hodně tichá
     for (const l of LADS) new Image().src = `${DIR}/${l.key}.webp`
     for (const c of new Set(COVERS)) new Image().src = `${DIR}/${c}.webp`
     return () => {

@@ -61,10 +61,10 @@ function buildSong(bars: Bar[]): Song {
     stepsPerBeat: 2,
     length: bars.length * STEPS + 16,
     tracks: [
-      { inst: 'warm', events: bass, vel: 0.9 },
-      { inst: 'pluck', events: chords, vel: 0.55 },
-      { inst: 'bell', events: bells, vel: 0.35 },
-      { inst: 'knock', events: drum, vel: 2.2 },
+      { inst: 'warm', events: bass, vel: 0.6 },
+      { inst: 'pluck', events: chords, vel: 0.4 },
+      { inst: 'bell', events: bells, vel: 0.25 },
+      { inst: 'knock', events: drum, vel: 2.6 },
       { inst: 'hat', events: tick, vel: 0.5 },
       { inst: 'clap', events: claps, vel: 2.4 },
     ],
@@ -134,7 +134,8 @@ export default function TioRhythm({ onDone }: StationProps) {
     setDrops([])
     setPos({ bar: 0, step: -1 })
     setMusicVolume(1)
-    music.play(song)
+    // syntéza je proti nahrávkám v ostatních hrách tišší – celou skladbu zesílíme
+    music.play(song, { gain: 3 })
     setPhase('play')
   }
 

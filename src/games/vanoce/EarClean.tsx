@@ -67,8 +67,8 @@ export default function EarClean(_: StationProps) {
   const burstId = useRef(0)
 
   useEffect(() => {
-    setMusicVolume(0.35)
-    music.play(xmasAmbient, { key: 'rano' })
+    setMusicVolume(0.5)
+    music.play(xmasAmbient, { key: 'rano', gain: 2.2 })
     for (const j of JUNK) new Image().src = `/img/vanoce/nepor/${j}.webp`
     return () => {
       music.stop()

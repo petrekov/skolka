@@ -7,6 +7,8 @@ let master: GainNode
 let musicBus: GainNode
 let sfxBus: GainNode
 let noiseBuf: AudioBuffer
+let out: DynamicsCompressorNode
+let meterNode: AnalyserNode | null = null
 let muted = false
 
 export function audio() {
@@ -14,7 +16,7 @@ export function audio() {
     ctx = new AudioContext()
     master = ctx.createGain()
     master.gain.value = 0.9
-    const comp = ctx.createDynamicsCompressor()
+    const comp = (out = ctx.createDynamicsCompressor())
     comp.threshold.value = -14
     comp.ratio.value = 4
     master.connect(comp).connect(ctx.destination)
@@ -29,6 +31,17 @@ export function audio() {
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1
   }
   return ctx
+}
+
+/** Pro ladění hlasitostí: analyzátor napojený na výstup (hudba + efekty). */
+export function meter() {
+  audio()
+  if (!meterNode) {
+    meterNode = ctx!.createAnalyser()
+    meterNode.fftSize = 2048
+    out.connect(meterNode)
+  }
+  return meterNode
 }
 
 export function unlockAudio() {
@@ -214,19 +227,29 @@ export const inst: Record<string, Instrument> = {
     noiseHit(dest, t, 0.07, 0.8 * vel, 'bandpass', 750, 1) // „tělo“ tlesknutí
     noiseHit(dest, t + 0.035, 0.22, 0.9 * vel, 'bandpass', 1300, 0.6)
   },
-  /** Ťuknutí do dřeva (polínko) – dutý dřevěný zvuk ve středních frekvencích. */
+  /** Bouchnutí do polena – plný dřevěný úder: dunivé tělo, dřevěné rezonance a cvaknutí (slyšet i z malých repráků). */
   knock(dest, t, _f, _d, vel) {
-    for (const [f, p] of [
-      [620, 0.9],
-      [1450, 0.35],
+    // tělo: krátké dunění s poklesem výšky
+    const body = osc('sine', 230, t, t + 0.45)
+    body.frequency.exponentialRampToValueAtTime(135, t + 0.12)
+    const gb = ctx!.createGain()
+    env(gb, t, 0.002, 1.1 * vel, 0.3, 0.01, t + 0.004, 0.06)
+    body.connect(gb).connect(dest)
+    // dřevěné rezonance ve středech (trojúhelník = víc alikvot, nese se to dál)
+    for (const [f, p, d, type] of [
+      [330, 0.8, 0.22, 'triangle'],
+      [560, 0.7, 0.16, 'sine'],
+      [910, 0.45, 0.11, 'sine'],
+      [1480, 0.25, 0.06, 'sine'],
     ] as const) {
-      const o = osc('sine', f * 1.15, t, t + 0.2)
-      o.frequency.exponentialRampToValueAtTime(f, t + 0.03)
+      const o = osc(type, f * 1.12, t, t + d + 0.2)
+      o.frequency.exponentialRampToValueAtTime(f, t + 0.025)
       const g = ctx!.createGain()
-      env(g, t, 0.001, p * vel, 0.09, 0.01, t + 0.002, 0.03)
+      env(g, t, 0.001, p * vel, d, 0.01, t + 0.003, 0.04)
       o.connect(g).connect(dest)
     }
-    noiseHit(dest, t, 0.015, 0.5 * vel, 'bandpass', 2500, 1)
+    noiseHit(dest, t, 0.06, 0.9 * vel, 'bandpass', 600, 1.2) // dutý „bum“
+    noiseHit(dest, t, 0.02, 0.7 * vel, 'bandpass', 2600, 1) // cvaknutí
   },
 }
 
@@ -286,8 +309,8 @@ class Player {
   private songStart = 0
   private virtualStart = 0
 
-  /** `file`: nahrávka /audio/<key>.mp3 (od `start` sekund); když chybí, hraje syntéza `song`. */
-  play(song: Song, file?: { key: string; start?: number; gain?: number }) {
+  /** `file`: nahrávka /audio/<key>.mp3 (od `start` sekund); když chybí, hraje syntéza `song`. `gain` zesílí celou skladbu. */
+  play(song: Song, file?: { key?: string; start?: number; gain?: number }) {
     this.stop()
     const c = audio()
     this.bus = c.createGain()
@@ -296,7 +319,7 @@ class Player {
     this.bus.connect(musicBus)
     const myBus = this.bus
     this.virtualStart = file?.start ?? 0
-    if (file) {
+    if (file?.key) {
       tryFile(file.key).then((url) => {
         if (this.bus !== myBus) return
         if (url) this.playFile(url, file.start ?? 0)

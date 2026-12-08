@@ -19,6 +19,7 @@ export function useVoice(name?: string) {
         if (!alive || !r.ok || !(r.headers.get('content-type') ?? '').includes('audio')) return
         el = new Audio(url)
         el.muted = isMuted()
+        el.volume = 0.8 // hlasy jsou nahrané hlasitěji než hudba ve hrách
         el.onplay = () => setMusicVolume(0.12)
         el.onended = () => setMusicVolume(0.3)
         setTimeout(() => {

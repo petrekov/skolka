@@ -189,7 +189,7 @@ export default function BefanaFlight(_: StationProps) {
 
   useEffect(() => {
     setMusicVolume(0.3)
-    music.play(magicWaltz, { key: 'befana' })
+    music.play(magicWaltz, { key: 'befana', gain: 1.8 })
     return () => {
       music.stop()
       setMusicVolume(0.55)
@@ -315,7 +315,7 @@ export default function BefanaFlight(_: StationProps) {
   const start = () => {
     Object.assign(st.current, { route: 0, t0: 0, key: '', sparks: [] })
     setRoute(0)
-    music.play(magicWaltz, { key: 'befana' })
+    music.play(magicWaltz, { key: 'befana', gain: 1.8 })
     setMusicVolume(0.5)
     sfx.whoosh(0.8)
     setPhase('fly')
