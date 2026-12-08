@@ -152,6 +152,28 @@ export const inst: Record<string, Instrument> = {
     g.connect(dest)
     g2.connect(dest)
   },
+  /** Měkký vánoční podkres (trojúhelník + sinus o oktávu výš) – světlejší než temný `pad`. */
+  warm(dest, t, f, dur, vel) {
+    const g = ctx!.createGain()
+    const flt = lp(2200)
+    env(g, t, 0.35, 0.07 * vel, 0.3, 0.75, t + dur - 0.2, 0.6)
+    osc('triangle', f, t, t + dur + 1, -4).connect(flt)
+    osc('triangle', f, t, t + dur + 1, 4).connect(flt)
+    osc('sine', f * 2, t, t + dur + 1).connect(flt)
+    flt.connect(g).connect(dest)
+  },
+  /** Brnknutí jako na kytaru (katalánská kytara pod polínkem). */
+  pluck(dest, t, f, _dur, vel) {
+    const g = ctx!.createGain()
+    const flt = ctx!.createBiquadFilter()
+    flt.type = 'lowpass'
+    flt.frequency.setValueAtTime(3500, t)
+    flt.frequency.exponentialRampToValueAtTime(700, t + 0.4)
+    env(g, t, 0.003, 0.22 * vel, 0.5, 0.01, t + 0.01, 0.2)
+    osc('triangle', f, t, t + 1).connect(flt)
+    osc('sawtooth', f, t, t + 1, 3).connect(flt)
+    flt.connect(g).connect(dest)
+  },
   pad(dest, t, f, dur, vel) {
     const g = ctx!.createGain()
     const flt = lp(700)

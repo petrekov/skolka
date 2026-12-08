@@ -30,7 +30,8 @@ a dá dětem úkol:
    jeden z 23 kousků nepořádku a přenese ho do košíku.
 5. **Tió de Nadal (Katalánsko)** – rytmická ozvěna: polínko zabubnuje, děti zopakují tleskáním
    (tleskání zní i z reproduktoru), z polínka padají dobroty.
-6. **13 skřítků (Island)** – ze závějí kouká 30 čepic, skřítek je jen pod 13 z nich.
+6. **13 skřítků (Island)** – na zasněženém svahu kouká z závějí, zpoza kamenů a keříků 30 čepic
+   (různě natočených a zapadlých), skřítek je jen pod 13 z nich.
 
 Nahraný hlas postavy (dabing) stačí uložit jako `public/audio/hlas/<postava>.mp3`
 (jezisek, moroz, befana, joulupukki, tio, skritci) – přehraje se u zprávy a hudba se ztiší.

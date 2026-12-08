@@ -25,7 +25,7 @@ function program(): Bar[] {
 
 const note = (step: number, midi: number[], dur: number, vel = 1): NoteEvent => ({ step, midi, dur, vel })
 
-/** Jemný hudební podkres (táhlé akordy C–G–Am–F a zvonek) + hlasité ťukání a tleskání polínka. */
+/** Jemný hudební podkres (brnkaná kytara C–G–Am–F, měkký bas, zvonek) + hlasité ťukání a tleskání polínka. */
 function buildSong(bars: Bar[]): Song {
   const bass: NoteEvent[] = []
   const chords: NoteEvent[] = []
@@ -44,9 +44,11 @@ function buildSong(bars: Bar[]): Song {
     for (let beat = 0; beat < 4; beat++) tick.push(note(s0 + beat * 2, [beat === 0 ? 96 : 89], 0.5, b.count ? 1 : 0.5))
     if (b.count) return
     const [root, ch] = prog[i % 4]
-    bass.push(note(s0, [root], STEPS))
-    chords.push(note(s0, [...ch], STEPS))
-    bells.push(note(s0, [ch[2] + 12], 2, 0.8))
+    // kytarové brnkání akordu po osminách (rozložený akord) + měkký bas
+    bass.push(note(s0, [root + 12], STEPS))
+    const arp = [ch[0], ch[1], ch[2], ch[1] + 12, ch[2], ch[1], ch[0] + 12, ch[1]]
+    arp.forEach((m, k) => chords.push(note(s0 + k, [m], 1, k % 2 ? 0.6 : 0.85)))
+    if (i % 2) bells.push(note(s0, [ch[2] + 12], 2, 0.8))
     // ukázka: polínko hlasitě tleská a ťuká rytmus; děti: tleskání jako opora (o něco tišší)
     ;[...b.pattern].forEach((c, k) => {
       if (c !== 'x') return
@@ -59,8 +61,8 @@ function buildSong(bars: Bar[]): Song {
     stepsPerBeat: 2,
     length: bars.length * STEPS + 16,
     tracks: [
-      { inst: 'pad', events: bass, vel: 0.8 },
-      { inst: 'pad', events: chords, vel: 0.9 },
+      { inst: 'warm', events: bass, vel: 0.9 },
+      { inst: 'pluck', events: chords, vel: 0.55 },
       { inst: 'bell', events: bells, vel: 0.35 },
       { inst: 'knock', events: drum, vel: 2.2 },
       { inst: 'hat', events: tick, vel: 0.5 },

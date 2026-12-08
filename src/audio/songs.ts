@@ -128,8 +128,8 @@ export const xmasAmbient: Song = {
   stepsPerBeat: 2,
   length: 64,
   tracks: [
-    { inst: 'pad', vel: 0.7, events: seq('C3+E3+G3:16 A2+C3+E3:16 F2+A2+C3:16 G2+B2+D3:16') },
-    { inst: 'pad', vel: 0.5, events: seq('C2:16 A1:16 F1:16 G1:16') },
+    { inst: 'warm', vel: 0.8, events: seq('C4+E4+G4:16 A3+C4+E4:16 F3+A3+C4:16 G3+B3+D4:16') },
+    { inst: 'warm', vel: 0.6, events: seq('C3:16 A2:16 F2:16 G2:16') },
     {
       inst: 'bell',
       vel: 0.4,

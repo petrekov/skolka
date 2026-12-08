@@ -510,15 +510,15 @@
   position: absolute;
   inset: 0;
   /* ořízne jen dole – skřítek vyleze nad sníh */
-  clip-path: inset(-400% -150% 12% -150%);
+  clip-path: inset(-400% -150% 22% -150%);
   pointer-events: none;
 }
 .v-hat {
   position: absolute;
   left: 50%;
-  bottom: -10%;
+  bottom: 0;
   height: 100%;
-  transform: translateX(-50%) rotate(var(--tilt));
+  transform: translateX(calc(-50% + var(--dx, 0%))) translateY(var(--dy, 0%)) rotate(var(--tilt));
   transform-origin: 50% 100%;
   filter: drop-shadow(0 0.4vmin 0.5vmin rgba(0, 0, 0, 0.35));
   animation: vPeek 3.5s ease-in-out infinite;
@@ -532,10 +532,10 @@
 @keyframes vPeek {
   0%,
   100% {
-    transform: translateX(-50%) rotate(var(--tilt));
+    transform: translateX(calc(-50% + var(--dx, 0%))) translateY(var(--dy, 0%)) rotate(var(--tilt));
   }
   50% {
-    transform: translateX(-50%) translateY(-6%) rotate(calc(var(--tilt) * -0.4));
+    transform: translateX(calc(-50% + var(--dx, 0%))) translateY(calc(var(--dy, 0%) - 6%)) rotate(calc(var(--tilt) * 0.75));
   }
 }
 .v-spot.empty .v-hat {
@@ -543,11 +543,11 @@
 }
 @keyframes vHatOff {
   0% {
-    transform: translateX(-50%) rotate(var(--tilt));
+    transform: translateX(calc(-50% + var(--dx, 0%))) translateY(var(--dy, 0%)) rotate(var(--tilt));
     opacity: 1;
   }
   100% {
-    transform: translateX(-50%) translateY(-260%) rotate(calc(var(--tilt) + 300deg)) scale(0.7);
+    transform: translateX(calc(-50% + var(--dx, 0%))) translateY(-260%) rotate(calc(var(--tilt) + 300deg)) scale(0.7);
     opacity: 0;
   }
 }
@@ -693,4 +693,18 @@
   100% {
     transform: translateX(-50%) scale(1);
   }
+}
+
+/* závěj / kámen / keřík, za kterým je čepice schovaná (namalované ve stejném světle jako pozadí) */
+.v-cover-obj {
+  position: absolute;
+  left: 50%;
+  bottom: -12%;
+  width: 190%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  filter: drop-shadow(0 0.4vmin 0.6vmin rgba(10, 20, 60, 0.35));
+}
+.v-cover-obj.flip {
+  transform: translateX(-50%) scaleX(-1);
 }

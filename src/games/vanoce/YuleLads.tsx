@@ -24,25 +24,40 @@ export const LADS = [
   { key: 'svickar', name: 'Svíčkař', is: 'Kertasníkir' },
 ]
 const SPOTS = 30
-const ROWS = [5, 6, 6, 7, 6] // od zadní řady dopředu
 const DIR = '/img/vanoce/skritci'
+/** Čím je čepice zakrytá: závěje (nejčastěji), kameny a keříky – namalované ve stejném světle jako pozadí. */
+const COVERS = ['zavej-1', 'zavej-2', 'zavej-3', 'zavej-1', 'zavej-2', 'kamen-1', 'kamen-2', 'ker']
 
-type Spot = { id: number; x: number; y: number; s: number; lad: number | null; tilt: number }
+type Spot = { id: number; x: number; y: number; s: number; lad: number | null; tilt: number; dx: number; dy: number; cover: string; flip: boolean }
 
+/** Místa rozházená po svahu (bez mřížky): vzadu menší, vepředu větší, čepice v různých úhlech. */
 function makeSpots(): Spot[] {
   const spots: Spot[] = []
-  ROWS.forEach((n, r) => {
-    const y = 0.46 + (r / (ROWS.length - 1)) * 0.42
-    const s = 0.62 + (r / (ROWS.length - 1)) * 0.5 // perspektiva: vzadu menší
-    for (let i = 0; i < n; i++) {
-      const x = 0.07 + ((i + 0.5 + (r % 2 ? 0.25 : -0.25)) / n) * 0.8 + (Math.random() - 0.5) * 0.04
-      spots.push({ id: spots.length, x, y: y + (Math.random() - 0.5) * 0.03, s, lad: null, tilt: (Math.random() - 0.5) * 24 })
-    }
-  })
+  let tries = 0
+  while (spots.length < SPOTS && tries++ < 4000) {
+    const y = 0.42 + Math.random() * 0.5
+    const depth = (y - 0.42) / 0.5 // 0 vzadu … 1 vepředu
+    const x = 0.05 + Math.random() * 0.8 // vpravo je panel pro učitelku
+    const minD = 0.07 + 0.07 * depth
+    if (spots.some((p) => Math.hypot((p.x - x) * 1.6, p.y - y) < minD)) continue
+    const lying = Math.random() < 0.25
+    spots.push({
+      id: spots.length,
+      x,
+      y,
+      s: 0.62 + depth * 0.5,
+      lad: null,
+      tilt: (Math.random() < 0.5 ? -1 : 1) * (lying ? 45 + Math.random() * 25 : Math.random() * 30),
+      dx: (Math.random() - 0.5) * 30,
+      dy: Math.random() * 22, // jak hluboko je čepice zapadlá
+      cover: COVERS[Math.floor(Math.random() * COVERS.length)],
+      flip: Math.random() < 0.5,
+    })
+  }
   // náhodně vybraných 13 míst dostane skřítka
-  const ids = spots.map((s) => s.id).sort(() => Math.random() - 0.5)
+  const ids = spots.map((p) => p.id).sort(() => Math.random() - 0.5)
   LADS.forEach((_, i) => (spots[ids[i]].lad = i))
-  return spots.slice(0, SPOTS)
+  return spots
 }
 
 export default function YuleLads(_: StationProps) {
@@ -55,6 +70,7 @@ export default function YuleLads(_: StationProps) {
     setMusicVolume(0.35)
     music.play(xmasAmbient, { key: 'vila' })
     for (const l of LADS) new Image().src = `${DIR}/${l.key}.webp`
+    for (const c of new Set(COVERS)) new Image().src = `${DIR}/${c}.webp`
     return () => {
       music.stop()
       setMusicVolume(0.55)
@@ -73,7 +89,7 @@ export default function YuleLads(_: StationProps) {
   }
 
   return (
-    <div className="layer v-bg v-lads" style={{ backgroundImage: 'url(/img/vanoce/island.webp)' }}>
+    <div className="layer v-bg v-lads" style={{ backgroundImage: 'url(/img/vanoce/island-svah.webp)' }}>
       <Snow count={90} opacity={0.75} />
       {spots.map((s) => {
         const isOpen = open.has(s.id)
@@ -83,6 +99,8 @@ export default function YuleLads(_: StationProps) {
           top: `${s.y * 100}%`,
           ['--s' as string]: s.s,
           ['--tilt' as string]: `${s.tilt}deg`,
+          ['--dx' as string]: `${s.dx}%`,
+          ['--dy' as string]: `${s.dy}%`,
           zIndex: Math.round(s.y * 100),
         }
         return (
@@ -103,7 +121,7 @@ export default function YuleLads(_: StationProps) {
                 <img className="v-hat" src={`${DIR}/cepice.webp`} alt="" draggable={false} />
               )}
             </span>
-            <span className="v-snowlip" />
+            <img className={'v-cover-obj' + (s.flip ? ' flip' : '')} src={`${DIR}/${s.cover}.webp`} alt="" draggable={false} />
             {isOpen && !lad && (
               <span className="v-puff">
                 {Array.from({ length: 6 }, (_, i) => (
