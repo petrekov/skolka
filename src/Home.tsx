@@ -5,8 +5,8 @@ import { xmasAmbient } from './audio/songs'
 import Snow from './components/Snow'
 import { toggleFullscreen } from './components/GameShell'
 
+// Čertovský úkol (Mikuláš) už na úvodní stránce není, hra zůstává dostupná na adrese /mikulas.
 const GAMES = [
-  { to: '/mikulas', title: 'Čertovský úkol', img: '/img/ui/lucifer.webp', kind: 'cert' },
   { to: '/vanoce', title: 'Vánoce', img: '/img/vanoce/jezisek.webp', kind: 'vanoce', draft: true },
 ]
 
