@@ -54,7 +54,7 @@ function useCover() {
   return { k, map: (x: number, y: number) => [(vw.w - iw) / 2 + x * iw, (vw.h - ih) / 2 + y * ih] as const }
 }
 
-export default function EarClean(_: StationProps) {
+export default function EarClean({ onDone }: StationProps) {
   const pieces = useMemo(layout, [])
   const [gone, setGone] = useState<Set<number>>(() => new Set())
   const [drag, setDrag] = useState<Record<number, Drag>>({})
@@ -201,6 +201,11 @@ export default function EarClean(_: StationProps) {
         )}
       </div>
       {done && <img className="v-joulu-done" src="/img/vanoce/joulupukki.webp" alt="Joulupukki" draggable={false} />}
+      {done && (
+        <button className="big-btn green next-btn" onClick={onDone}>
+          Dál
+        </button>
+      )}
     </div>
   )
 }

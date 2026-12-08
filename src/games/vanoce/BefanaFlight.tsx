@@ -170,7 +170,7 @@ function at(p: Prepared, d: number): { x: number; y: number; i: number } {
 
 type Spark = { x: number; y: number; vx: number; vy: number; life: number; max: number }
 
-export default function BefanaFlight(_: StationProps) {
+export default function BefanaFlight({ onDone }: StationProps) {
   const ref = useRef<HTMLCanvasElement>(null)
   const witch = useRef(Object.assign(new Image(), { src: '/img/vanoce/befana-let.webp' }))
   const [phase, setPhase] = useState<'ready' | 'fly' | 'done'>('ready')
@@ -363,8 +363,8 @@ export default function BefanaFlight(_: StationProps) {
       {phase === 'done' && (
         <>
           <img className="v-befana-done" src="/img/vanoce/befana-let.webp" alt="Befana" draggable={false} />
-          <button className="big-btn green next-btn" onClick={start}>
-            Ještě jednou
+          <button className="big-btn green next-btn" onClick={onDone}>
+            Dál
           </button>
         </>
       )}
