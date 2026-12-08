@@ -656,6 +656,9 @@
 /* ---------- vánoční vzhled (místo pekelných tlačítek, pergamenu a ukazatele) ---------- */
 .xmas .big-btn {
   background-image: url(/img/vanoce/ui/btn-red.webp);
+  /* vánoční tlačítka mají jiný poměr stran než pekelná – text svisle na střed zelené/červené plochy */
+  aspect-ratio: 756 / 301;
+  padding: 0.08em 1em 0;
   text-shadow:
     0 0.06em 0 #4a0010,
     0 0 0.2em rgba(60, 0, 10, 0.9);
