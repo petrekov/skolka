@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type CSSProperties } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import { music, setMusicVolume, sfx } from '../../audio/engine'
 import { xmasAmbient } from '../../audio/songs'
 import Snow from '../../components/Snow'
@@ -30,40 +30,67 @@ export const COVERS = ['zavej-1', 'zavej-2', 'zavej-3', 'zavej-1', 'zavej-2', 'k
 
 type Spot = { id: number; x: number; y: number; s: number; lad: number | null; tilt: number; dx: number; dy: number; cover: string; flip: boolean }
 
+/** Poměr stran tabule, pro který se místa rozmisťují (velikost čepic je ve vmin = výška obrazovky). */
+const ASPECT = 16 / 9
+const sizeOf = (y: number) => 0.62 + ((y - 0.42) / 0.5) * 0.5
+
+/**
+ * Zakryje závěj místa `f` (vepředu) čepici místa `b` (vzadu)?
+ * Hlídá se, aby z každé čepice byla vidět aspoň horní polovina.
+ */
+function hides(f: { x: number; y: number; s: number }, b: { x: number; y: number; s: number }) {
+  const hf = 0.13 * f.s
+  const hb = 0.13 * b.s
+  const wf = hf / ASPECT
+  const wb = hb / ASPECT
+  const sideways = Math.abs(f.x - b.x) < 0.8 * wf + 0.45 * wb
+  const below = b.y - 0.4 * hb > f.y - 0.8 * hf
+  return sideways && below
+}
+
 /** Místa rozházená po svahu (bez mřížky): vzadu menší, vepředu větší, čepice v různých úhlech. */
-function makeSpots(): Spot[] {
+function placeOnce(): Spot[] {
   const spots: Spot[] = []
   let tries = 0
-  while (spots.length < SPOTS && tries++ < 4000) {
+  while (spots.length < SPOTS && tries++ < 6000) {
     const y = 0.42 + Math.random() * 0.5
-    const depth = (y - 0.42) / 0.5 // 0 vzadu … 1 vepředu
     const x = 0.05 + Math.random() * 0.8 // vpravo je panel pro učitelku
-    const minD = 0.07 + 0.07 * depth
-    if (spots.some((p) => Math.hypot((p.x - x) * 1.6, p.y - y) < minD)) continue
+    const p = { x, y, s: sizeOf(y) }
+    if (spots.some((q) => (q.y >= y ? hides(q, p) : hides(p, q)))) continue
     const lying = Math.random() < 0.25
     spots.push({
       id: spots.length,
       x,
       y,
-      s: 0.62 + depth * 0.5,
+      s: p.s,
       lad: null,
       tilt: (Math.random() < 0.5 ? -1 : 1) * (lying ? 45 + Math.random() * 25 : Math.random() * 30),
-      dx: (Math.random() - 0.5) * 30,
-      dy: Math.random() * 22, // jak hluboko je čepice zapadlá
+      dx: (Math.random() - 0.5) * 20,
+      dy: Math.random() * 18, // jak hluboko je čepice zapadlá
       cover: COVERS[Math.floor(Math.random() * COVERS.length)],
       flip: Math.random() < 0.5,
     })
   }
-  // náhodně vybraných 13 míst dostane skřítka
-  const ids = spots.map((p) => p.id).sort(() => Math.random() - 0.5)
-  LADS.forEach((_, i) => (spots[ids[i]].lad = i))
   return spots
 }
 
-export default function YuleLads(_: StationProps) {
+function makeSpots(): Spot[] {
+  let best: Spot[] = []
+  for (let i = 0; i < 25 && best.length < SPOTS; i++) {
+    const s = placeOnce()
+    if (s.length > best.length) best = s
+  }
+  // náhodně vybraných 13 míst dostane skřítka
+  const ids = best.map((p) => p.id).sort(() => Math.random() - 0.5)
+  LADS.forEach((_, i) => (best[ids[i]].lad = i))
+  return best
+}
+
+export default function YuleLads({ onDone }: StationProps) {
   const spots = useMemo(makeSpots, [])
   const [open, setOpen] = useState<Set<number>>(() => new Set())
   const [fresh, setFresh] = useState<number | null>(null)
+  const spotEls = useRef<(HTMLButtonElement | null)[]>([])
   const found = spots.filter((s) => s.lad !== null && open.has(s.id)).length
   const done = found === LADS.length
 
@@ -82,6 +109,32 @@ export default function YuleLads(_: StationProps) {
     if (done) setTimeout(() => sfx.tada(), 400)
   }, [done])
 
+  /**
+   * Klepnutí kamkoli na svah otevře nejbližší ještě zavřenou čepici – nezáleží na tom,
+   * co je zrovna navrchu (závěje, skřítci, jmenovky).
+   */
+  const onTap = (e: PointerEvent) => {
+    let bestSpot: Spot | null = null
+    let bestD = 0.85 // max. vzdálenost v násobcích velikosti čepice
+    for (const s of spots) {
+      if (open.has(s.id)) continue
+      const el = spotEls.current[s.id]
+      if (!el) continue
+      const r = el.getBoundingClientRect()
+      const cx = r.left + r.width * (0.5 + s.dx / 100)
+      const cy = r.top + r.height * (0.4 + s.dy / 100)
+      const d = Math.hypot(e.clientX - cx, e.clientY - cy) / r.height
+      if (d < bestD) {
+        bestD = d
+        bestSpot = s
+      }
+    }
+    if (bestSpot) {
+      e.preventDefault()
+      pick(bestSpot)
+    }
+  }
+
   const pick = (s: Spot) => {
     if (open.has(s.id)) return
     setOpen((o) => new Set(o).add(s.id))
@@ -93,7 +146,7 @@ export default function YuleLads(_: StationProps) {
   }
 
   return (
-    <div className="layer v-bg v-lads" style={{ backgroundImage: 'url(/img/vanoce/island-svah.webp)' }}>
+    <div className="layer v-bg v-lads" style={{ backgroundImage: 'url(/img/vanoce/island-svah.webp)' }} onPointerDown={onTap}>
       <Snow count={90} opacity={0.75} />
       {spots.map((s) => {
         const isOpen = open.has(s.id)
@@ -113,11 +166,11 @@ export default function YuleLads(_: StationProps) {
             key={s.id}
             className={'v-spot' + (isOpen ? (lad ? ' found' : ' empty') : '')}
             style={style}
-            aria-label="Čepice ve sněhu"
-            onPointerDown={(e) => {
-              e.preventDefault()
-              pick(s)
+            ref={(el) => {
+              spotEls.current[s.id] = el
             }}
+            aria-label="Čepice ve sněhu"
+            onClick={() => pick(s)}
           >
             <span className="v-spot-hole">
               {lad && isOpen ? (
@@ -168,6 +221,11 @@ export default function YuleLads(_: StationProps) {
           </>
         )}
       </div>
+      {done && (
+        <button className="big-btn green next-btn" onClick={onDone}>
+          Dál
+        </button>
+      )}
     </div>
   )
 }

@@ -501,12 +501,8 @@
   padding: 0;
   background: none;
   touch-action: none;
-}
-.v-spot::before {
-  /* větší plocha pro dotyk */
-  content: '';
-  position: absolute;
-  inset: -20% -15% -10%;
+  /* klepnutí vyhodnocuje celý svah (nejbližší čepice), ne jednotlivá tlačítka */
+  pointer-events: none;
 }
 .v-spot-hole {
   position: absolute;
@@ -718,4 +714,58 @@
 }
 .v-cover-obj.flip {
   transform: translateX(-50%) scaleX(-1);
+}
+
+/* ---------- rozloučení ---------- */
+.v-farewell-head {
+  gap: 0.8vmin;
+  padding: 0 14vw;
+}
+.v-farewell-line {
+  max-width: 70vw;
+  text-align: center;
+  opacity: 0;
+  animation: fadeUp 0.9s ease-out forwards;
+}
+.v-wish {
+  margin-top: 1.5vmin;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: vWishPop 2.2s ease-in-out both;
+}
+.v-wish b {
+  font-family: 'Cinzel Decorative', 'Cinzel', serif;
+  font-weight: 900;
+  font-size: clamp(30px, 7vmin, 120px);
+  color: #ffe9a8;
+  text-shadow:
+    0 0.05em 0 #5a2a00,
+    0 0 0.3em rgba(255, 200, 80, 0.9);
+}
+.v-wish span {
+  font-family: 'Alegreya', serif;
+  font-weight: 800;
+  font-size: clamp(16px, 2.6vmin, 40px);
+  color: #fff;
+  text-shadow: 0 0 0.4em #000;
+}
+@keyframes vWishPop {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  15% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+  22%,
+  85% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.9);
+    opacity: 0;
+  }
 }
