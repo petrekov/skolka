@@ -41,6 +41,16 @@ stanovišti hned vidět.
 Nahraný hlas postavy (dabing) stačí uložit jako `public/audio/hlas/<postava>.mp3`
 (jezisek, moroz, befana, joulupukki, tio, skritci) – přehraje se u zprávy a hudba se ztiší.
 
+### Slabá tabule – úsporný režim
+Když hra běží pod ~35 snímků za sekundu, sama se přepne do úsporného režimu (a zapamatuje si to):
+vypne nekonečné ozdobné animace a rozmazané stíny, schová pohyblivou polární záři a sníh kreslí
+v nižším rozlišení s méně vločkami. Sníh se i v plném režimu kreslí nanejvýš v ~1 Mpx (na 4K
+tabuli dřív 13 Mpx v každém snímku). Ručně: adresa s `?lite=1` (zapnout), `?lite=0` (vypnout),
+`?lite=auto` (zase rozhodovat samo). Viz `src/perf.ts`.
+
+Tažení nepořádku v uchu píše polohu přímo do prvku (bez překreslení celé hry při každém pohybu)
+a obrázky skřítků se dekódují předem, aby animace vyskočení nezačala dřív než obrázek.
+
 ### Ovládání pro učitelku
 Panel vpravo: domů, zpět, čísla stanovišť, znovu, dál, zvuk, celá obrazovka.
 Klávesy: ← → (stanoviště), F (celá obrazovka), M (ztlumit).

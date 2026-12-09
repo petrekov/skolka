@@ -162,38 +162,28 @@
   background: #0a1430;
   touch-action: none;
 }
-.v-ear-stage {
-  animation: vListen 6s ease-in-out infinite;
-  transform-origin: 50% 50%;
-}
-@keyframes vListen {
-  0%,
-  100% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.012);
-  }
-}
 .v-aurora {
   position: absolute;
-  inset: 0 0 45% 0;
+  top: 0;
+  left: 0;
+  width: 140%;
+  height: 55%;
+  will-change: transform;
   pointer-events: none;
   mix-blend-mode: screen;
   opacity: 0.55;
   background:
     linear-gradient(100deg, transparent 10%, rgba(80, 255, 170, 0.35) 30%, transparent 45%),
     linear-gradient(80deg, transparent 40%, rgba(120, 140, 255, 0.3) 60%, transparent 75%);
-  background-size: 200% 100%;
   filter: blur(2vmin);
   animation: vAurora 14s ease-in-out infinite alternate;
 }
 @keyframes vAurora {
   from {
-    background-position: 0% 0%, 100% 0%;
+    transform: translateX(0);
   }
   to {
-    background-position: 100% 0%, 0% 0%;
+    transform: translateX(-28%);
   }
 }
 .v-ear-glow {
@@ -566,7 +556,6 @@
   }
   to {
     transform: translateX(-50%) scale(0.5);
-    filter: drop-shadow(0 0 0.8vmin rgba(255, 240, 180, 0.6));
   }
 }
 .v-spot.found {
@@ -734,4 +723,39 @@
   text-align: center;
   opacity: 0;
   animation: fadeUp 0.9s ease-out forwards;
+}
+
+/* ---------- úsporný režim pro slabé tabule (třída .lite na <html>, viz src/perf.ts) ---------- */
+.lite .v-aurora,
+.lite .v-ear-wave {
+  display: none;
+}
+.lite .v-char,
+.lite .v-befana-ready,
+.lite .v-befana-done,
+.lite .v-ear.clean .v-ear-glow,
+.lite .v-junk,
+.lite .v-bin.wait,
+.lite .v-hat {
+  animation: none;
+}
+.lite .v-moroz-happy,
+.lite .v-joulu-done {
+  animation: vSlideIn 1s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+.lite .v-char,
+.lite .v-moroz-happy,
+.lite .v-befana-ready,
+.lite .v-befana-done,
+.lite .v-junk,
+.lite .v-bin,
+.lite .v-joulu-done,
+.lite .v-tio-log,
+.lite .v-hat,
+.lite .v-lad,
+.lite .v-cover-obj,
+.lite .letter.scroll.v-scroll,
+.lite .xmas .big-btn,
+.lite .xmas .progress > b {
+  filter: none;
 }

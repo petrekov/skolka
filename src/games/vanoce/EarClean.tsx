@@ -57,7 +57,12 @@ function useCover() {
 export default function EarClean({ onDone }: StationProps) {
   const pieces = useMemo(layout, [])
   const [gone, setGone] = useState<Set<number>>(() => new Set())
-  const [drag, setDrag] = useState<Record<number, Drag>>({})
+  // Tažení: poloha prstu se píše rovnou do prvku (bez překreslení celé hry při každém pohybu –
+  // na slabé tabuli by se jinak kousek „nehnul“, dokud ho dítě nepustí).
+  const drag = useRef<Record<number, Drag>>({})
+  const [, setDragging] = useState(0) // jen kvůli překreslení při začátku a konci tažení
+  const els = useRef<(HTMLButtonElement | null)[]>([])
+  const raf = useRef(0)
   const [bursts, setBursts] = useState<{ id: number; x: number; y: number }[]>([])
   const [gulp, setGulp] = useState(0)
   const binRef = useRef<HTMLImageElement>(null)
@@ -69,7 +74,11 @@ export default function EarClean({ onDone }: StationProps) {
   useEffect(() => {
     setMusicVolume(0.5)
     music.play(xmasAmbient, { key: 'rano', gain: 0.8 }) // nahrávka je vyrovnaná (bez náhlého zesílení)
-    for (const j of JUNK) new Image().src = `/img/vanoce/nepor/${j}.webp`
+    for (const j of JUNK) {
+      const img = new Image()
+      img.src = `/img/vanoce/nepor/${j}.webp`
+      img.decode?.().catch(() => {})
+    }
     return () => {
       music.stop()
       setMusicVolume(0.55)
@@ -93,13 +102,29 @@ export default function EarClean({ onDone }: StationProps) {
     return { inside, cx: r.left + r.width / 2, cy: r.top + r.height * 0.4 }
   }
 
+  /** Přesune právě tažené kousky na pozici prstu – nejvýš jednou za snímek. */
+  const paint = () => {
+    raf.current = 0
+    for (const [id, d] of Object.entries(drag.current)) {
+      const el = els.current[Number(id)]
+      if (!el) continue
+      el.style.left = `${d.x - d.dx}px`
+      el.style.top = `${d.y - d.dy}px`
+    }
+  }
+
   const drop = (p: Piece, d: Drag) => {
     const hit = binHit(d.x, d.y)
-    setDrag((m) => {
-      const n = { ...m }
-      delete n[p.id]
-      return n
-    })
+    delete drag.current[p.id]
+    const el = els.current[p.id]
+    if (el) {
+      el.classList.remove('dragging')
+      // poloha se při tažení psala mimo React – vrátit ji na místo v uchu (React by ji nepřepsal)
+      const [x0, y0] = map(p.x, p.y)
+      el.style.left = `${x0}px`
+      el.style.top = `${y0}px`
+    }
+    setDragging((n) => n + 1) // překreslit (kousek se vrátí nebo spadne do koše)
     if (!hit?.inside) {
       sfx.pop(0.6) // vrací se zpátky do ucha
       return
@@ -134,7 +159,7 @@ export default function EarClean({ onDone }: StationProps) {
       <img
         key={gulp}
         ref={binRef}
-        className={'v-bin' + (gulp ? ' gulp' : '') + (Object.keys(drag).length ? ' wait' : '')}
+        className={'v-bin' + (gulp ? ' gulp' : '') + (Object.keys(drag.current).length ? ' wait' : '')}
         src="/img/vanoce/kos.webp"
         alt="Koš"
         draggable={false}
@@ -142,7 +167,7 @@ export default function EarClean({ onDone }: StationProps) {
 
       {pieces.map((p) => {
         const [x0, y0] = map(p.x, p.y)
-        const d = drag[p.id]
+        const d = drag.current[p.id]
         const isGone = gone.has(p.id)
         const s = unit * 0.088 * p.size
         const x = isGone && bin ? bin.left + bin.width / 2 : d ? d.x - d.dx : x0
@@ -151,27 +176,38 @@ export default function EarClean({ onDone }: StationProps) {
         return (
           <button
             key={p.id}
+            ref={(el) => {
+              els.current[p.id] = el
+            }}
             className={'v-junk' + (isGone ? ' gone' : d ? ' dragging' : '')}
             style={style}
             aria-label="Nepořádek – přenes ho do koše"
             onPointerDown={(e) => {
               e.preventDefault()
-              if (isGone || drag[p.id]) return
-              e.currentTarget.setPointerCapture(e.pointerId)
+              if (isGone || drag.current[p.id]) return
+              try {
+                e.currentTarget.setPointerCapture(e.pointerId)
+              } catch {
+                /* některé prohlížeče tabulí zachycení nepodporují – tažení funguje i bez něj */
+              }
               sfx.pop(0.9)
-              setDrag((m) => ({ ...m, [p.id]: { pid: e.pointerId, x: e.clientX, y: e.clientY, dx: e.clientX - x0, dy: e.clientY - y0 } }))
+              drag.current[p.id] = { pid: e.pointerId, x: e.clientX, y: e.clientY, dx: e.clientX - x0, dy: e.clientY - y0 }
+              e.currentTarget.classList.add('dragging')
+              setDragging((n) => n + 1)
             }}
             onPointerMove={(e) => {
-              const cur = drag[p.id]
+              const cur = drag.current[p.id]
               if (!cur || cur.pid !== e.pointerId) return
-              setDrag((m) => (m[p.id] ? { ...m, [p.id]: { ...m[p.id], x: e.clientX, y: e.clientY } } : m))
+              cur.x = e.clientX
+              cur.y = e.clientY
+              if (!raf.current) raf.current = requestAnimationFrame(paint)
             }}
             onPointerUp={(e) => {
-              const cur = drag[p.id]
+              const cur = drag.current[p.id]
               if (cur && cur.pid === e.pointerId) drop(p, { ...cur, x: e.clientX, y: e.clientY })
             }}
             onPointerCancel={(e) => {
-              const cur = drag[p.id]
+              const cur = drag.current[p.id]
               if (cur && cur.pid === e.pointerId) drop(p, { ...cur, x: -1e4, y: -1e4 })
             }}
           >

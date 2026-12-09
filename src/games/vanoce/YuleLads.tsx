@@ -91,14 +91,21 @@ export default function YuleLads({ onDone }: StationProps) {
   const [open, setOpen] = useState<Set<number>>(() => new Set())
   const [fresh, setFresh] = useState<number | null>(null)
   const spotEls = useRef<(HTMLButtonElement | null)[]>([])
+  const decoded = useRef<HTMLImageElement[]>([])
   const found = spots.filter((s) => s.lad !== null && open.has(s.id)).length
   const done = found === LADS.length
 
   useEffect(() => {
     setMusicVolume(0.5)
     music.play(xmasAmbient, { key: 'vila', gain: 3.5 }) // nahrávka je hodně tichá
-    for (const l of LADS) new Image().src = `${DIR}/${l.key}.webp`
-    for (const c of new Set(COVERS)) new Image().src = `${DIR}/${c}.webp`
+    // skřítky rozbalit (dekódovat) předem – na slabé tabuli by se jinak obrázek ukázal,
+    // až když už animace vyskočení dávno skončila
+    for (const src of [...LADS.map((l) => l.key), ...new Set(COVERS), 'cepice']) {
+      const img = new Image()
+      img.src = `${DIR}/${src}.webp`
+      img.decode?.().catch(() => {})
+      decoded.current.push(img)
+    }
     return () => {
       music.stop()
       setMusicVolume(0.55)

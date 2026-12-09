@@ -402,3 +402,13 @@ button {
   grid-template-columns: repeat(2, 36px);
   gap: 5px;
 }
+
+/* úsporný režim pro slabé tabule (viz src/perf.ts) */
+.lite .big-btn,
+.lite .game-card-art img {
+  animation: none;
+}
+.lite .big-btn,
+.lite .letter.scroll {
+  filter: none;
+}

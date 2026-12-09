@@ -5,6 +5,7 @@ import Home from './Home'
 import MikulasGame from './games/mikulas/MikulasGame'
 import VanoceGame from './games/vanoce/VanoceGame'
 import './styles.css'
+import './perf'
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

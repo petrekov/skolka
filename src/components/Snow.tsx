@@ -1,20 +1,31 @@
 import { useEffect, useRef } from 'react'
+import { useLite } from '../perf'
+
+/** Sníh se kreslí nanejvýš v tomhle rozlišení (prohlížeč ho roztáhne) – na 4K tabuli by jinak brzdil. */
+const MAX_PIXELS = 1_000_000
+const LITE_PIXELS = 350_000
 
 /** Jemně padající sníh přes celou obrazovku (nebo s `rise` stoupající jiskry). */
 export default function Snow({ count = 140, opacity = 0.85, color = '#fff', rise = false }: { count?: number; opacity?: number; color?: string; rise?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null)
+  const lite = useLite()
   useEffect(() => {
+    const n = lite ? Math.round(count * 0.4) : count
     const cv = ref.current!
     const g = cv.getContext('2d')!
     let w = 0
     let h = 0
+    let k = 1
     const resize = () => {
-      w = cv.width = cv.clientWidth * devicePixelRatio
-      h = cv.height = cv.clientHeight * devicePixelRatio
+      const cw = cv.clientWidth
+      const ch = cv.clientHeight
+      k = Math.min(devicePixelRatio || 1, Math.sqrt((lite ? LITE_PIXELS : MAX_PIXELS) / Math.max(1, cw * ch)))
+      w = cv.width = Math.max(1, Math.round(cw * k))
+      h = cv.height = Math.max(1, Math.round(ch * k))
     }
     resize()
     window.addEventListener('resize', resize)
-    const flakes = Array.from({ length: count }, () => ({
+    const flakes = Array.from({ length: n }, () => ({
       x: Math.random(),
       y: Math.random(),
       r: 1 + Math.random() * 3.5,
@@ -38,7 +49,7 @@ export default function Snow({ count = 140, opacity = 0.85, color = '#fff', rise
         const x = (f.x + Math.sin(f.p) * 0.01) * w
         g.globalAlpha = 0.35 + f.r / 7
         g.beginPath()
-        g.arc(x, f.y * h, f.r * devicePixelRatio, 0, Math.PI * 2)
+        g.arc(x, f.y * h, f.r * k, 0, Math.PI * 2)
         g.fill()
       }
       raf = requestAnimationFrame(loop)
@@ -48,6 +59,6 @@ export default function Snow({ count = 140, opacity = 0.85, color = '#fff', rise
       cancelAnimationFrame(raf)
       window.removeEventListener('resize', resize)
     }
-  }, [count, color, rise])
+  }, [count, color, rise, lite])
   return <canvas ref={ref} className="layer" style={{ width: '100%', height: '100%', opacity, pointerEvents: 'none' }} />
 }
