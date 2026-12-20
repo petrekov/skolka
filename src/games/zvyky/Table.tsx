@@ -5,12 +5,14 @@ import type { StationProps } from '../../components/GameShell'
 import { preload, shuffle } from './cover'
 import './zvyky.css'
 
-// Prostírání pro jednoho navíc: na Štědrý den se prostírá i pro nečekaného hosta.
-// Uprostřed stolu je prázdné místo a kolem leží věci. Kam patří další věc, to na stole
-// zlatě bliká – děti klepnou na správný předmět a ten sám přeletí na své místo.
-// Žádné tahání (na slabé tabuli se seká), jen klepnutí.
+// Co patří na sváteční stůl? Na Štědrý den se prostírá i pro nečekaného hosta.
+// Uprostřed je místo pro hosta, dole vždy přijedou tři věci – jedna na stůl patří,
+// dvě jsou legrační (bota, kartáček na zuby, gumová kachnička…). Celá třída radí, kterou
+// vybrat. Správná věc přeletí na své místo, legrační dostane vtipnou odpověď.
+// Na konci někdo zaklepe – a do dveří nakoukne zmrzlé koťátko. Jen klepnutí, žádné tahání.
 
 const IMG = '/img/zvyky/stul'
+const FUN = '/img/zvyky/stul/legrace'
 
 /** Rozměry obrázků (kvůli poměru stran). */
 const DIM: Record<string, [number, number]> = {
@@ -19,45 +21,70 @@ const DIM: Record<string, [number, number]> = {
   nuz: [61, 359],
   lzice: [111, 359],
   sklenice: [253, 263],
-  ubrousek: [227, 318],
-  'salat-misa': [338, 342],
   salat: [264, 239],
   kapr: [346, 224],
   oplatka: [297, 296],
-  vanocka: [345, 238],
-  svicka: [242, 248],
+  bota: [265, 299],
+  kbelik: [251, 259],
+  kartacek: [234, 292],
+  pastelka: [234, 284],
+  kladivko: [251, 294],
+  mrkev: [273, 307],
+  lopatka: [265, 292],
+  houbicka: [290, 232],
+  palcak: [242, 303],
+  kaktus: [206, 303],
+  micek: [272, 270],
+  klubicko: [282, 269],
+  kachnicka: [251, 266],
+  ponozka: [235, 295],
+  medvidek: [284, 310],
+  kostky: [282, 271],
+}
+
+/** Legrační věci a co na ně řekneme. */
+const SILLY: Record<string, string> = {
+  bota: 'Bota? Tu má host na noze, ne na stole!',
+  kbelik: 'Kbelíček patří na pískoviště!',
+  kartacek: 'Kartáčkem si čistíme zuby, ne jíme!',
+  pastelka: 'Pastelkou se kreslí!',
+  kladivko: 'Kladívko? To by byla hlučná večeře!',
+  mrkev: 'Mrkev je nos pro sněhuláka!',
+  lopatka: 'Lopatkou se kope v písku!',
+  houbicka: 'Houbičkou se myje nádobí!',
+  palcak: 'Palčák zahřeje ruce, ale pití se do něj nenalije!',
+  kaktus: 'Au! Kaktus by píchal!',
+  micek: 'Míček patří na hřiště!',
+  klubicko: 'S klubíčkem si hraje kočička!',
+  kachnicka: 'Kachnička plave ve vaně!',
+  ponozka: 'Ponožka? Ta patří na nohu!',
+  medvidek: 'Medvídek se jíst nebude, ten jde spát!',
+  kostky: 'Kostky jsou na stavění!',
 }
 
 /**
- * Kroky prostírání. x, y = poloha vůči středu talíře v jednotkách U (≈ průměr talíře),
- * size = delší strana v U. `src` = na který předmět kolem stolu se klepe (salát se nandává z mísy).
+ * Kola. x, y = poloha na stole vůči středu talíře v jednotkách U (≈ průměr talíře),
+ * size = delší strana v U.
  */
-type Step = { id: string; src: string; label: string; x: number; y: number; size: number; rot?: number }
-const STEPS: Step[] = [
-  { id: 'talir', src: 'talir', label: 'Talíř', x: 0, y: 0, size: 1 },
-  { id: 'vidlicka', src: 'vidlicka', label: 'Vidlička', x: -0.68, y: 0, size: 0.95 },
-  { id: 'nuz', src: 'nuz', label: 'Nůž', x: 0.66, y: 0, size: 0.95 },
-  { id: 'lzice', src: 'lzice', label: 'Lžíce', x: 0.9, y: 0, size: 0.95 },
-  { id: 'ubrousek', src: 'ubrousek', label: 'Ubrousek', x: -1.1, y: 0.05, size: 0.7, rot: -6 },
-  { id: 'sklenice', src: 'sklenice', label: 'Sklenička s pitím', x: 0.92, y: -0.72, size: 0.5 },
-  { id: 'salat', src: 'salat-misa', label: 'Bramborový salát', x: 0.14, y: 0.1, size: 0.45 },
-  { id: 'kapr', src: 'kapr', label: 'Kapr', x: -0.16, y: -0.1, size: 0.44, rot: -10 },
-  { id: 'oplatka', src: 'oplatka', label: 'Oplatka', x: -0.62, y: -0.72, size: 0.4 },
-  { id: 'vanocka', src: 'vanocka', label: 'Vánočka', x: 0.02, y: -0.78, size: 0.5 },
-  { id: 'svicka', src: 'svicka', label: 'Svíčka', x: -1.12, y: -0.72, size: 0.42 },
-]
-const SOURCES = [...new Set(STEPS.map((s) => s.src))]
-/** Místa kolem stolu (podíl obrazovky), kam se předměty na začátku rozloží. */
-const SPOTS: [number, number][] = [
-  [0.08, 0.32], [0.19, 0.3], [0.08, 0.56], [0.19, 0.58], [0.08, 0.81], [0.19, 0.83],
-  [0.77, 0.3], [0.88, 0.32], [0.77, 0.58], [0.88, 0.56], [0.77, 0.83], [0.88, 0.81],
+type Round = { id: string; ask: string; name: string; silly: [string, string]; x: number; y: number; size: number; rot?: number }
+const ROUNDS: Round[] = [
+  { id: 'talir', ask: 'Na co hostovi nandáme jídlo?', name: 'Talíř!', silly: ['bota', 'kbelik'], x: 0, y: 0, size: 1 },
+  { id: 'vidlicka', ask: 'Čím bude host jíst?', name: 'Vidlička – ta patří vlevo.', silly: ['kartacek', 'pastelka'], x: -0.68, y: 0, size: 0.95 },
+  { id: 'nuz', ask: 'A čím si jídlo nakrájí?', name: 'Nůž – ten patří vpravo.', silly: ['kladivko', 'mrkev'], x: 0.66, y: 0, size: 0.95 },
+  { id: 'lzice', ask: 'Čím bude jíst rybí polévku?', name: 'Lžíce!', silly: ['lopatka', 'houbicka'], x: 0.9, y: 0, size: 0.95 },
+  { id: 'sklenice', ask: 'Z čeho se host napije?', name: 'Ze skleničky!', silly: ['palcak', 'kaktus'], x: 0.92, y: -0.72, size: 0.5 },
+  { id: 'oplatka', ask: 'Čím začíná štědrovečerní večeře?', name: 'Oplatkou s medem!', silly: ['micek', 'klubicko'], x: -0.64, y: -0.72, size: 0.42 },
+  { id: 'kapr', ask: 'Co si host dá k večeři?', name: 'Kapra!', silly: ['kachnicka', 'ponozka'], x: -0.16, y: -0.1, size: 0.44, rot: -10 },
+  { id: 'salat', ask: 'A co si dá ke kaprovi?', name: 'Bramborový salát!', silly: ['medvidek', 'kostky'], x: 0.14, y: 0.12, size: 0.45 },
 ]
 
-type Phase = 'ready' | 'play' | 'done'
+type Phase = 'ready' | 'play' | 'guest' | 'done'
+
+const srcOf = (id: string) => (id in SILLY ? `${FUN}/${id}.webp` : `${IMG}/${id}.webp`)
 
 /** Rozměr obrázku tak, aby delší strana měla `long` px. */
 function boxOf(id: string, long: number) {
-  const [w, h] = DIM[id]
+  const [w, h] = DIM[id] ?? [1, 1]
   const k = long / Math.max(w, h)
   return { w: w * k, h: h * k }
 }
@@ -85,122 +112,152 @@ function FlyIn({ from, children, onLand }: { from: string; children: ReactNode; 
 
 export default function Table({ onDone }: StationProps) {
   const [phase, setPhase] = useState<Phase>('ready')
-  const [step, setStep] = useState(0)
-  const [wrong, setWrong] = useState<{ src: string; n: number } | null>(null)
+  const [round, setRound] = useState(0)
+  /** Kolik věcí už leží na stole (zvýší se hned po správné volbě, kolo se přepne až po přeletu). */
+  const [placed, setPlaced] = useState(0)
+  const [wrong, setWrong] = useState<string[]>([])
+  const [say, setSay] = useState<{ text: string; good: boolean } | null>(null)
   const [vp, setVp] = useState({ w: window.innerWidth, h: window.innerHeight })
-  const spotOf = useMemo(() => {
-    const order = shuffle(SPOTS.map((_, i) => i))
-    return Object.fromEntries(SOURCES.map((s, i) => [s, SPOTS[order[i]]])) as Record<string, [number, number]>
-  }, [])
   const fromRef = useRef<Record<number, string>>({})
+  const timers = useRef<number[]>([])
+  const later = (fn: () => void, ms: number) => timers.current.push(window.setTimeout(fn, ms))
+  /** Pořadí tří možností v každém kole (správná je pokaždé jinde). */
+  const order = useMemo(() => ROUNDS.map((r) => shuffle([r.id, ...r.silly])), [])
 
   useEffect(() => {
     const on = () => setVp({ w: window.innerWidth, h: window.innerHeight })
     window.addEventListener('resize', on)
-    preload([...Object.keys(DIM).map((d) => `${IMG}/${d}.webp`), ...STEPS.map((s) => `${IMG}/obrys/${s.id}.webp`)])
+    preload([...ROUNDS.map((r) => srcOf(r.id)), ...Object.keys(SILLY).map(srcOf), `${IMG}/kotatko.webp`])
     setMusicVolume(0.4)
     music.play(tableSong)
     return () => {
       window.removeEventListener('resize', on)
+      timers.current.forEach(clearTimeout)
       music.stop()
       setMusicVolume(0.55)
     }
   }, [])
 
-  const U = Math.min(vp.h * 0.3, vp.w * 0.17)
-  const cx = vp.w * 0.485
-  const cy = vp.h * 0.56
-  const srcLong = Math.min(vp.w * 0.105, vp.h * 0.19)
-  const used = new Set(STEPS.slice(0, step).map((s) => s.src))
-  const cur = STEPS[step]
+  const U = Math.min(vp.h * 0.28, vp.w * 0.17)
+  const cx = vp.w / 2
+  const cy = vp.h * 0.47
+  const choiceLong = Math.min(vp.h * 0.22, vp.w * 0.13)
+  const choiceX = [0.24, 0.5, 0.76].map((f) => f * vp.w)
+  const choiceY = vp.h * 0.8
+  const cur = ROUNDS[round]
+  const picked = placed > round // správná věc v tomto kole už letí na stůl
 
-  const targetStyle = (s: Step): CSSProperties => {
-    const b = boxOf(s.id, s.size * U)
-    return { left: cx + s.x * U - b.w / 2, top: cy + s.y * U - b.h / 2, width: b.w, height: b.h, rotate: s.rot ? `${s.rot}deg` : undefined }
+  const targetStyle = (r: Round): CSSProperties => {
+    const b = boxOf(r.id, r.size * U)
+    return { left: cx + r.x * U - b.w / 2, top: cy + r.y * U - b.h / 2, width: b.w, height: b.h, rotate: r.rot ? `${r.rot}deg` : undefined }
   }
 
-  const tap = (src: string) => {
-    if (phase !== 'play' || !cur) return
-    if (src !== cur.src) {
-      sfx.nope()
-      setWrong({ src, n: Date.now() })
+  const pick = (id: string, i: number) => {
+    if (phase !== 'play' || picked || wrong.includes(id)) return
+    if (id !== cur.id) {
+      sfx.boing()
+      setWrong((w) => [...w, id])
+      setSay({ text: SILLY[id], good: false })
       return
     }
-    // odkud předmět přiletí: střed zdroje → střed cíle, zmenšení podle velikostí
-    const [sx, sy] = spotOf[src]
+    // správně: věc přeletí z možnosti na své místo na stole
     const t = boxOf(cur.id, cur.size * U)
-    const fromB = boxOf(src === 'salat-misa' ? 'salat' : src, srcLong)
-    const dx = sx * vp.w - (cx + cur.x * U)
-    const dy = sy * vp.h - (cy + cur.y * U)
-    fromRef.current[step] = `translate(${dx}px, ${dy}px) scale(${fromB.w / t.w})`
+    const fb = boxOf(cur.id, choiceLong)
+    const dx = choiceX[i] - (cx + cur.x * U)
+    const dy = choiceY - (cy + cur.y * U)
+    fromRef.current[round] = `translate(${dx}px, ${dy}px) scale(${fb.w / t.w})`
     sfx.whoosh(0.3)
-    const n = step + 1
-    setStep(n)
-    if (n >= STEPS.length) {
-      setTimeout(() => {
+    setPlaced(round + 1)
+    setSay({ text: cur.name, good: true })
+    if (round + 1 < ROUNDS.length) {
+      later(() => {
+        setRound(round + 1)
+        setWrong([])
+        setSay(null)
+      }, 1700)
+    } else {
+      // všechno prostřeno – někdo klepe na dveře
+      later(() => {
+        setPhase('guest')
+        setSay(null)
+        sfx.knock()
+      }, 1600)
+      later(() => sfx.knock(), 2600)
+      later(() => {
         setPhase('done')
-        sfx.cheer()
-      }, 1100)
-      setTimeout(() => sfx.knock(), 2600)
+        sfx.meow()
+      }, 3600)
+      later(() => sfx.cheer(), 4600)
     }
   }
 
   return (
     <div className={'layer v-bg z-table' + (phase === 'done' ? ' z-table-done' : '')} style={{ backgroundImage: 'url(/img/zvyky/stul.webp)' }}>
-      {/* zlatě blikající místo, kam patří další věc */}
-      {phase === 'play' && cur && (
-        <div key={step} className="z-ghost" style={targetStyle(cur)}>
-          <span className="z-ghost-ring" />
-          <img src={`${IMG}/obrys/${cur.id}.webp`} alt="" draggable={false} />
+      {/* jemná zář tam, kam patří další věc (bez obrysu – děti mají přijít samy na to, co to je) */}
+      {phase === 'play' && !picked && (
+        <div key={round} className="z-spot" style={targetStyle(cur)}>
+          <span className="z-ghost-ring" style={{ width: U * 0.9, height: U * 0.9, margin: `${-U * 0.45}px 0 0 ${-U * 0.45}px` }} />
         </div>
       )}
 
-      {/* co už je prostřeno */}
-      {STEPS.slice(0, step).map((s, i) => (
-        <div key={s.id} className="z-placed" style={targetStyle(s)}>
+      {/* co už je na stole */}
+      {ROUNDS.slice(0, placed).map((r, i) => (
+        <div key={r.id} className="z-placed" style={targetStyle(r)}>
           <FlyIn from={fromRef.current[i] ?? 'none'} onLand={() => sfx.pop(0.9 + i * 0.05)}>
-            <img src={`${IMG}/${s.id}.webp`} alt={s.label} draggable={false} />
+            <img src={srcOf(r.id)} alt={r.name} draggable={false} />
           </FlyIn>
+          <span className="z-land" />
         </div>
       ))}
 
-      {/* předměty kolem stolu */}
-      {phase !== 'done' &&
-        SOURCES.map((src) => {
-          const gone = used.has(src) && src !== 'salat-misa'
-          if (gone) return null
-          const [sx, sy] = spotOf[src]
-          const b = boxOf(src, srcLong)
-          const isWrong = wrong?.src === src
+      {/* tři možnosti */}
+      {phase === 'play' &&
+        order[round].map((id, i) => {
+          if (picked && id === cur.id) return null // ta už letí na stůl
+          const b = boxOf(id, choiceLong)
+          const isWrong = wrong.includes(id)
           return (
             <button
-              key={src + (isWrong ? wrong.n : '')}
-              className={'z-item' + (isWrong ? ' wrong' : '') + (used.has(src) ? ' spent' : '')}
-              style={{ left: sx * vp.w - b.w / 2, top: sy * vp.h - b.h / 2, width: b.w, height: b.h }}
-              onClick={() => tap(src)}
-              disabled={phase !== 'play'}
+              key={round + id}
+              className={'z-choice' + (isWrong ? ' wrong' : '') + (picked ? ' gone' : '')}
+              style={{ left: choiceX[i] - choiceLong * 0.6, top: choiceY - choiceLong * 0.6, width: choiceLong * 1.2, height: choiceLong * 1.2, animationDelay: `${i * 0.12}s` }}
+              onClick={() => pick(id, i)}
+              disabled={isWrong || picked}
             >
-              <img src={`${IMG}/${src}.webp`} alt="" draggable={false} />
+              <img src={srcOf(id)} alt="" draggable={false} style={{ width: b.w, height: b.h, animationDelay: `${-i * 0.8}s` }} />
             </button>
           )
         })}
 
+      {/* host: koťátko nakoukne zpoza stolu */}
+      {(phase === 'guest' || phase === 'done') && (
+        <img className={'z-kitten' + (phase === 'done' ? ' in' : '')} src={`${IMG}/kotatko.webp`} alt="Koťátko" draggable={false} />
+      )}
+
       <div className="top-banner center" style={{ gap: '1vmin' }}>
         {phase === 'ready' && (
           <>
-            <h1 className="title v-title">Prostírání pro jednoho navíc</h1>
-            <p className="subtitle">Na Štědrý den prostíráme i pro nečekaného hosta. Co patří na zlatě svítící místo?</p>
+            <h1 className="title v-title">Co patří na sváteční stůl?</h1>
+            <p className="subtitle">Na Štědrý den prostíráme i pro nečekaného hosta. Pomozte mi vybrat, co mu dáme na stůl – ale pozor, někdo nám tam přimíchal legrační věci!</p>
           </>
         )}
-        {phase === 'play' && cur && (
-          <h1 key={step} className="title v-title v-route z-small-title">
-            {cur.label}
-          </h1>
+        {phase === 'play' && (
+          <>
+            <h1 key={round} className="title v-title v-route z-small-title">
+              {cur.ask}
+            </h1>
+            {say && (
+              <p key={say.text} className={'subtitle z-say' + (say.good ? ' good' : '')}>
+                {say.text}
+              </p>
+            )}
+          </>
         )}
+        {phase === 'guest' && <h1 className="title v-title z-small-title">Ťuk, ťuk! Kdopak to přišel?</h1>}
         {phase === 'done' && (
           <>
-            <h1 className="title v-title done-badge">Prostřeno!</h1>
-            <p className="subtitle">Místo pro nečekaného hosta je připravené. Ťuk, ťuk – kdopak to asi přijde?</p>
+            <h1 className="title v-title done-badge">Zmrzlé koťátko!</h1>
+            <p className="subtitle">Dobře, že jsme prostřeli pro nečekaného hosta. Pojď se ohřát, koťátko!</p>
           </>
         )}
       </div>

@@ -663,6 +663,46 @@ export const sfx = {
     env(g, t, 0.01, 0.22, 0.1, 0.4, t + 0.12, 0.1)
     o.connect(lp(1200)).connect(g).connect(sfxBus)
   },
+  /** Legrační „boing“ (špatná, ale vtipná volba). */
+  boing() {
+    const c = audio()
+    const t = c.currentTime
+    const o = osc('sine', 180, t, t + 0.6)
+    o.frequency.setValueAtTime(180, t)
+    o.frequency.exponentialRampToValueAtTime(520, t + 0.09)
+    o.frequency.exponentialRampToValueAtTime(240, t + 0.5)
+    const vib = osc('sine', 22, t, t + 0.6)
+    const vg = c.createGain()
+    vg.gain.value = 30
+    vib.connect(vg).connect(o.frequency)
+    const g = c.createGain()
+    env(g, t, 0.01, 0.3, 0.2, 0.5, t + 0.25, 0.25)
+    o.connect(g).connect(sfxBus)
+  },
+  /** Mňouknutí koťátka (pila přes dva rezonanční filtry, výška nahoru a dolů). */
+  meow() {
+    const c = audio()
+    const t = c.currentTime
+    const o = osc('sawtooth', 520, t, t + 0.75)
+    o.frequency.setValueAtTime(520, t)
+    o.frequency.linearRampToValueAtTime(780, t + 0.22)
+    o.frequency.linearRampToValueAtTime(560, t + 0.65)
+    const g = c.createGain()
+    env(g, t, 0.05, 0.16, 0.3, 0.7, t + 0.45, 0.22)
+    for (const [f0, f1] of [
+      [900, 1700],
+      [2400, 3000],
+    ]) {
+      const f = c.createBiquadFilter()
+      f.type = 'bandpass'
+      f.Q.value = 6
+      f.frequency.setValueAtTime(f0, t)
+      f.frequency.linearRampToValueAtTime(f1, t + 0.25)
+      f.frequency.linearRampToValueAtTime(f0, t + 0.7)
+      o.connect(f).connect(g)
+    }
+    g.connect(sfxBus)
+  },
   /** Dopad (střevíček dopadne na zem). */
   thud() {
     const c = audio()
