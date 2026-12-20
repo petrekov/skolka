@@ -338,6 +338,30 @@ export const tableSong: Song = {
     { inst: 'strings', vel: 0.45, events: pads(['D3+A3', 'G2+D3', 'E3+B3', 'A2+E3', 'D3+A3', 'G2+D3', 'A2+E3', 'D3+A3'], 6) },
   ],
 }
+/** Dopis od Ježíška: klidný valčík na hrací strojek a harfu. */
+export const letterSong: Song = {
+  bpm: 84,
+  stepsPerBeat: 2,
+  length: 48,
+  tracks: [
+    { inst: 'bell', vel: 0.55, events: seq('G5:2 E5 G5 C6:2 | B5:2 A5 G5 E5:2 | F5:2 A5 C6 F6:2 | E6:6 | D6:2 B5 G5 D5:2 | E5:2 G5 C6 E6:2 | D6 C6 B5 A5 G5 B5 | C6:6') },
+    {
+      inst: 'harp',
+      vel: 0.5,
+      events: waltzBass([
+        ['C3', 'E3+G3+C4'],
+        ['G2', 'G3+B3+D4'],
+        ['F2', 'F3+A3+C4'],
+        ['C3', 'E3+G3+C4'],
+        ['G2', 'G3+B3+D4'],
+        ['A2', 'A3+C4+E4'],
+        ['G2', 'G3+B3+D4'],
+        ['C3', 'E3+G3+C4'],
+      ]),
+    },
+    { inst: 'strings', vel: 0.35, events: pads(['C3+G3', 'G2+D3', 'F2+C3', 'C3+G3', 'G2+D3', 'A2+E3', 'G2+D3', 'C3+G3'], 6) },
+  ],
+}
 /** Střevíček – světnice: hravé napětí před hodem. */
 export const roomSong: Song = {
   bpm: 108,
