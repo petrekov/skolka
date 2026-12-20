@@ -1,17 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { music, setMusicVolume, sfx, type Song } from '../../audio/engine'
-import {
-  desertSong,
-  devilPolka,
-  finalePolka,
-  fireDrums,
-  jungleSong,
-  magicWaltz,
-  mountainKing,
-  seaSong,
-  spaceSong,
-  xmasAmbient,
-} from '../../audio/songs'
+import { music, setMusicVolume, sfx } from '../../audio/engine'
+import { PLACE_SONGS, placeAmbience, roomSong } from '../../audio/places'
 import type { StationProps } from '../../components/GameShell'
 import { preload, shuffle } from './cover'
 import { getKids } from './kids'
@@ -23,28 +12,29 @@ import './zvyky.css'
 
 const IMG = '/img/zvyky'
 
-type Place = { id: string; where: string; song: Song; key?: string; gain?: number }
+type Place = { id: string; where: string }
+// hudba a zvuky každého místa jsou v audio/places.ts (PLACE_SONGS, placeAmbience)
 export const PLACES: Place[] = [
-  { id: 'drak', where: 'v dračím hradě', song: mountainKing, key: 'grieg' },
-  { id: 'dino', where: 'v zemi dinosaurů', song: fireDrums },
-  { id: 'ufo', where: 'na ufonském talíři', song: spaceSong },
-  { id: 'mesic', where: 'na Měsíci', song: spaceSong },
-  { id: 'more', where: 'v podmořském království', song: seaSong },
-  { id: 'pirati', where: 'na pirátské lodi', song: devilPolka },
-  { id: 'pernik', where: 'u perníkové chaloupky', song: magicWaltz },
-  { id: 'zamek', where: 'na pohádkovém zámku', song: magicWaltz, key: 'trepak' },
-  { id: 'oblaka', where: 'v oblacích u andílků', song: xmasAmbient },
-  { id: 'led', where: 'v ledovém paláci', song: xmasAmbient },
-  { id: 'bonbon', where: 'v Bonbónové zemi', song: magicWaltz, key: 'vila' },
-  { id: 'velryba', where: 'na hřbetě velryby', song: seaSong },
-  { id: 'kouzelnik', where: 'v kouzelnické věži', song: magicWaltz, key: 'befana' },
-  { id: 'pyramidy', where: 'u egyptských pyramid', song: desertSong },
-  { id: 'turnaj', where: 'na rytířském turnaji', song: finalePolka, key: 'tanec' },
-  { id: 'skritci', where: 've vesnici skřítků', song: magicWaltz },
-  { id: 'sopka', where: 'na ohnivé sopce', song: fireDrums },
-  { id: 'dzungle', where: 'v džungli u opiček', song: jungleSong },
-  { id: 'jednorozci', where: 'na ostrově jednorožců', song: xmasAmbient, key: 'vila' },
-  { id: 'roboti', where: 've městě robotů', song: spaceSong },
+  { id: 'drak', where: 'v dračím hradě' },
+  { id: 'dino', where: 'v zemi dinosaurů' },
+  { id: 'ufo', where: 'na ufonském talíři' },
+  { id: 'mesic', where: 'na Měsíci' },
+  { id: 'more', where: 'v podmořském království' },
+  { id: 'pirati', where: 'na pirátské lodi' },
+  { id: 'pernik', where: 'u perníkové chaloupky' },
+  { id: 'zamek', where: 'na pohádkovém zámku' },
+  { id: 'vata', where: 'v lese z cukrové vaty' },
+  { id: 'led', where: 'v ledovém paláci' },
+  { id: 'bonbon', where: 'v Bonbónové zemi' },
+  { id: 'velryba', where: 'na hřbetě velryby' },
+  { id: 'kouzelnik', where: 'v kouzelnické věži' },
+  { id: 'pyramidy', where: 'u egyptských pyramid' },
+  { id: 'turnaj', where: 'na rytířském turnaji' },
+  { id: 'skritci', where: 've vesnici skřítků' },
+  { id: 'sopka', where: 'na ohnivé sopce' },
+  { id: 'dzungle', where: 'v džungli u opiček' },
+  { id: 'jednorozci', where: 'na ostrově jednorožců' },
+  { id: 'roboti', where: 've městě robotů' },
 ]
 
 type Phase = 'ready' | 'turn' | 'throw' | 'flash' | 'land' | 'done'
@@ -56,7 +46,7 @@ function order(n: number): Place[] {
   return out.slice(0, n)
 }
 
-const ROOM_MUSIC = () => music.play(xmasAmbient)
+const ROOM_MUSIC = () => music.play(roomSong)
 
 export default function Shoe({ onDone }: StationProps) {
   const [kids] = useState(getKids)
@@ -65,6 +55,11 @@ export default function Shoe({ onDone }: StationProps) {
   const [child, setChild] = useState(0)
   const timers = useRef<number[]>([])
   const later = (ms: number, fn: () => void) => timers.current.push(window.setTimeout(fn, ms))
+  const stopAmb = useRef<(() => void) | null>(null)
+  const quiet = () => {
+    stopAmb.current?.()
+    stopAmb.current = null
+  }
   const place = places[child]
 
   useEffect(() => {
@@ -73,6 +68,7 @@ export default function Shoe({ onDone }: StationProps) {
     ROOM_MUSIC()
     return () => {
       timers.current.forEach(clearTimeout)
+      quiet()
       music.stop()
       setMusicVolume(0.55)
     }
@@ -101,16 +97,18 @@ export default function Shoe({ onDone }: StationProps) {
       })
       later(900, () => {
         setMusicVolume(0.5)
-        music.play(place.song, { key: place.key, gain: place.gain })
+        music.play(PLACE_SONGS[place.id])
+        stopAmb.current = placeAmbience(place.id)
       })
     })
   }
 
   const next = () => {
     sfx.pop(1)
+    quiet()
     if (child + 1 >= kids) {
       setPhase('done')
-      music.play(finalePolka)
+      music.play(roomSong)
       setMusicVolume(0.45)
       sfx.cheer()
       return

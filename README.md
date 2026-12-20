@@ -105,8 +105,12 @@ perníčků a hází tolik střevíčků.
    s vlastní hudbou a nápisem „Skončil jsi …“. Místa se neopakují (při víc než 20 dětech se zamíchají znovu).
 6. **Zlaté prasátko** – z dálky na děti letí dárky a jídlo; před jídlem se skrčí, dárky chytají.
    Nakonec se zjeví obří zlaté prasátko.
-7. **Koleda** – Půjdem spolu do Betléma. Hraje nahrávka `public/audio/betlem.mp3` (když chybí,
-   jen tichý podkres a zpívá se s paní učitelkou).
+7. **Koleda** – Půjdem spolu do Betléma. Hraje klavírní nahrávka `public/audio/betlem.mp3`
+   (karaoke bez zpěvu, dodaná paní učitelkou).
+
+Hudba Vánočních zvyků je vlastní, syntetizovaná v prohlížeči (`src/audio/places.ts`): každé
+stanoviště i každé z 20 míst střevíčku má svou skladbu a místa navíc nepřetržitý zvukový podklad
+(vítr, oheň, voda, dav, hučení strojů…) a občasné zvuky (zařinčení na hradě, zabručení draka, rackové…).
 
 Výkon: všechny animace jsou jen `transform`/`opacity` (žádné rozmazání), při pohybu prstem se
 nepřekresluje celá stránka a nikde se netahá – jen klepe (obtahování perníčku jen přepisuje

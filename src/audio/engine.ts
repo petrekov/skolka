@@ -34,6 +34,12 @@ export function audio() {
 }
 
 /** Pro ladění hlasitostí: analyzátor napojený na výstup (hudba + efekty). */
+/** Sběrnice zvukových efektů (pro vlastní zvuky prostředí). */
+export function sfxOut() {
+  audio()
+  return sfxBus
+}
+
 export function meter() {
   audio()
   if (!meterNode) {
@@ -75,7 +81,7 @@ export function noteToMidi(n: string): number {
 // ---------- nástroje ----------
 export type Instrument = (dest: AudioNode, t: number, freq: number, dur: number, vel: number) => void
 
-function env(g: GainNode, t: number, a: number, peak: number, d: number, sustain: number, end: number, r: number) {
+export function env(g: GainNode, t: number, a: number, peak: number, d: number, sustain: number, end: number, r: number) {
   g.gain.setValueAtTime(0.0001, t)
   g.gain.exponentialRampToValueAtTime(peak, t + a)
   g.gain.exponentialRampToValueAtTime(Math.max(0.0001, peak * sustain), t + a + d)
@@ -83,7 +89,7 @@ function env(g: GainNode, t: number, a: number, peak: number, d: number, sustain
   g.gain.exponentialRampToValueAtTime(0.0001, Math.max(t + a + d, end) + r)
 }
 
-function osc(type: OscillatorType, freq: number, t: number, stop: number, detune = 0) {
+export function osc(type: OscillatorType, freq: number, t: number, stop: number, detune = 0) {
   const o = ctx!.createOscillator()
   o.type = type
   o.frequency.value = freq
@@ -227,6 +233,94 @@ export const inst: Record<string, Instrument> = {
     noiseHit(dest, t, 0.07, 0.8 * vel, 'bandpass', 750, 1) // „tělo“ tlesknutí
     noiseHit(dest, t + 0.035, 0.22, 0.9 * vel, 'bandpass', 1300, 0.6)
   },
+  /** Flétna: sinus s jemným vibratem a nádechem. */
+  flute(dest, t, f, dur, vel) {
+    const g = ctx!.createGain()
+    env(g, t, 0.06, 0.13 * vel, 0.1, 0.8, t + dur - 0.05, 0.12)
+    const o = osc('sine', f, t, t + dur + 0.4)
+    const lfo = osc('sine', 5.2, t, t + dur + 0.4)
+    const lg = ctx!.createGain()
+    lg.gain.setValueAtTime(0, t)
+    lg.gain.linearRampToValueAtTime(f * 0.006, t + 0.25)
+    lfo.connect(lg).connect(o.frequency)
+    o.connect(g)
+    const o2 = osc('triangle', f * 2, t, t + dur + 0.4)
+    const g2 = ctx!.createGain()
+    g2.gain.value = 0.12
+    o2.connect(g2).connect(g)
+    g.connect(dest)
+    noiseHit(dest, t, 0.05, 0.03 * vel, 'bandpass', f * 2, 2)
+  },
+  /** Harfa: měkké brnknutí s dlouhým dozvukem. */
+  harp(dest, t, f, _dur, vel) {
+    const g = ctx!.createGain()
+    env(g, t, 0.004, 0.17 * vel, 1.6, 0.01, t + 0.01, 0.4)
+    osc('sine', f, t, t + 2.2).connect(g)
+    const g2 = ctx!.createGain()
+    env(g2, t, 0.003, 0.06 * vel, 0.4, 0.01, t + 0.01, 0.1)
+    osc('triangle', f * 2, t, t + 0.8).connect(g2)
+    g.connect(dest)
+    g2.connect(dest)
+  },
+  /** Marimba: dřevěný úder (základ + vysoká alikvota, rychle dozní). */
+  marimba(dest, t, f, _dur, vel) {
+    const g = ctx!.createGain()
+    env(g, t, 0.002, 0.24 * vel, 0.4, 0.01, t + 0.005, 0.08)
+    osc('sine', f, t, t + 0.7).connect(g)
+    const g2 = ctx!.createGain()
+    env(g2, t, 0.001, 0.08 * vel, 0.06, 0.01, t + 0.003, 0.02)
+    osc('sine', f * 3.9, t, t + 0.2).connect(g2)
+    g.connect(dest)
+    g2.connect(dest)
+  },
+  /** Žestě (trubky pro rytíře a zámek): pila s otevírajícím se filtrem. */
+  brass(dest, t, f, dur, vel) {
+    const g = ctx!.createGain()
+    const flt = ctx!.createBiquadFilter()
+    flt.type = 'lowpass'
+    flt.Q.value = 1.2
+    flt.frequency.setValueAtTime(f * 1.5, t)
+    flt.frequency.exponentialRampToValueAtTime(Math.min(5000, f * 7), t + 0.07)
+    flt.frequency.exponentialRampToValueAtTime(Math.min(3000, f * 4), t + 0.3)
+    env(g, t, 0.04, 0.1 * vel, 0.15, 0.7, t + dur - 0.05, 0.12)
+    osc('sawtooth', f, t, t + dur + 0.4, -5).connect(flt)
+    osc('sawtooth', f, t, t + dur + 0.4, 5).connect(flt)
+    flt.connect(g).connect(dest)
+  },
+  /** Varhánky: několik sinusů v alikvotách, ustálený tón. */
+  organ(dest, t, f, dur, vel) {
+    const g = ctx!.createGain()
+    env(g, t, 0.02, 0.07 * vel, 0.1, 0.85, t + dur - 0.05, 0.1)
+    for (const [m, a] of [
+      [1, 1],
+      [2, 0.6],
+      [3, 0.3],
+      [4, 0.2],
+    ]) {
+      const gg = ctx!.createGain()
+      gg.gain.value = a
+      osc('sine', f * m, t, t + dur + 0.3).connect(gg).connect(g)
+    }
+    g.connect(dest)
+  },
+  /** Čipová melodie (roboti): tlumený čtverec. */
+  lead(dest, t, f, dur, vel) {
+    const g = ctx!.createGain()
+    const flt = lp(2600)
+    env(g, t, 0.005, 0.07 * vel, 0.08, 0.6, t + Math.max(0.05, dur - 0.03), 0.05)
+    osc('square', f, t, t + dur + 0.2).connect(flt)
+    flt.connect(g).connect(dest)
+  },
+  /** Smyčce: tři rozladěné pily, pomalý nástup. */
+  strings(dest, t, f, dur, vel) {
+    const g = ctx!.createGain()
+    const flt = lp(Math.min(2400, f * 5))
+    env(g, t, 0.25, 0.05 * vel, 0.2, 0.85, t + dur - 0.1, 0.5)
+    osc('sawtooth', f, t, t + dur + 0.8, -8).connect(flt)
+    osc('sawtooth', f, t, t + dur + 0.8, 0).connect(flt)
+    osc('sawtooth', f, t, t + dur + 0.8, 8).connect(flt)
+    flt.connect(g).connect(dest)
+  },
   /** Bouchnutí do polena – plný dřevěný úder: dunivé tělo, dřevěné rezonance a cvaknutí (slyšet i z malých repráků). */
   knock(dest, t, _f, _d, vel) {
     // tělo: krátké dunění s poklesem výšky
@@ -253,7 +347,7 @@ export const inst: Record<string, Instrument> = {
   },
 }
 
-function noiseHit(dest: AudioNode, t: number, len: number, peak: number, type: BiquadFilterType, freq: number, q: number) {
+export function noiseHit(dest: AudioNode, t: number, len: number, peak: number, type: BiquadFilterType, freq: number, q: number) {
   const s = ctx!.createBufferSource()
   s.buffer = noiseBuf
   const f = ctx!.createBiquadFilter()
@@ -512,38 +606,27 @@ export const sfx = {
     env(g, t, 0.005, 0.25 * intensity, 0.08, 0.01, t + 0.01, 0.03)
     o.connect(g).connect(sfxBus)
   },
-  /** Šplouchnutí do vody: krátké žbluňk, šumivá vlna vody a pleskání kapek (bez basové rány). */
+  /** Jedna kapka vody: krátký tón, který rychle vyskočí nahoru („plink“). */
+  drop(pitch = 1, vel = 1) {
+    const c = audio()
+    const t = c.currentTime
+    const f0 = (650 + Math.random() * 900) * pitch
+    const o = osc('sine', f0, t, t + 0.14)
+    o.frequency.exponentialRampToValueAtTime(f0 * (1.7 + Math.random() * 0.5), t + 0.03 + Math.random() * 0.02)
+    const g = c.createGain()
+    env(g, t, 0.002, 0.2 * vel, 0.05, 0.01, t + 0.01, 0.04)
+    o.connect(g).connect(sfxBus)
+  },
+  /** Šplouchnutí do vody: žbluňk a spršky kapiček (žádná rána ani basy). */
   splash(strength = 1) {
     const c = audio()
     const t = c.currentTime
-    // žbluňk – tón, který rychle stoupá (jako kapka do vody)
-    const o = osc('sine', 320, t, t + 0.16)
-    o.frequency.exponentialRampToValueAtTime(1100, t + 0.07)
-    const g = c.createGain()
-    env(g, t, 0.003, 0.16 * strength, 0.05, 0.01, t + 0.01, 0.04)
-    o.connect(g).connect(sfxBus)
-    // vlna vody – šum v pásmu 600 Hz–4 kHz, nejdřív jasný, pak tlumený
-    const s = c.createBufferSource()
-    s.buffer = noiseBuf
-    const hp = c.createBiquadFilter()
-    hp.type = 'highpass'
-    hp.frequency.value = 550
-    const bp = c.createBiquadFilter()
-    bp.type = 'bandpass'
-    bp.Q.value = 0.6
-    bp.frequency.setValueAtTime(2600, t)
-    bp.frequency.exponentialRampToValueAtTime(900, t + 0.6)
-    const ng = c.createGain()
-    env(ng, t, 0.012, 0.6 * strength, 0.12, 0.3, t + 0.08, 0.45)
-    s.connect(hp).connect(bp).connect(ng).connect(sfxBus)
-    s.start(t, Math.random())
-    s.stop(t + 1)
-    // dopadající kapky
-    for (let i = 0; i < 9; i++) {
-      const d = 0.08 + Math.random() * 0.55
-      noiseHit(sfxBus, t + d, 0.03 + Math.random() * 0.03, (0.18 - d * 0.15) * strength, 'bandpass', 2500 + Math.random() * 3500, 1.5)
+    sfx.drop(0.6, 1.1 * strength) // první větší žbluňk
+    noiseHit(sfxBus, t, 0.14, 0.07 * strength, 'highpass', 3500, 0.7) // jemné zašumění
+    for (let i = 0; i < 11; i++) {
+      const d = 60 + Math.random() * 650
+      setTimeout(() => sfx.drop(0.9 + Math.random() * 0.6, (1 - d / 900) * 0.85 * strength), d)
     }
-    for (let i = 0; i < 4; i++) setTimeout(() => sfx.bubble(0.4 * strength), 220 + i * 110 + Math.random() * 90)
   },
   /** Syčení (rozžhavené olovo ve vodě). */
   sizzle(len = 1.2) {

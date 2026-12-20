@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { ambience, music, setMusicVolume, sfx } from '../../audio/engine'
-import { magicWaltz, xmasAmbient } from '../../audio/songs'
+import { riverSong } from '../../audio/places'
 import type { StationProps } from '../../components/GameShell'
 import { preload, shuffle, useCover } from './cover'
 import './zvyky.css'
@@ -26,7 +26,7 @@ export const KINDS: Kind[] = [
   { id: 'bedna', w: 0.14, sink: 0.3 },
   { id: 'vetev', w: 0.17, sink: 0.3 },
 ]
-export const BOAT_SINK = 0.32 // podíl výšky obrázku lodičky pod hladinou
+export const BOAT_SINK = 0.24 // podíl výšky obrázku lodičky pod hladinou
 
 const COUNT = 12 // překážek
 const FIRST = 5 // s – kdy dopluje první překážka k lodičce
@@ -80,7 +80,7 @@ export default function Boats({ onDone }: StationProps) {
   useEffect(() => {
     preload([`${IMG}/lodka2.webp`, `${IMG}/lodka2-voda.webp`, `${IMG}/odraz/lodka2.webp`, ...KINDS.flatMap((k) => [`${IMG}/${k.id}.webp`, `${IMG}/odraz/${k.id}.webp`])])
     setMusicVolume(0.3)
-    music.play(xmasAmbient, { key: 'rano', gain: 0.7 })
+    music.play(riverSong)
     return () => {
       music.stop()
       setMusicVolume(0.55)
@@ -171,8 +171,7 @@ export default function Boats({ onDone }: StationProps) {
     const a = setTimeout(() => {
       sfx.sparkle()
       setPhase('done')
-      music.play(magicWaltz, { key: 'trepak' })
-      setMusicVolume(0.45)
+      setMusicVolume(0.4)
       setTimeout(() => sfx.cheer(), 600)
     }, 2800)
     return () => {
@@ -222,8 +221,8 @@ export default function Boats({ onDone }: StationProps) {
             className="z-obstacle"
             style={{ width: k.w * vw, top: waterY, transform: `translate(${vw * 2}px,0)`, visibility: 'hidden', ['--sink' as string]: k.sink }}
           >
-            <img className="z-ob-refl" src={`${IMG}/odraz/${k.id}.webp`} alt="" draggable={false} />
-            <img className="z-ob-img" src={`${IMG}/${k.id}.webp`} alt="" draggable={false} />
+            <img className="z-ob-refl" src={`${IMG}/odraz/${k.id}.webp`} alt="" draggable={false} style={{ animationDelay: `${-i * 0.7}s` }} />
+            <img className="z-ob-img" src={`${IMG}/${k.id}.webp`} alt="" draggable={false} style={{ animationDelay: `${-i * 0.7}s` }} />
             <span className="z-foam" />
           </div>
         ))}

@@ -399,12 +399,35 @@
   bottom: 0;
   width: 100%;
   translate: 0 calc(var(--sink) * 100%);
+  transform-origin: 50% 85%;
+  animation: zFloat 2.1s ease-in-out infinite;
 }
 .z-ob-refl {
   position: absolute;
   left: 0;
   top: 0;
   width: 100%;
+  transform-origin: 50% 0;
+  animation: zFloatR 2.1s ease-in-out infinite;
+}
+/* houpání na vlnkách (odraz se houpe zrcadlově) */
+@keyframes zFloat {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-3deg);
+  }
+  50% {
+    transform: translateY(5%) rotate(3deg);
+  }
+}
+@keyframes zFloatR {
+  0%,
+  100% {
+    transform: rotate(3deg) scaleY(1);
+  }
+  50% {
+    transform: rotate(-3deg) scaleY(0.9);
+  }
 }
 .z-foam {
   position: absolute;
@@ -677,6 +700,8 @@
 .lite .z-far-boat {
   display: none;
 }
+.lite .z-ob-img,
+.lite .z-ob-refl,
 .lite .z-wake span,
 .lite .z-wake b {
   animation: none;
@@ -688,7 +713,7 @@
   z-index: 3;
   transform-origin: 14% 62%;
   transform: translateX(60vw) rotate(0deg);
-  transition: transform 0.6s ease-in-out;
+  transition: transform 0.4s ease-in-out;
   pointer-events: none;
 }
 .z-ladle img {
@@ -713,7 +738,7 @@
   transform: scaleY(0);
   opacity: 0;
   transition:
-    transform 0.35s ease-in,
+    transform 0.25s ease-in,
     opacity 0.3s;
   pointer-events: none;
 }
@@ -760,7 +785,7 @@
   position: absolute;
   z-index: 4;
   transition:
-    transform 0.8s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.55s cubic-bezier(0.4, 0, 0.2, 1),
     opacity 0.5s;
   will-change: transform;
   pointer-events: none;
@@ -1154,16 +1179,6 @@
     transform: translate(var(--dx), var(--dy)) scale(3.8) rotate(var(--rot));
     opacity: 0;
   }
-}
-.z-pig-cue {
-  left: 50%;
-  top: 24%;
-}
-.z-pig-cue.food {
-  color: #ffb35a;
-}
-.z-pig-cue.gift {
-  color: #b6f08f;
 }
 .z-pig-game::after {
   content: '';

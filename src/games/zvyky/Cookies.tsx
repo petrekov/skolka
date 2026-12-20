@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { ambience, music, setMusicVolume, sfx } from '../../audio/engine'
-import { xmasAmbient } from '../../audio/songs'
+import { bakingSong } from '../../audio/places'
 import type { StationProps } from '../../components/GameShell'
 import OBRYSY from './obrysy.json'
 import { preload, useCover } from './cover'
@@ -53,7 +53,7 @@ export default function Cookies({ onDone }: StationProps) {
 
   useEffect(() => {
     setMusicVolume(0.4)
-    music.play(xmasAmbient, { key: 'vila' })
+    music.play(bakingSong)
     preload([
       `${IMG}/testo.webp`,
       `${IMG}/plech.webp`,
@@ -116,12 +116,17 @@ export default function Cookies({ onDone }: StationProps) {
   const goldPath = () => {
     const { covered } = tr.current
     const n = covered.length
+    // začít za nějakým neobtaženým bodem – jinak by cesta začínala „L“ a prohlížeč
+    // by nenakreslil vůbec nic (stávalo se, když dítě obtáhlo místo, kde obrys začíná)
+    const gap = covered.indexOf(0)
+    const start = gap < 0 ? 0 : gap
     let d = ''
-    for (let i = 0; i < n; i++) {
+    for (let k = 0; k < n; k++) {
+      const i = (start + k) % n
       if (!covered[i]) continue
-      const prev = covered[(i - 1 + n) % n]
+      const first = d === '' || !covered[(i - 1 + n) % n]
       const [x, y] = ob.pts[i]
-      d += `${prev ? 'L' : 'M'}${(x * ob.w).toFixed(1)} ${(y * ob.h).toFixed(1)}`
+      d += `${first ? 'M' : 'L'}${(x * ob.w).toFixed(1)} ${(y * ob.h).toFixed(1)}`
     }
     return d
   }

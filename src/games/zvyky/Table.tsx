@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { music, setMusicVolume, sfx } from '../../audio/engine'
-import { xmasAmbient } from '../../audio/songs'
+import { tableSong } from '../../audio/places'
 import type { StationProps } from '../../components/GameShell'
 import { preload, shuffle } from './cover'
 import './zvyky.css'
@@ -99,7 +99,7 @@ export default function Table({ onDone }: StationProps) {
     window.addEventListener('resize', on)
     preload([...Object.keys(DIM).map((d) => `${IMG}/${d}.webp`), ...STEPS.map((s) => `${IMG}/obrys/${s.id}.webp`)])
     setMusicVolume(0.4)
-    music.play(xmasAmbient)
+    music.play(tableSong)
     return () => {
       window.removeEventListener('resize', on)
       music.stop()

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { music, setMusicVolume, sfx } from '../../audio/engine'
-import { magicWaltz } from '../../audio/songs'
+import { goldSong, pigSong } from '../../audio/places'
 import Snow from '../../components/Snow'
 import type { StationProps } from '../../components/GameShell'
 import { preload, shuffle } from './cover'
@@ -28,29 +28,42 @@ export const THINGS: Thing[] = [
   { id: 'brusle', food: false },
 ]
 
-const COUNT = 16
-const FLY_S = 2.6 // jak dlouho letí jedna věc z dálky až k dětem
-const GAP_S = 2.4 // mezi věcmi
+const DODGE = 24 // kolikrát se děti skrčí před jídlem
+const GIFTS = 8 // dárky mezi tím
+const COUNT = DODGE + GIFTS
+const FLY_S = 2.1 // jak dlouho letí jedna věc z dálky až k dětem
+const GAP_S = 1.75 // mezi věcmi
 
 type Phase = 'ready' | 'play' | 'pig' | 'done'
 type Flying = { n: number; thing: Thing; dx: number; dy: number; rot: number }
 
-/** Pořadí: jídlo a dárky zhruba napůl, nikdy víc než 3 stejné za sebou. */
+/** Pořadí: jídlo po skupinkách 2–4 kusů, mezi nimi vždy jeden dárek. */
 function makeRun(): Thing[] {
   const food = THINGS.filter((t) => t.food)
   const gifts = THINGS.filter((t) => !t.food)
-  for (;;) {
-    const run = shuffle([...shuffle(food).concat(shuffle(food)).slice(0, 9), ...shuffle(gifts).concat(shuffle(gifts)).slice(0, COUNT - 9)])
-    let ok = true
-    for (let i = 3; i < run.length; i++) if (run.slice(i - 3, i + 1).every((t) => t.food === run[i].food)) ok = false
-    if (ok) return run
+  // DODGE kusů jídla rozdělit do GIFTS + 1 skupin po 2–4
+  const groups = Array<number>(GIFTS + 1).fill(2)
+  let left = DODGE - groups.length * 2
+  while (left > 0) {
+    const g = Math.floor(Math.random() * groups.length)
+    if (groups[g] < 4) {
+      groups[g]++
+      left--
+    }
   }
+  const foodSeq = Array.from({ length: Math.ceil(DODGE / food.length) }, () => shuffle(food)).flat()
+  const giftSeq = Array.from({ length: Math.ceil(GIFTS / gifts.length) }, () => shuffle(gifts)).flat()
+  const run: Thing[] = []
+  groups.forEach((n, i) => {
+    run.push(...foodSeq.splice(0, n))
+    if (i < GIFTS) run.push(giftSeq[i])
+  })
+  return run
 }
 
 export default function Piglet({ onDone }: StationProps) {
   const [phase, setPhase] = useState<Phase>('ready')
   const [flying, setFlying] = useState<Flying[]>([])
-  const [cue, setCue] = useState<{ n: number; food: boolean } | null>(null)
   const [count, setCount] = useState(0)
   const timers = useRef<number[]>([])
   const later = (ms: number, fn: () => void) => timers.current.push(window.setTimeout(fn, ms))
@@ -58,7 +71,7 @@ export default function Piglet({ onDone }: StationProps) {
   useEffect(() => {
     preload(['/img/zvyky/prase-pozadi.webp', `${IMG}/zlate.webp`, ...THINGS.map((t) => `${IMG}/${t.id}.webp`)])
     setMusicVolume(0.35)
-    music.play(magicWaltz, { key: 'tanec' })
+    music.play(pigSong)
     return () => {
       timers.current.forEach(clearTimeout)
       music.stop()
@@ -78,9 +91,8 @@ export default function Piglet({ onDone }: StationProps) {
         setFlying((fl) => [...fl, f])
         sfx.whoosh(0.35)
       })
-      // když se věc blíží: pokyn „Skrč se!“ / „Chyť!“
+      // když se věc blíží, ozve se – jídlo tiknutím (skrčit se), dárek zacinkáním (chytit)
       later(t0 + FLY_S * 520, () => {
-        setCue({ n, food: thing.food })
         if (thing.food) sfx.tick(1)
         else sfx.sparkle()
       })
@@ -91,7 +103,6 @@ export default function Piglet({ onDone }: StationProps) {
       })
       later(t0 + FLY_S * 1000 + 100, () => {
         setFlying((fl) => fl.filter((x) => x.n !== n))
-        setCue((c) => (c?.n === n ? null : c))
       })
     })
     const end = 1200 + (COUNT - 1) * GAP_S * 1000 + FLY_S * 1000 + 1200
@@ -103,7 +114,7 @@ export default function Piglet({ onDone }: StationProps) {
     later(end + 900, () => {
       sfx.cheer()
       sfx.sparkle()
-      music.play(magicWaltz, { key: 'trepak' })
+      music.play(goldSong)
       setMusicVolume(0.45)
     })
     later(end + 2600, () => setPhase('done'))
@@ -124,12 +135,6 @@ export default function Piglet({ onDone }: StationProps) {
           <img src={`${IMG}/${f.thing.id}.webp`} alt="" draggable={false} />
         </div>
       ))}
-
-      {cue && (
-        <div key={cue.n} className={'z-cue z-pig-cue' + (cue.food ? ' food' : ' gift')}>
-          {cue.food ? 'Skrč se!' : 'Chyť!'}
-        </div>
-      )}
 
       {showPig && (
         <div className="z-pig">

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { music, setMusicVolume, sfx } from '../../audio/engine'
-import { xmasAmbient } from '../../audio/songs'
+import { countSong } from '../../audio/places'
 import Snow from '../../components/Snow'
 import type { StationProps } from '../../components/GameShell'
 import './zvyky.css'
@@ -16,7 +16,7 @@ export default function Carol(_: StationProps) {
 
   useEffect(() => {
     setMusicVolume(0.35)
-    music.play(xmasAmbient)
+    music.play(countSong)
     return () => {
       music.stop()
       setMusicVolume(0.55)
@@ -27,7 +27,7 @@ export default function Carol(_: StationProps) {
     sfx.sparkle()
     setSinging(true)
     setMusicVolume(0.7)
-    music.play(xmasAmbient, { key: 'betlem' })
+    music.play(countSong, { key: 'betlem' })
   }
 
   return (

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { music, setMusicVolume, sfx } from '../../audio/engine'
-import { xmasAmbient } from '../../audio/songs'
+import { countSong } from '../../audio/places'
 import Snow from '../../components/Snow'
 import type { StationProps } from '../../components/GameShell'
 import { MAX_KIDS, getKids, setKids } from './kids'
@@ -17,7 +17,7 @@ export default function KidsCount({ onDone }: StationProps) {
 
   useEffect(() => {
     setMusicVolume(0.4)
-    music.play(xmasAmbient)
+    music.play(countSong)
     return () => {
       music.stop()
       setMusicVolume(0.55)

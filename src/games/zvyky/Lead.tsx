@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { music, setMusicVolume, sfx } from '../../audio/engine'
-import { ambient } from '../../audio/songs'
+import { fortuneSong } from '../../audio/places'
 import type { StationProps } from '../../components/GameShell'
 import { preload, shuffle, useCover } from './cover'
 import './zvyky.css'
@@ -55,7 +55,7 @@ export default function Lead({ onDone }: StationProps) {
   useEffect(() => {
     preload([`${IMG}/naberacka.webp`, ...FIGURES.map((f) => `${IMG}/olovo/${f.id}.webp`)])
     setMusicVolume(0.3)
-    music.play(ambient)
+    music.play(fortuneSong)
     return () => {
       timers.current.forEach(clearTimeout)
       music.stop()
@@ -80,33 +80,33 @@ export default function Lead({ onDone }: StationProps) {
 
   const pourOne = (i: number) => {
     setStep('tilt')
-    later(650, () => setStep('stream'))
-    later(1150, () => {
+    later(420, () => setStep('stream'))
+    later(760, () => {
       setStep('hiss')
       sfx.sizzle(1.3)
     })
-    later(1650, () => {
+    later(1100, () => {
       setStep('rise')
       sfx.bubble(0.8)
       sfx.sparkle()
     })
-    later(2900, () => {
+    later(2000, () => {
       setStep('fly')
       sfx.whoosh(0.4)
     })
-    later(3700, () => {
+    later(2600, () => {
       setShown(i + 1)
       setStep('idle')
       sfx.pop(1)
-      if (i + 1 < PER_ROUND) later(500, () => pourOne(i + 1))
-      else later(900, () => setPhase('remember'))
+      if (i + 1 < PER_ROUND) later(250, () => pourOne(i + 1))
+      else later(600, () => setPhase('remember'))
     })
   }
 
   // „Zapamatujte si…“ → setmí se a tvary se schovají → výběr
   useEffect(() => {
     if (phase !== 'remember') return
-    later(2600, () => {
+    later(2000, () => {
       sfx.whoosh(0.3)
       const correct = seq
       const others = shuffle(FIGURES.filter((f) => !correct.includes(f))).slice(0, CHOICES - PER_ROUND)
@@ -126,7 +126,7 @@ export default function Lead({ onDone }: StationProps) {
           setPhase('good')
           sfx.cheer()
         })
-        later(3200, () => {
+        later(2500, () => {
           if (round + 1 >= ROUNDS) setPhase('done')
           else startRound(round + 1)
         })
