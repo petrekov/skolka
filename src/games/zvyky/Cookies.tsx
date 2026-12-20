@@ -297,12 +297,16 @@ export default function Cookies({ onDone }: StationProps) {
             style={{ left: doughCx - boxW / 2, top: doughCy - boxH / 2, width: boxW, height: boxH, ...flyStyle() }}
           >
             <img className="z-raw" src={`${IMG}/pernik/syrove/${shape.id}.webp`} alt="" draggable={false} />
-            <svg viewBox={`0 0 ${ob.w} ${ob.h}`} className="z-outline">
+            {/* obrys zvlášť: „dýchá“ průhledností celého <svg> (to zvládne grafická karta),
+                překreslovat čárkování v každém snímku by slabou tabuli brzdilo */}
+            <svg viewBox={`0 0 ${ob.w} ${ob.h}`} className="z-outline z-dash-svg">
               <polygon
                 className="z-dash"
                 points={ob.pts.map(([x, y]) => `${(x * ob.w).toFixed(1)},${(y * ob.h).toFixed(1)}`).join(' ')}
                 strokeWidth={Math.max(ob.w, ob.h) * 0.022}
               />
+            </svg>
+            <svg viewBox={`0 0 ${ob.w} ${ob.h}`} className="z-outline">
               <path ref={goldRef} className="z-gold" strokeWidth={Math.max(ob.w, ob.h) * 0.04} />
             </svg>
           </div>

@@ -109,7 +109,17 @@
   stroke: rgba(255, 255, 255, 0.95);
   stroke-dasharray: 1.2% 1.6%;
   stroke-linecap: round;
-  animation: zDash 1.6s linear infinite;
+}
+.z-dash-svg {
+  animation: zBreathe 1.2s ease-in-out infinite alternate;
+}
+@keyframes zBreathe {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.55;
+  }
 }
 .z-gold {
   fill: none;
@@ -121,11 +131,6 @@
 .z-cutbox.fly .z-outline {
   opacity: 0;
   transition: opacity 0.4s 0.3s;
-}
-@keyframes zDash {
-  to {
-    stroke-dashoffset: -5.6%;
-  }
 }
 @keyframes zLift {
   0% {
@@ -286,7 +291,7 @@
 }
 
 /* úsporný režim */
-.lite .z-dash,
+.lite .z-dash-svg,
 .lite .z-oven-glow.on {
   animation: none;
 }
@@ -552,6 +557,9 @@
   border-radius: 50% 50% 45% 45% / 65% 65% 35% 35%;
   background: radial-gradient(ellipse at 50% 72%, #fff 0 14%, #fff3a8 26%, #ffb43a 52%, rgba(255, 110, 20, 0.6) 66%, transparent 74%);
   transform-origin: 50% 100%;
+}
+/* plamínek se míhá, jen když svíčka hoří (jinak by běžel zbytečně neviditelný) */
+.lit .z-flame {
   animation: zFlame 0.22s ease-in-out infinite alternate;
 }
 @keyframes zFlame {
@@ -1212,18 +1220,16 @@
   object-fit: contain;
   animation: floaty 3s ease-in-out 1.6s infinite;
 }
+/* paprsky: předkreslený obrázek (gradient s maskou by se na 4K kreslil do obří vrstvy) */
 .z-rays {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 170vmin;
-  height: 170vmin;
-  margin: -85vmin 0 0 -85vmin;
-  border-radius: 50%;
-  background: repeating-conic-gradient(rgba(255, 220, 120, 0.4) 0 6deg, transparent 6deg 18deg);
-  -webkit-mask: radial-gradient(circle, #000 12%, transparent 58%);
-  mask: radial-gradient(circle, #000 12%, transparent 58%);
-  animation: zSpin 20s linear infinite;
+  width: 120vmin;
+  height: 120vmin;
+  margin: -60vmin 0 0 -60vmin;
+  background: url(/img/zvyky/prase/paprsky.webp) center / contain no-repeat;
+  animation: zSpin 24s linear infinite;
 }
 .z-pig-glow {
   position: absolute;

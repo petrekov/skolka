@@ -193,7 +193,9 @@ export default function Boats({ onDone }: StationProps) {
     top: waterY - boatH * (1 - BOAT_SINK),
     width: boatW,
     height: boatH,
-    transform: `translateX(${boatLeft}px)`,
+    // v cíli se lodička trochu zvětší, ať je svíčka pořádně vidět
+    transform: `translateX(${boatLeft}px)${phase === 'arrive' || phase === 'done' ? ' scale(1.45)' : ''}`,
+    transformOrigin: `50% ${(1 - BOAT_SINK) * 100}%`,
   }
 
   return (
