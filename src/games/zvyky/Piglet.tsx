@@ -1,0 +1,176 @@
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { music, setMusicVolume, sfx } from '../../audio/engine'
+import { magicWaltz } from '../../audio/songs'
+import Snow from '../../components/Snow'
+import type { StationProps } from '../../components/GameShell'
+import { preload, shuffle } from './cover'
+import './zvyky.css'
+
+// Zlaté prasátko: kdo na Štědrý den vydrží celý den nejíst, uvidí večer zlaté prasátko.
+// Z dálky na děti letí dárky a jídlo (zvětšují se). Před jídlem se musí skrčit,
+// dárky můžou chytit. (Neověřuje se.) Nakonec se zjeví obří zlaté prasátko.
+
+const IMG = '/img/zvyky/prase'
+
+type Thing = { id: string; food: boolean }
+export const THINGS: Thing[] = [
+  { id: 'cukrovi', food: true },
+  { id: 'rohlicek', food: true },
+  { id: 'bonbon', food: true },
+  { id: 'lizatko', food: true },
+  { id: 'cokolada', food: true },
+  { id: 'pernik', food: true },
+  { id: 'jablko', food: true },
+  { id: 'darek-cerveny', food: false },
+  { id: 'darek-modry', food: false },
+  { id: 'medvidek', food: false },
+  { id: 'konik', food: false },
+  { id: 'brusle', food: false },
+]
+
+const COUNT = 16
+const FLY_S = 2.6 // jak dlouho letí jedna věc z dálky až k dětem
+const GAP_S = 2.4 // mezi věcmi
+
+type Phase = 'ready' | 'play' | 'pig' | 'done'
+type Flying = { n: number; thing: Thing; dx: number; dy: number; rot: number }
+
+/** Pořadí: jídlo a dárky zhruba napůl, nikdy víc než 3 stejné za sebou. */
+function makeRun(): Thing[] {
+  const food = THINGS.filter((t) => t.food)
+  const gifts = THINGS.filter((t) => !t.food)
+  for (;;) {
+    const run = shuffle([...shuffle(food).concat(shuffle(food)).slice(0, 9), ...shuffle(gifts).concat(shuffle(gifts)).slice(0, COUNT - 9)])
+    let ok = true
+    for (let i = 3; i < run.length; i++) if (run.slice(i - 3, i + 1).every((t) => t.food === run[i].food)) ok = false
+    if (ok) return run
+  }
+}
+
+export default function Piglet({ onDone }: StationProps) {
+  const [phase, setPhase] = useState<Phase>('ready')
+  const [flying, setFlying] = useState<Flying[]>([])
+  const [cue, setCue] = useState<{ n: number; food: boolean } | null>(null)
+  const [count, setCount] = useState(0)
+  const timers = useRef<number[]>([])
+  const later = (ms: number, fn: () => void) => timers.current.push(window.setTimeout(fn, ms))
+
+  useEffect(() => {
+    preload(['/img/zvyky/prase-pozadi.webp', `${IMG}/zlate.webp`, ...THINGS.map((t) => `${IMG}/${t.id}.webp`)])
+    setMusicVolume(0.35)
+    music.play(magicWaltz, { key: 'tanec' })
+    return () => {
+      timers.current.forEach(clearTimeout)
+      music.stop()
+      setMusicVolume(0.55)
+    }
+  }, [])
+
+  const start = () => {
+    const run = makeRun()
+    setPhase('play')
+    setCount(0)
+    run.forEach((thing, n) => {
+      const t0 = 1200 + n * GAP_S * 1000
+      later(t0, () => {
+        const side = Math.random() < 0.5 ? -1 : 1
+        const f: Flying = { n, thing, dx: side * (8 + Math.random() * 18), dy: 8 + Math.random() * 18, rot: (Math.random() - 0.5) * 70 }
+        setFlying((fl) => [...fl, f])
+        sfx.whoosh(0.35)
+      })
+      // když se věc blíží: pokyn „Skrč se!“ / „Chyť!“
+      later(t0 + FLY_S * 520, () => {
+        setCue({ n, food: thing.food })
+        if (thing.food) sfx.tick(1)
+        else sfx.sparkle()
+      })
+      later(t0 + FLY_S * 900, () => {
+        if (thing.food) sfx.whoosh(1)
+        else sfx.pop(1.3)
+        setCount(n + 1)
+      })
+      later(t0 + FLY_S * 1000 + 100, () => {
+        setFlying((fl) => fl.filter((x) => x.n !== n))
+        setCue((c) => (c?.n === n ? null : c))
+      })
+    })
+    const end = 1200 + (COUNT - 1) * GAP_S * 1000 + FLY_S * 1000 + 1200
+    later(end, () => {
+      setPhase('pig')
+      music.stop()
+      sfx.whoosh(0.6)
+    })
+    later(end + 900, () => {
+      sfx.tada()
+      sfx.sparkle()
+      music.play(magicWaltz, { key: 'trepak' })
+      setMusicVolume(0.45)
+    })
+    later(end + 2600, () => setPhase('done'))
+  }
+
+  const showPig = phase === 'pig' || phase === 'done'
+
+  return (
+    <div className={'layer v-bg z-pig-game' + (showPig ? ' pig' : '')} style={{ backgroundImage: 'url(/img/zvyky/prase-pozadi.webp)' }}>
+      <Snow count={50} opacity={0.5} />
+
+      {flying.map((f) => (
+        <div
+          key={f.n}
+          className="z-thing"
+          style={{ ['--dx' as string]: `${f.dx}vw`, ['--dy' as string]: `${f.dy}vh`, ['--rot' as string]: `${f.rot}deg`, animationDuration: `${FLY_S}s` } as CSSProperties}
+        >
+          <img src={`${IMG}/${f.thing.id}.webp`} alt="" draggable={false} />
+        </div>
+      ))}
+
+      {cue && (
+        <div key={cue.n} className={'z-cue z-pig-cue' + (cue.food ? ' food' : ' gift')}>
+          {cue.food ? 'Skrč se!' : 'Chyť!'}
+        </div>
+      )}
+
+      {showPig && (
+        <div className="z-pig">
+          <span className="z-rays" />
+          <span className="z-pig-glow" />
+          <img src={`${IMG}/zlate.webp`} alt="Zlaté prasátko" draggable={false} />
+        </div>
+      )}
+
+      <div className="top-banner center" style={{ gap: '1vmin' }}>
+        {phase === 'ready' && (
+          <>
+            <h1 className="title v-title">Zlaté prasátko</h1>
+            <p className="subtitle">Kdo vydrží nejíst, uvidí zlaté prasátko! Před jídlem se skrčte, dárky chytejte.</p>
+          </>
+        )}
+        {phase === 'play' && (
+          <h1 className="title v-title z-small-title">
+            {count} z {COUNT}
+          </h1>
+        )}
+        {phase === 'done' && (
+          <>
+            <h1 className="title v-title done-badge">Zlaté prasátko!</h1>
+            <p className="subtitle">Vydrželi jste a nesnědli ani drobeček – proto se vám zjevilo zlaté prasátko.</p>
+          </>
+        )}
+      </div>
+
+      {phase === 'ready' && (
+        <div className="layer center" style={{ pointerEvents: 'none' }}>
+          <button className="big-btn green" style={{ pointerEvents: 'auto', marginTop: '24vh' }} onClick={start}>
+            Start
+          </button>
+        </div>
+      )}
+      {phase === 'done' && (
+        <button className="big-btn green next-btn" onClick={onDone}>
+          Dál
+        </button>
+      )}
+    </div>
+  )
+}

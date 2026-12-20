@@ -85,6 +85,38 @@ Nahrávky v `public/audio/` jsou z Wikimedia Commons:
 
 Když nahrávka chybí, hra si hudbu syntetizuje sama v prohlížeči.
 
+## Vánoční zvyky (`/zvyky`)
+Česká vánoční tradice jako hry pro celou třídu. Na začátku paní učitelka zadá na „kalkulačce“,
+kolik je dnes dětí (pamatuje si to – `src/games/zvyky/kids.ts`); podle toho se vykrajuje tolik
+perníčků a hází tolik střevíčků.
+1. **Vykrajování perníčků** – každé dítě prstem obtáhne tvar na vyváleném těstě (10 tvarů, stačí
+   obtáhnout ~86 % obrysu, tlačítko Vykrojit pro paní učitelku). Perníček přeletí na plech, nakonec
+   plech zajede do pece, perníčky se upečou a samy nazdobí polevou.
+2. **Pouštění lodiček** – ořechová skořápka pluje po řece, 12 překážek. Hra odpočítá 3-2-1 a ukáže
+   HOP! – děti vyskočí (neověřuje se) a lodička překážku přeskočí; po dopadu šplouchnutí, kapky
+   a otřes obrazu, celou dobu šumí voda. Na konci se lodičce rozsvítí svíčka.
+3. **Lití olova** – z naběračky se 4× vylije olovo a vynoří se tvar (12 tvarů). Pak se setmí a děti
+   vybírají z 8 možností, jaké tvary to byly a v jakém pořadí. 5 kol.
+4. **Prostírání pro jednoho navíc** – na stole bliká zlatě místo, kam patří další věc (talíř,
+   příbor, sklenička, ubrousek, salát, kapr, oplatka, vánočka, svíčka); děti klepnou na správný
+   předmět kolem stolu a ten sám přeletí. Žádné tahání.
+5. **Házení střevíčkem** – každé dítě klepne, střevíček odletí ke dveřím a dopadne na jednom
+   z 20 kouzelných míst (dračí hrad, země dinosaurů, ufonský talíř, Měsíc, pirátská loď…), každé
+   s vlastní hudbou a nápisem „Skončil jsi …“. Místa se neopakují (při víc než 20 dětech se zamíchají znovu).
+6. **Zlaté prasátko** – z dálky na děti letí dárky a jídlo; před jídlem se skrčí, dárky chytají.
+   Nakonec se zjeví obří zlaté prasátko.
+7. **Koleda** – Půjdem spolu do Betléma. Hraje nahrávka `public/audio/betlem.mp3` (když chybí,
+   jen tichý podkres a zpívá se s paní učitelkou).
+
+Výkon: všechny animace jsou jen `transform`/`opacity` (žádné rozmazání), při pohybu prstem se
+nepřekresluje celá stránka a nikde se netahá – jen klepe (obtahování perníčku jen přepisuje
+jednu SVG čáru).
+
+Obrys perníčků pro obtahování se počítá z obrázků:
+```
+node scripts/contour.mjs public/img/zvyky/pernik src/games/zvyky/obrysy.json 140
+```
+
 ## Vývoj
 ```
 npm install

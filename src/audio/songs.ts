@@ -137,3 +137,53 @@ export const xmasAmbient: Song = {
     },
   ],
 }
+
+// ---------------------------------------------------------------
+// Podkresy pro místa, kam doletí střevíček (Vánoční zvyky)
+// ---------------------------------------------------------------
+/** Vesmír (UFO, Měsíc, roboti): táhlé lydické akordy a třpytivé arpeggio. */
+export const spaceSong: Song = {
+  bpm: 72,
+  stepsPerBeat: 2,
+  length: 32,
+  tracks: [
+    { inst: 'pad', vel: 0.9, events: seq('C3+G3+B3+E4:16 D3+A3+C4+F#4:16') },
+    { inst: 'bell', vel: 0.5, events: seq('C6 G5 E6 B5 G6 E6 B5 G5 C6 G5 E6 B5 G6 E6 D6 B5 D6 A5 F#6 C6 A6 F#6 C6 A5 D6 A5 F#6 C6 E6 D6 C6 A5') },
+    { inst: 'warm', vel: 0.5, events: seq('C2:16 D2:16') },
+  ],
+}
+/** Moře (podmořské království): houpavé akordy a vlnky drnkání. */
+export const seaSong: Song = {
+  bpm: 66,
+  stepsPerBeat: 2,
+  length: 48,
+  tracks: [
+    { inst: 'warm', vel: 0.8, events: seq('D3+A3+F4:12 A#2+F3+D4:12 F3+C4+A4:12 C3+G3+E4:12') },
+    { inst: 'pluck', vel: 0.45, events: seq('D4 F4 A4 D5 A4 F4 D4 F4 A4 D5 A4 F4 A#3 D4 F4 A#4 F4 D4 A#3 D4 F4 A#4 F4 D4 F4 A4 C5 F5 C5 A4 F4 A4 C5 F5 C5 A4 C4 E4 G4 C5 G4 E4 C4 E4 G4 C5 G4 E4') },
+    { inst: 'bell', vel: 0.3, events: seq('- - - - - - A5:6 - - - - - - - - - - - - F5:6 - - - - - - - - - - - - C6:6 - - - - - - - - - - - - G5:6') },
+  ],
+}
+/** Poušť (pyramidy): orientální stupnice, drnkání a bubínky. */
+export const desertSong: Song = {
+  bpm: 100,
+  stepsPerBeat: 2,
+  length: 32,
+  tracks: [
+    { inst: 'pluck', vel: 0.7, events: seq('D5 - C5 Bb4 A4:2 G4 F#4 | G4:2 A4:2 Bb4 A4 G4 F#4 | Eb4:2 F#4 G4 A4:2 G4 F#4 | Eb4 D4 Eb4 F#4 D4:4') },
+    { inst: 'tom', vel: 0.8, events: repeat(seq('D2! - - D2 - - D2 - '), 8, 32) },
+    { inst: 'hat', vel: 0.4, events: repeat(seq('- A5 - A5 - A5 A5 A5'), 8, 32) },
+    { inst: 'pad', vel: 0.5, events: seq('D2+A2:32') },
+  ],
+}
+/** Džungle (opičky): marimbové drnkání a bubny. */
+export const jungleSong: Song = {
+  bpm: 112,
+  stepsPerBeat: 2,
+  length: 32,
+  tracks: [
+    { inst: 'pluck', vel: 0.75, events: seq('C5 E5 G5 E5 A5 G5 E5 D5 | C5 E5 G5 A5 G5 E5 D5:2 | F5 A5 C6 A5 G5 E5 D5 C5 | D5 E5 G5 E5 C5:4') },
+    { inst: 'tom', vel: 0.9, events: repeat(seq('C2! - G2 C2 - G2 C2 -'), 8, 32) },
+    { inst: 'clap', vel: 0.5, events: repeat(seq('- - - - C4 - - -'), 8, 32) },
+    { inst: 'bass', vel: 0.7, events: seq('C2:2 G2:2 C2:2 G2:2 | C2:2 G2:2 A2:2 G2:2 | F2:2 C3:2 F2:2 C3:2 | G2:2 D3:2 C2:4') },
+  ],
+}

@@ -494,4 +494,124 @@ export const sfx = {
     env(g, t, 0.005, 0.25 * intensity, 0.08, 0.01, t + 0.01, 0.03)
     o.connect(g).connect(sfxBus)
   },
+  /** Žbluňknutí do vody: tupé bouchnutí + šplouchnutí + pár bublinek. */
+  splash(strength = 1) {
+    const c = audio()
+    const t = c.currentTime
+    const o = osc('sine', 140, t, t + 0.35)
+    o.frequency.exponentialRampToValueAtTime(48, t + 0.3)
+    const g = c.createGain()
+    env(g, t, 0.004, 0.55 * strength, 0.12, 0.2, t + 0.05, 0.15)
+    o.connect(g).connect(sfxBus)
+    const s = c.createBufferSource()
+    s.buffer = noiseBuf
+    const f = lp(3200, 0.9)
+    f.frequency.setValueAtTime(3200, t)
+    f.frequency.exponentialRampToValueAtTime(380, t + 0.7)
+    const ng = c.createGain()
+    env(ng, t, 0.006, 0.5 * strength, 0.15, 0.35, t + 0.1, 0.5)
+    s.connect(f).connect(ng).connect(sfxBus)
+    s.start(t, Math.random())
+    s.stop(t + 1.2)
+    for (let i = 0; i < 4; i++) setTimeout(() => sfx.bubble(0.5 * strength), 140 + i * 90 + Math.random() * 80)
+  },
+  /** Syčení (rozžhavené olovo ve vodě). */
+  sizzle(len = 1.2) {
+    const c = audio()
+    const t = c.currentTime
+    const s = c.createBufferSource()
+    s.buffer = noiseBuf
+    const f = c.createBiquadFilter()
+    f.type = 'highpass'
+    f.frequency.value = 2600
+    const g = c.createGain()
+    g.gain.setValueAtTime(0.0001, t)
+    g.gain.exponentialRampToValueAtTime(0.35, t + 0.02)
+    g.gain.exponentialRampToValueAtTime(0.12, t + 0.25)
+    g.gain.exponentialRampToValueAtTime(0.0001, t + len)
+    s.connect(f).connect(g).connect(sfxBus)
+    s.start(t, Math.random())
+    s.stop(t + len + 0.05)
+    for (let i = 0; i < 8; i++) noiseHit(sfxBus, t + Math.random() * len * 0.7, 0.01, 0.12, 'highpass', 3500, 1)
+  },
+  /** Zaťukání na dveře (dvakrát). */
+  knock() {
+    const c = audio()
+    const t = c.currentTime
+    for (const d of [0, 0.22]) inst.knock(sfxBus, t + d, 180, 0.2, 1.4)
+  },
+  /** Tiché „ne“ při špatné volbě. */
+  nope() {
+    const c = audio()
+    const t = c.currentTime
+    const o = osc('triangle', 260, t, t + 0.3)
+    o.frequency.exponentialRampToValueAtTime(170, t + 0.25)
+    const g = c.createGain()
+    env(g, t, 0.01, 0.22, 0.1, 0.4, t + 0.12, 0.1)
+    o.connect(lp(1200)).connect(g).connect(sfxBus)
+  },
+  /** Dopad (střevíček dopadne na zem). */
+  thud() {
+    const c = audio()
+    const t = c.currentTime
+    inst.kick(sfxBus, t, 0, 0.3, 1.3)
+    noiseHit(sfxBus, t, 0.12, 0.35, 'lowpass', 900, 0.7)
+  },
+  /** Cinknutí trouby (hotovo). */
+  ding() {
+    const c = audio()
+    ;[0, 0.28, 0.56].forEach((d) => inst.bell(sfxBus, c.currentTime + d, 1318, 0.9, 1))
+  },
+  /** Krátký tón odpočtu (pitch 1 = normální, vyšší = poslední „HOP“). */
+  tick(pitch = 1) {
+    const c = audio()
+    inst.bell(sfxBus, c.currentTime, 660 * pitch, 0.25, pitch > 1.2 ? 1.1 : 0.7)
+  },
+}
+
+/**
+ * Nekonečný zvuk prostředí: tekoucí voda (šum + bublinky) nebo oheň v peci (praskání).
+ * Vrací funkci, která ho ztlumí a zastaví.
+ */
+export function ambience(kind: 'water' | 'fire', gain = 0.3) {
+  const c = audio()
+  const t = c.currentTime
+  const s = c.createBufferSource()
+  s.buffer = noiseBuf
+  s.loop = true
+  const f = c.createBiquadFilter()
+  const g = c.createGain()
+  g.gain.setValueAtTime(0.0001, t)
+  g.gain.exponentialRampToValueAtTime(gain, t + 1.2)
+  let lfo: OscillatorNode | null = null
+  if (kind === 'water') {
+    f.type = 'lowpass'
+    f.frequency.value = 650
+    f.Q.value = 0.4
+    lfo = c.createOscillator()
+    lfo.frequency.value = 0.15
+    const lg = c.createGain()
+    lg.gain.value = 250
+    lfo.connect(lg).connect(f.frequency)
+    lfo.start(t)
+  } else {
+    f.type = 'bandpass'
+    f.frequency.value = 900
+    f.Q.value = 0.5
+  }
+  s.connect(f).connect(g).connect(sfxBus)
+  s.start(t)
+  const iv = window.setInterval(
+    () => (kind === 'water' ? Math.random() < 0.5 && sfx.bubble(0.25) : sfx.crackle(0.6)),
+    kind === 'water' ? 380 : 160,
+  )
+  return () => {
+    window.clearInterval(iv)
+    const n = c.currentTime
+    g.gain.cancelScheduledValues(n)
+    g.gain.setValueAtTime(Math.max(0.0001, g.gain.value), n)
+    g.gain.exponentialRampToValueAtTime(0.0001, n + 0.6)
+    s.stop(n + 0.7)
+    lfo?.stop(n + 0.7)
+  }
 }
