@@ -88,7 +88,9 @@ Když nahrávka chybí, hra si hudbu syntetizuje sama v prohlížeči.
 ## Vánoční zvyky (`/zvyky`)
 Česká vánoční tradice jako hry pro celou třídu. Na začátku paní učitelka zadá na „kalkulačce“,
 kolik je dnes dětí (pamatuje si to – `src/games/zvyky/kids.ts`); podle toho se vykrajuje tolik
-perníčků a hází tolik střevíčků.
+perníčků, hází tolik střevíčků a rozkrojí tolik jablíček.
+0. **Dopis od Ježíška** – navazuje na minulou hru (kamarádi z jiných zemí) a zve děti poznávat naše
+   zvyky. Namluvený hlas: `public/audio/hlas/jezisek-zvyky.mp3`.
 1. **Vykrajování perníčků** – každé dítě prstem obtáhne tvar na vyváleném těstě (10 tvarů, stačí
    obtáhnout ~86 % obrysu, tlačítko Vykrojit pro paní učitelku). Perníček přeletí na plech, nakonec
    plech zajede do pece, perníčky se upečou a samy nazdobí polevou.
@@ -97,9 +99,13 @@ perníčků a hází tolik střevíčků.
    a otřes obrazu, celou dobu šumí voda. Na konci se lodičce rozsvítí svíčka.
 3. **Lití olova** – z naběračky se 4× vylije olovo a vynoří se tvar (12 tvarů). Pak se setmí a děti
    vybírají z 8 možností, jaké tvary to byly a v jakém pořadí. 5 kol.
-4. **Prostírání pro jednoho navíc** – na stole bliká zlatě místo, kam patří další věc (talíř,
-   příbor, sklenička, ubrousek, salát, kapr, oplatka, vánočka, svíčka); děti klepnou na správný
-   předmět kolem stolu a ten sám přeletí. Žádné tahání.
+4. **Co patří na sváteční stůl?** – prostírání pro nečekaného hosta ve 12 kolech (šupinka pod talíř,
+   talíř, ubrousek, příbor, sklenička, vánočka, cukroví, kapr, salát, svíčka). Vždy přijedou tři
+   věci – jedna patří na stůl, dvě jsou legrační (bota, kachnička, ponožka…) a dostanou vtipnou
+   odpověď. Na konci někdo zaklepe a nakoukne zmrzlé koťátko.
+4½. **Rozkrajování jablíčka** – dvojice půlek jablíček (červená/zelená/žlutá, hvězdička s 5/6/7 cípy)
+   po nejvýš 5 na prkénku. Za každou dvojici vyletí jadérka na nebe a skládají souhvězdí Chobotničky
+   (44 hvězd se rozdělí mezi tolik jablíček, kolik je dětí; s posledním je souhvězdí celé).
 5. **Házení střevíčkem** – každé dítě klepne, střevíček odletí ke dveřím a dopadne na jednom
    z 20 kouzelných míst (dračí hrad, země dinosaurů, ufonský talíř, Měsíc, pirátská loď…), každé
    s vlastní hudbou a nápisem „Skončil jsi …“. Místa se neopakují (při víc než 20 dětech se zamíchají znovu).

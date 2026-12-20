@@ -338,6 +338,17 @@ export const tableSong: Song = {
     { inst: 'strings', vel: 0.45, events: pads(['D3+A3', 'G2+D3', 'E3+B3', 'A2+E3', 'D3+A3', 'G2+D3', 'A2+E3', 'D3+A3'], 6) },
   ],
 }
+/** Rozkrajování jablíčka: hvězdná noc – zvonkohra nad tichými smyčci, harfa v rozložených akordech. */
+export const appleSong: Song = {
+  bpm: 76,
+  stepsPerBeat: 2,
+  length: 64,
+  tracks: [
+    { inst: 'bell', vel: 0.45, events: seq('A5:3 C6 F6:4 | E6:3 D6 C6:4 | D6:3 C6 A5:4 | G5:8 | A5:3 C6 F6:4 | G6:3 F6 E6:4 | D6 E6 F6 D6 C6:4 | F6:8') },
+    { inst: 'harp', vel: 0.45, events: arp(['F3+A3+C4', 'C3+E3+G3', 'D3+F3+A3', 'C3+E3+G3', 'F3+A3+C4', 'C3+E3+G3', 'Bb2+D3+F3', 'F3+A3+C4'], [0, 1, 2, 3, 4, 3, 2, 1]) },
+    { inst: 'strings', vel: 0.3, events: pads(['F3+C4', 'C3+G3', 'D3+A3', 'C3+G3', 'F3+C4', 'C3+G3', 'Bb2+F3', 'F3+C4'], 8) },
+  ],
+}
 /** Dopis od Ježíška: klidný valčík na hrací strojek a harfu. */
 export const letterSong: Song = {
   bpm: 84,

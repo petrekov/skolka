@@ -8,6 +8,7 @@ import Cookies from './Cookies'
 import Boats from './Boats'
 import Lead from './Lead'
 import Table from './Table'
+import Apples from './Apples'
 import Shoe from './Shoe'
 import Piglet from './Piglet'
 import Carol from './Carol'
@@ -42,12 +43,13 @@ const STATIONS: Station[] = [
   { name: 'Lodičky', C: Boats },
   { name: 'Olovo', C: Lead },
   { name: 'Prostírání', C: Table },
+  { name: 'Jablíčko', C: Apples },
   { name: 'Střevíček', C: Shoe },
   { name: 'Prasátko', C: Piglet },
   { name: 'Koleda', C: Carol },
 ]
 
-const BACKGROUNDS = ['strevic-pokoj', 'kuchyne', 'reka', 'olovo', 'stul', 'prase-pozadi', 'betlem'].map((b) => `/img/zvyky/${b}.webp`)
+const BACKGROUNDS = ['strevic-pokoj', 'kuchyne', 'reka', 'olovo', 'stul', 'jablka-pozadi', 'prase-pozadi', 'betlem'].map((b) => `/img/zvyky/${b}.webp`)
 
 export default function ZvykyGame() {
   // pozadí všech her se načtou hned na začátku (na slabé tabuli by se jinak objevovala pozdě)
