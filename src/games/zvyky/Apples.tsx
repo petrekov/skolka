@@ -164,9 +164,9 @@ export default function Apples({ onDone }: StationProps) {
     }
     lit.current = first + n
     const landMs = ((n - 1) * stagger + 0.85) * 1000
-    // kresba chobotničky se spojnicemi prosvítá tím víc, čím víc hvězd už svítí
+    // kresba chobotničky je během hry jen tušená (ať je spojení na konci překvapení)
     later(() => {
-      if (octoRef.current) octoRef.current.style.opacity = String(0.12 + 0.6 * (lit.current / STARS.length))
+      if (octoRef.current) octoRef.current.style.opacity = String(0.02 + 0.16 * (lit.current / STARS.length))
     }, landMs)
     return landMs
   }

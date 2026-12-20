@@ -1584,9 +1584,10 @@
 /* kresba chobotničky ze souhvězdí: prosvítá postupně, na konci naplno */
 .z-octo {
   position: absolute;
-  opacity: 0.12;
+  opacity: 0.02;
   transition: opacity 1.2s;
 }
 .z-constel.done .z-octo {
   opacity: 1 !important;
+  transition: opacity 2.4s ease-in 0.3s;
 }

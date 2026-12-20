@@ -105,7 +105,7 @@ perníčků, hází tolik střevíčků a rozkrojí tolik jablíček.
    odpověď. Na konci někdo zaklepe a nakoukne zmrzlé koťátko.
 4½. **Rozkrajování jablíčka** – vlevo leží půlka jablíčka (červená/zelená/žlutá, hvězdička s 5/6/7 cípy),
    vpravo tři na výběr – dítě ťukne na tu, která k ní patří (ostatní se liší barvou i počtem jadérek). Za každou dvojici vyletí jadérka na nebe a skládají souhvězdí Chobotničky
-   (kresba chobotničky z GPT, 76 hvězd nalezených skriptem scripts/find-stars.mjs se rozdělí mezi tolik jablíček, kolik je dětí; s posledním je souhvězdí celé).
+   (kresba chobotničky z GPT, 74 hvězd nalezených skriptem scripts/find-stars.mjs se rozdělí mezi tolik jablíček, kolik je dětí; s posledním je souhvězdí celé).
 5. **Házení střevíčkem** – každé dítě klepne, střevíček odletí ke dveřím a dopadne na jednom
    z 20 kouzelných míst (dračí hrad, země dinosaurů, ufonský talíř, Měsíc, pirátská loď…), každé
    s vlastní hudbou a nápisem „Skončil jsi …“. Místa se neopakují (při víc než 20 dětech se zamíchají znovu).
