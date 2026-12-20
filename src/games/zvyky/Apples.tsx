@@ -4,61 +4,30 @@ import { appleSong } from '../../audio/places'
 import type { StationProps } from '../../components/GameShell'
 import { preload, shuffle } from './cover'
 import { getKids } from './kids'
+import OCTO from './chobotnice.json'
 import './zvyky.css'
 
 // Rozkrajování jablíčka. Jablíčko se rozkrojí napříč a uvnitř je hvězdička z jadérek.
 // Vlevo na prkénku leží jedna půlka, vpravo tři půlky na výběr – dítě ťukne na tu, která
 // k ní patří (má stejnou barvu i počet jadérek; ostatní dvě se liší v obojím). Půlky se
 // spojí a jadérka vyletí na nebe, kde z nich vzniká souhvězdí Chobotničky. Jablíček je tolik,
-// kolik je dětí, a 40 hvězd se mezi ně rozdělí tak, aby s posledním bylo souhvězdí celé.
-// Hvězdy i čáry se jen posouvají a zprůhledňují (to zvládne i slabá tabule).
+// kolik je dětí, a hvězdy se mezi ně rozdělí tak, aby s posledním bylo souhvězdí celé.
+// Kresba chobotničky je obrázek (chobotnice.webp, průhledné pozadí) a polohy jejích hvězd
+// jsou v chobotnice.json (scripts/find-stars.mjs). Hvězdy přiletí na svá místa a kresba
+// se spojnicemi postupně prosvítá. Jen posun a průhlednost – to zvládne i slabá tabule.
 
 const IMG = '/img/zvyky/jablka'
 const COLORS = ['cervene', 'zelene', 'zlute'] as const
 const POINTS = [5, 6, 7] as const
 
-// ---------- souhvězdí Chobotničky (souřadnice 0–1 v rámečku na obloze, rámeček je 1,25× širší než vyšší) ----------
-const STAR: Record<string, [number, number]> = {}
-// kulatá hlava: oblouk z 11 hvězd
-;[205, 182, 159, 136, 113, 90, 67, 44, 21, -2, -25].forEach((deg, i) => {
-  const a = (deg * Math.PI) / 180
-  STAR[`h${i}`] = [0.5 + 0.2 * Math.cos(a), 0.37 - 0.27 * Math.sin(a)]
-})
-Object.assign(STAR, {
-  // velká očka a úsměv
-  e0: [0.43, 0.35],
-  e1: [0.57, 0.35],
-  m0: [0.455, 0.445],
-  m1: [0.5, 0.468],
-  m2: [0.545, 0.445],
-  // krátká zatočená chapadla (levá; pravá jsou zrcadlově)
-  t1: [0.34, 0.55], t1a: [0.28, 0.64], t1b: [0.23, 0.74], t1c: [0.17, 0.71],
-  t2: [0.4, 0.58], t2a: [0.37, 0.69], t2b: [0.33, 0.8], t2c: [0.27, 0.8],
-  t3: [0.465, 0.6], t3a: [0.455, 0.72], t3b: [0.43, 0.84], t3c: [0.375, 0.87],
-})
-for (const [l, r] of [['t1', 't6'], ['t2', 't5'], ['t3', 't4']])
-  for (const s of ['', 'a', 'b', 'c']) STAR[r + s] = [1 - STAR[l + s][0], STAR[l + s][1]]
-
-/** Pořadí rozsvěcování: hlava, očka, úsměv, spodek, pak chapadla souměrně z obou stran. */
-const ORDER = [
-  ...[...Array(11).keys()].map((i) => `h${i}`),
-  'e0', 'e1', 'm0', 'm1', 'm2',
-  't1', 't2', 't3', 't4', 't5', 't6',
-  ...['t1', 't6', 't2', 't5', 't3', 't4'].flatMap((t) => [`${t}a`, `${t}b`, `${t}c`]),
-]
-const chain = (...ids: string[]) => ids.slice(1).map((id, i) => [ids[i], id] as [string, string])
-const EDGES: [string, string][] = [
-  ...chain(...[...Array(11).keys()].map((i) => `h${i}`)),
-  ...chain('h0', 't1', 't2', 't3', 't4', 't5', 't6', 'h10'),
-  ...chain('m0', 'm1', 'm2'),
-  ...['t1', 't2', 't3', 't4', 't5', 't6'].flatMap((t) => chain(t, `${t}a`, `${t}b`, `${t}c`)),
-]
-const IDX = Object.fromEntries(ORDER.map((id, i) => [id, i]))
+/** Hvězdy souhvězdí (0–1 v obrázku), seřazené shora dolů. */
+const STARS = OCTO.stars as [number, number][]
+const OCTO_ASPECT = OCTO.w / OCTO.h
 
 /** Kolik hvězd dá které jablíčko: rozdělí všechny hvězdy co nejrovnoměrněji mezi `kids` jablíček. */
 function shares(kids: number) {
-  const base = Math.floor(ORDER.length / kids)
-  const extra = ORDER.length % kids
+  const base = Math.floor(STARS.length / kids)
+  const extra = STARS.length % kids
   // jablíčka s hvězdou navíc rozházíme, ať nejsou všechna na začátku
   const bonus = new Set(shuffle([...Array(kids).keys()]).slice(0, extra))
   return [...Array(kids).keys()].map((i) => base + (bonus.has(i) ? 1 : 0))
@@ -140,7 +109,7 @@ export default function Apples({ onDone }: StationProps) {
   const [found, setFound] = useState(0)
   const [vp, setVp] = useState({ w: window.innerWidth, h: window.innerHeight })
   const starRefs = useRef<(HTMLSpanElement | null)[]>([])
-  const lineRefs = useRef<(HTMLDivElement | null)[]>([])
+  const octoRef = useRef<HTMLImageElement>(null)
   const lit = useRef(0)
   const busy = useRef(false)
   const timers = useRef<number[]>([])
@@ -149,7 +118,7 @@ export default function Apples({ onDone }: StationProps) {
   useEffect(() => {
     const on = () => setVp({ w: window.innerWidth, h: window.innerHeight })
     window.addEventListener('resize', on)
-    preload([...COLORS.map((c) => `${IMG}/${c}.webp`), `${IMG}/jaderko.webp`, `${IMG}/cele.webp`, `${IMG}/nuz.webp`])
+    preload(['/img/zvyky/chobotnice.webp', ...COLORS.map((c) => `${IMG}/${c}.webp`), `${IMG}/jaderko.webp`, `${IMG}/cele.webp`, `${IMG}/nuz.webp`])
     setMusicVolume(0.4)
     music.play(appleSong)
     return () => {
@@ -161,11 +130,11 @@ export default function Apples({ onDone }: StationProps) {
   }, [])
 
   // rozvržení: souhvězdí nahoře na obloze, dole na prkénku půlka vlevo a tři na výběr
-  const BH = vp.h * 0.4
-  const BW = Math.min(BH * 1.25, vp.w * 0.8)
+  const BH = Math.min(vp.h * 0.44, (vp.w * 0.8) / OCTO_ASPECT)
+  const BW = BH * OCTO_ASPECT
   const BL = vp.w / 2 - BW / 2
-  const BT = vp.h * 0.15
-  const starPos = (id: string) => ({ x: BL + STAR[id][0] * BW, y: BT + STAR[id][1] * BH })
+  const BT = vp.h * 0.13
+  const starPos = (i: number) => ({ x: BL + STARS[i][0] * BW, y: BT + STARS[i][1] * BH })
   const d = Math.min(vp.h * 0.23, vp.w * 0.14)
   const rowY = vp.h * 0.79
   const refPos = { x: vp.w * 0.2, y: rowY }
@@ -181,7 +150,7 @@ export default function Apples({ onDone }: StationProps) {
       const i = first + k
       const el = starRefs.current[i]
       if (!el) continue
-      const p = starPos(ORDER[i])
+      const p = starPos(i)
       const delay = k * stagger
       el.style.transition = 'none'
       el.style.transform = `translate(${x - p.x}px, ${y - p.y}px) scale(0.5)`
@@ -195,14 +164,9 @@ export default function Apples({ onDone }: StationProps) {
     }
     lit.current = first + n
     const landMs = ((n - 1) * stagger + 0.85) * 1000
-    // čáry souhvězdí se objeví, až jsou obě jejich hvězdy na místě
+    // kresba chobotničky se spojnicemi prosvítá tím víc, čím víc hvězd už svítí
     later(() => {
-      EDGES.forEach(([a, b], j) => {
-        if (IDX[a] < lit.current && IDX[b] < lit.current) {
-          const ln = lineRefs.current[j]
-          if (ln) ln.style.opacity = '1'
-        }
-      })
+      if (octoRef.current) octoRef.current.style.opacity = String(0.12 + 0.6 * (lit.current / STARS.length))
     }, landMs)
     return landMs
   }
@@ -261,16 +225,10 @@ export default function Apples({ onDone }: StationProps) {
       {/* souhvězdí: jemná záře, čáry a hvězdy (zpočátku neviditelné) */}
       <div className={'z-constel' + (phase === 'done' ? ' done' : '')}>
         <div className="z-aura" style={{ left: BL + BW / 2, top: BT + BH * 0.5, width: BW * 1.1, height: BH * 1.1 }} />
-        {EDGES.map(([a, b], j) => {
-          const p = starPos(a)
-          const q = starPos(b)
-          const len = Math.hypot(q.x - p.x, q.y - p.y)
-          const ang = (Math.atan2(q.y - p.y, q.x - p.x) * 180) / Math.PI
-          return <div key={j} ref={(el) => void (lineRefs.current[j] = el)} className="z-cline" style={{ left: p.x, top: p.y, width: len, rotate: `${ang}deg` }} />
-        })}
-        {ORDER.map((id, i) => {
-          const p = starPos(id)
-          return <span key={id} ref={(el) => void (starRefs.current[i] = el)} className={'z-cstar' + (id[0] === 'e' ? ' eye' : '')} style={{ left: p.x, top: p.y }} />
+        <img ref={octoRef} className="z-octo" src="/img/zvyky/chobotnice.webp" alt="" draggable={false} style={{ left: BL, top: BT, width: BW, height: BH }} />
+        {STARS.map((_, i) => {
+          const p = starPos(i)
+          return <span key={i} ref={(el) => void (starRefs.current[i] = el)} className="z-cstar" style={{ left: p.x, top: p.y }} />
         })}
       </div>
 

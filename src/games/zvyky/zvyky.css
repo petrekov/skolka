@@ -1419,11 +1419,11 @@
 }
 .z-cstar {
   position: absolute;
-  width: 3.4vmin;
-  height: 3.4vmin;
-  margin: -1.7vmin 0 0 -1.7vmin;
+  width: 2.2vmin;
+  height: 2.2vmin;
+  margin: -1.1vmin 0 0 -1.1vmin;
   border-radius: 50%;
-  background: radial-gradient(circle, #fff 0 14%, #fff2c0 24%, rgba(255, 220, 130, 0.45) 42%, transparent 70%);
+  background: radial-gradient(circle, #fff 0 12%, #fff2c0 22%, rgba(255, 220, 130, 0.35) 40%, transparent 68%);
   opacity: 0;
 }
 .z-cstar.eye {
@@ -1580,4 +1580,13 @@
 .lite .z-sky span.tw,
 .lite .z-apple-arrow {
   animation: none;
+}
+/* kresba chobotničky ze souhvězdí: prosvítá postupně, na konci naplno */
+.z-octo {
+  position: absolute;
+  opacity: 0.12;
+  transition: opacity 1.2s;
+}
+.z-constel.done .z-octo {
+  opacity: 1 !important;
 }
