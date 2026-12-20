@@ -163,12 +163,12 @@ export default function Table({ onDone }: StationProps) {
     }
   }, [])
 
-  const U = Math.min(vp.h * 0.28, vp.w * 0.17)
+  const U = Math.min(vp.h * 0.34, vp.w * 0.2)
   const cx = vp.w / 2
-  const cy = vp.h * 0.47
-  const choiceLong = Math.min(vp.h * 0.22, vp.w * 0.13)
+  const cy = vp.h * 0.52
+  const choiceLong = Math.min(vp.h * 0.2, vp.w * 0.12)
   const choiceX = [0.24, 0.5, 0.76].map((f) => f * vp.w)
-  const choiceY = vp.h * 0.8
+  const choiceY = vp.h * 0.845
   const cur = ROUNDS[round]
   const picked = placed > round // správná věc v tomto kole už letí na stůl
 
