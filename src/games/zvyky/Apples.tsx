@@ -130,10 +130,10 @@ export default function Apples({ onDone }: StationProps) {
   }, [])
 
   // rozvržení: souhvězdí nahoře na obloze, dole na prkénku půlka vlevo a tři na výběr
-  const BH = Math.min(vp.h * 0.44, (vp.w * 0.8) / OCTO_ASPECT)
+  const BH = Math.min(vp.h * 0.5, (vp.w * 0.8) / OCTO_ASPECT)
   const BW = BH * OCTO_ASPECT
   const BL = vp.w / 2 - BW / 2
-  const BT = vp.h * 0.13
+  const BT = vp.h * 0.115
   const starPos = (i: number) => ({ x: BL + STARS[i][0] * BW, y: BT + STARS[i][1] * BH })
   const d = Math.min(vp.h * 0.23, vp.w * 0.14)
   const rowY = vp.h * 0.79
