@@ -23,7 +23,12 @@ const DIM: Record<string, [number, number]> = {
   sklenice: [253, 263],
   salat: [264, 239],
   kapr: [346, 224],
-  oplatka: [297, 296],
+  cukrovi: [296, 300],
+  piti: [161, 321],
+  supina: [284, 264],
+  ubrousek: [227, 318],
+  vanocka: [345, 238],
+  svicka: [242, 248],
   bota: [265, 299],
   kbelik: [251, 259],
   kartacek: [234, 292],
@@ -40,6 +45,14 @@ const DIM: Record<string, [number, number]> = {
   ponozka: [235, 295],
   medvidek: [284, 310],
   kostky: [282, 271],
+  cepice: [279, 339],
+  vlastovka: [331, 241],
+  polstar: [325, 292],
+  lokomotiva: [330, 279],
+  knoflik: [262, 268],
+  puzzle: [290, 321],
+  baterka: [327, 260],
+  lizatko: [200, 334],
 }
 
 /** Legrační věci a co na ně řekneme. */
@@ -60,6 +73,14 @@ const SILLY: Record<string, string> = {
   ponozka: 'Ponožka? Ta patří na nohu!',
   medvidek: 'Medvídek se jíst nebude, ten jde spát!',
   kostky: 'Kostky jsou na stavění!',
+  knoflik: 'Knoflík patří na kabát!',
+  puzzle: 'Dílek puzzle? Ten nám chybí ve skládačce!',
+  cepice: 'Čepice patří na hlavu!',
+  vlastovka: 'S vlaštovkou si hrajeme venku!',
+  polstar: 'Na polštáři se spí, ten se nejí!',
+  lokomotiva: 'Mašinka jezdí po kolejích, ne po stole!',
+  baterka: 'Baterkou si svítíme v lese!',
+  lizatko: 'Lízátko? To by host dostal až po večeři!',
 }
 
 /**
@@ -68,14 +89,18 @@ const SILLY: Record<string, string> = {
  */
 type Round = { id: string; ask: string; name: string; silly: [string, string]; x: number; y: number; size: number; rot?: number }
 const ROUNDS: Round[] = [
+  { id: 'supina', ask: 'Co dáme pod talíř pro štěstí?', name: 'Kapří šupinku – aby se nás držely penízky!', silly: ['knoflik', 'puzzle'], x: 0.38, y: 0.3, size: 0.24, rot: -20 },
   { id: 'talir', ask: 'Na co hostovi nandáme jídlo?', name: 'Talíř!', silly: ['bota', 'kbelik'], x: 0, y: 0, size: 1 },
+  { id: 'ubrousek', ask: 'Čím si host utře pusu?', name: 'Vánočním ubrouskem!', silly: ['cepice', 'vlastovka'], x: -1.13, y: 0.04, size: 0.62, rot: -6 },
   { id: 'vidlicka', ask: 'Čím bude host jíst?', name: 'Vidlička – ta patří vlevo.', silly: ['kartacek', 'pastelka'], x: -0.68, y: 0, size: 0.95 },
   { id: 'nuz', ask: 'A čím si jídlo nakrájí?', name: 'Nůž – ten patří vpravo.', silly: ['kladivko', 'mrkev'], x: 0.66, y: 0, size: 0.95 },
   { id: 'lzice', ask: 'Čím bude jíst rybí polévku?', name: 'Lžíce!', silly: ['lopatka', 'houbicka'], x: 0.9, y: 0, size: 0.95 },
-  { id: 'sklenice', ask: 'Z čeho se host napije?', name: 'Ze skleničky!', silly: ['palcak', 'kaktus'], x: 0.92, y: -0.72, size: 0.5 },
-  { id: 'oplatka', ask: 'Čím začíná štědrovečerní večeře?', name: 'Oplatkou s medem!', silly: ['micek', 'klubicko'], x: -0.64, y: -0.72, size: 0.42 },
-  { id: 'kapr', ask: 'Co si host dá k večeři?', name: 'Kapra!', silly: ['kachnicka', 'ponozka'], x: -0.16, y: -0.1, size: 0.44, rot: -10 },
-  { id: 'salat', ask: 'A co si dá ke kaprovi?', name: 'Bramborový salát!', silly: ['medvidek', 'kostky'], x: 0.14, y: 0.12, size: 0.45 },
+  { id: 'piti', ask: 'Z čeho se host napije?', name: 'Ze skleničky!', silly: ['palcak', 'kaktus'], x: 1.0, y: -0.74, size: 0.56 },
+  { id: 'vanocka', ask: 'Jaké pečivo patří na sváteční stůl?', name: 'Vánočka!', silly: ['polstar', 'lokomotiva'], x: 0.1, y: -0.8, size: 0.5, rot: 4 },
+  { id: 'cukrovi', ask: 'A co sladkého si host dá?', name: 'Vánoční cukroví!', silly: ['micek', 'klubicko'], x: -0.6, y: -0.78, size: 0.5 },
+  { id: 'kapr', ask: 'Co si host dá k večeři?', name: 'Kapra!', silly: ['kachnicka', 'ponozka'], x: -0.17, y: -0.04, size: 0.6, rot: -10 },
+  { id: 'salat', ask: 'A co si dá ke kaprovi?', name: 'Bramborový salát!', silly: ['medvidek', 'kostky'], x: 0.18, y: 0.08, size: 0.52 },
+  { id: 'svicka', ask: 'Co zapálíme, aby byl stůl slavnostní?', name: 'Svíčku!', silly: ['baterka', 'lizatko'], x: -1.12, y: -0.72, size: 0.42 },
 ]
 
 type Phase = 'ready' | 'play' | 'guest' | 'done'
