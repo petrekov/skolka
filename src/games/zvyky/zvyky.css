@@ -1584,10 +1584,18 @@
 /* kresba chobotničky ze souhvězdí: prosvítá postupně, na konci naplno */
 .z-octo {
   position: absolute;
-  opacity: 0.02;
+  opacity: 0;
   transition: opacity 1.2s;
 }
 .z-constel.done .z-octo {
   opacity: 1 !important;
   transition: opacity 2.4s ease-in 0.3s;
+}
+/* hvězda na místě během hry jen slabě, na konci se rozzáří všechny */
+.z-cstar.lit {
+  opacity: 0.32;
+}
+.z-constel.done .z-cstar.lit {
+  opacity: 1;
+  transition: opacity 1.5s !important;
 }

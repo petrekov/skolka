@@ -109,7 +109,6 @@ export default function Apples({ onDone }: StationProps) {
   const [found, setFound] = useState(0)
   const [vp, setVp] = useState({ w: window.innerWidth, h: window.innerHeight })
   const starRefs = useRef<(HTMLSpanElement | null)[]>([])
-  const octoRef = useRef<HTMLImageElement>(null)
   const lit = useRef(0)
   const busy = useRef(false)
   const timers = useRef<number[]>([])
@@ -164,10 +163,16 @@ export default function Apples({ onDone }: StationProps) {
     }
     lit.current = first + n
     const landMs = ((n - 1) * stagger + 0.85) * 1000
-    // kresba chobotničky je během hry jen tušená (ať je spojení na konci překvapení)
+    // přistálé hvězdy pohasnou na slabé světýlko, ať chobotnice zůstane překvapením až do konce
+    const landed = [...Array(n).keys()].map((k) => starRefs.current[first + k])
     later(() => {
-      if (octoRef.current) octoRef.current.style.opacity = String(0.02 + 0.16 * (lit.current / STARS.length))
-    }, landMs)
+      landed.forEach((el) => {
+        if (!el) return
+        el.style.transition = 'opacity 1.2s'
+        el.style.opacity = ''
+        el.classList.add('lit')
+      })
+    }, landMs + 250)
     return landMs
   }
 
@@ -225,7 +230,7 @@ export default function Apples({ onDone }: StationProps) {
       {/* souhvězdí: jemná záře, čáry a hvězdy (zpočátku neviditelné) */}
       <div className={'z-constel' + (phase === 'done' ? ' done' : '')}>
         <div className="z-aura" style={{ left: BL + BW / 2, top: BT + BH * 0.5, width: BW * 1.1, height: BH * 1.1 }} />
-        <img ref={octoRef} className="z-octo" src="/img/zvyky/chobotnice.webp" alt="" draggable={false} style={{ left: BL, top: BT, width: BW, height: BH }} />
+        <img className="z-octo" src="/img/zvyky/chobotnice.webp" alt="" draggable={false} style={{ left: BL, top: BT, width: BW, height: BH }} />
         {STARS.map((_, i) => {
           const p = starPos(i)
           return <span key={i} ref={(el) => void (starRefs.current[i] = el)} className="z-cstar" style={{ left: p.x, top: p.y }} />
