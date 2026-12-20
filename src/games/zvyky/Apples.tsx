@@ -6,58 +6,52 @@ import { preload, shuffle } from './cover'
 import { getKids } from './kids'
 import './zvyky.css'
 
-// Rozkrajování jablíčka. Na prkénku leží půlky jablíček rozkrojených napříč – uvnitř
-// je hvězdička z jadérek (5, 6 nebo 7 cípů) a jablíčka jsou červená, zelená a žlutá.
-// V každém kole je na prkénku jen jedna dvojice stejných půlek, ostatní půlky jsou každá jiná –
-// dítě hledá „svoje“ jablíčko. Když je najdou, jadérka vyletí na nebe
-// a stanou se hvězdami souhvězdí Chobotničky. Jablíček je tolik, kolik je dětí,
-// a hvězdy se mezi ně rozdělí tak, aby s posledním jablíčkem bylo souhvězdí celé.
-// Hvězdy i čáry souhvězdí se jen posouvají a zprůhledňují (to zvládne i slabá tabule).
+// Rozkrajování jablíčka. Jablíčko se rozkrojí napříč a uvnitř je hvězdička z jadérek.
+// Vlevo na prkénku leží jedna půlka, vpravo tři půlky na výběr – dítě ťukne na tu, která
+// k ní patří (má stejnou barvu i počet jadérek; ostatní dvě se liší v obojím). Půlky se
+// spojí a jadérka vyletí na nebe, kde z nich vzniká souhvězdí Chobotničky. Jablíček je tolik,
+// kolik je dětí, a 40 hvězd se mezi ně rozdělí tak, aby s posledním bylo souhvězdí celé.
+// Hvězdy i čáry se jen posouvají a zprůhledňují (to zvládne i slabá tabule).
 
 const IMG = '/img/zvyky/jablka'
 const COLORS = ['cervene', 'zelene', 'zlute'] as const
 const POINTS = [5, 6, 7] as const
-/** Kolik půlek leží na prkénku v jednom kole: hledaná dvojice + 4 jiné půlky. */
-const HALVES = 6
 
-// ---------- souhvězdí Chobotničky (souřadnice 0–1 v rámečku na obloze) ----------
-const STAR: Record<string, [number, number]> = {
-  // hlava (oblouk zleva doprava)
-  h0: [0.32, 0.4], h1: [0.31, 0.28], h2: [0.345, 0.17], h3: [0.41, 0.09], h4: [0.47, 0.06],
-  h5: [0.53, 0.06], h6: [0.59, 0.09], h7: [0.655, 0.17], h8: [0.69, 0.28], h9: [0.68, 0.4],
-  // oči
-  e0: [0.43, 0.27], e1: [0.57, 0.27],
-  // spodek hlavy, odkud rostou chapadla
-  a1: [0.36, 0.45], a2: [0.42, 0.46], a3: [0.47, 0.46], b3: [0.53, 0.46], b2: [0.58, 0.46], b1: [0.64, 0.45],
-  // chapadla
-  ol1: [0.24, 0.47], ol2: [0.17, 0.56], ol3: [0.14, 0.68], ol4: [0.18, 0.77],
-  or1: [0.76, 0.47], or2: [0.83, 0.56], or3: [0.86, 0.68], or4: [0.82, 0.77],
-  a1x: [0.3, 0.56], a1y: [0.27, 0.68], a1z: [0.3, 0.8],
-  a2x: [0.39, 0.58], a2y: [0.37, 0.72], a2z: [0.4, 0.85],
-  a3x: [0.47, 0.6], a3y: [0.45, 0.75], a3z: [0.46, 0.9],
-  b3x: [0.53, 0.6], b3y: [0.55, 0.75], b3z: [0.54, 0.9],
-  b2x: [0.61, 0.58], b2y: [0.63, 0.72], b2z: [0.6, 0.85],
-  b1x: [0.7, 0.56], b1y: [0.73, 0.68], b1z: [0.7, 0.8],
-}
-/** Pořadí, v jakém se hvězdy rozsvěcují: hlava, oči, spodek, pak chapadlo za chapadlem. */
+// ---------- souhvězdí Chobotničky (souřadnice 0–1 v rámečku na obloze, rámeček je 1,25× širší než vyšší) ----------
+const STAR: Record<string, [number, number]> = {}
+// kulatá hlava: oblouk z 11 hvězd
+;[205, 182, 159, 136, 113, 90, 67, 44, 21, -2, -25].forEach((deg, i) => {
+  const a = (deg * Math.PI) / 180
+  STAR[`h${i}`] = [0.5 + 0.2 * Math.cos(a), 0.37 - 0.27 * Math.sin(a)]
+})
+Object.assign(STAR, {
+  // velká očka a úsměv
+  e0: [0.43, 0.35],
+  e1: [0.57, 0.35],
+  m0: [0.455, 0.445],
+  m1: [0.5, 0.468],
+  m2: [0.545, 0.445],
+  // krátká zatočená chapadla (levá; pravá jsou zrcadlově)
+  t1: [0.34, 0.55], t1a: [0.28, 0.64], t1b: [0.23, 0.74], t1c: [0.17, 0.71],
+  t2: [0.4, 0.58], t2a: [0.37, 0.69], t2b: [0.33, 0.8], t2c: [0.27, 0.8],
+  t3: [0.465, 0.6], t3a: [0.455, 0.72], t3b: [0.43, 0.84], t3c: [0.375, 0.87],
+})
+for (const [l, r] of [['t1', 't6'], ['t2', 't5'], ['t3', 't4']])
+  for (const s of ['', 'a', 'b', 'c']) STAR[r + s] = [1 - STAR[l + s][0], STAR[l + s][1]]
+
+/** Pořadí rozsvěcování: hlava, očka, úsměv, spodek, pak chapadla souměrně z obou stran. */
 const ORDER = [
-  'h0', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'h7', 'h8', 'h9', 'e0', 'e1',
-  'a1', 'a2', 'a3', 'b3', 'b2', 'b1',
-  'ol1', 'ol2', 'ol3', 'ol4', 'a1x', 'a1y', 'a1z', 'a2x', 'a2y', 'a2z', 'a3x', 'a3y', 'a3z',
-  'b3x', 'b3y', 'b3z', 'b2x', 'b2y', 'b2z', 'b1x', 'b1y', 'b1z', 'or1', 'or2', 'or3', 'or4',
+  ...[...Array(11).keys()].map((i) => `h${i}`),
+  'e0', 'e1', 'm0', 'm1', 'm2',
+  't1', 't2', 't3', 't4', 't5', 't6',
+  ...['t1', 't6', 't2', 't5', 't3', 't4'].flatMap((t) => [`${t}a`, `${t}b`, `${t}c`]),
 ]
 const chain = (...ids: string[]) => ids.slice(1).map((id, i) => [ids[i], id] as [string, string])
 const EDGES: [string, string][] = [
-  ...chain('h0', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'h7', 'h8', 'h9'),
-  ...chain('h0', 'a1', 'a2', 'a3', 'b3', 'b2', 'b1', 'h9'),
-  ...chain('h0', 'ol1', 'ol2', 'ol3', 'ol4'),
-  ...chain('h9', 'or1', 'or2', 'or3', 'or4'),
-  ...chain('a1', 'a1x', 'a1y', 'a1z'),
-  ...chain('a2', 'a2x', 'a2y', 'a2z'),
-  ...chain('a3', 'a3x', 'a3y', 'a3z'),
-  ...chain('b3', 'b3x', 'b3y', 'b3z'),
-  ...chain('b2', 'b2x', 'b2y', 'b2z'),
-  ...chain('b1', 'b1x', 'b1y', 'b1z'),
+  ...chain(...[...Array(11).keys()].map((i) => `h${i}`)),
+  ...chain('h0', 't1', 't2', 't3', 't4', 't5', 't6', 'h10'),
+  ...chain('m0', 'm1', 'm2'),
+  ...['t1', 't2', 't3', 't4', 't5', 't6'].flatMap((t) => chain(t, `${t}a`, `${t}b`, `${t}c`)),
 ]
 const IDX = Object.fromEntries(ORDER.map((id, i) => [id, i]))
 
@@ -70,24 +64,22 @@ function shares(kids: number) {
   return [...Array(kids).keys()].map((i) => base + (bonus.has(i) ? 1 : 0))
 }
 
+type Half = { key: string; color: string; points: number; rot: number }
+type Round = { ref: Half; cands: (Half & { ok: boolean })[] }
 
-type Half = { key: string; type: string; color: string; points: number; slot: number; rot: number }
-
-/**
- * Jedno kolo: hledaná dvojice a 4 jiné půlky. Aby to malé děti zvládly, má dvojice barvu
- * i počet jadérek, které žádná jiná půlka na prkénku nemá (ostatní se liší v obojím).
- */
-function makeRound(r: number): Half[] {
+/** Jedno kolo: půlka vlevo a tři na výběr – správná a dvě, které se liší barvou i počtem jadérek. */
+function makeRound(r: number): Round {
   const color = COLORS[Math.floor(Math.random() * COLORS.length)]
   const points = POINTS[Math.floor(Math.random() * POINTS.length)]
-  const pair = `${color}-${points}`
-  const others = COLORS.filter((c) => c !== color).flatMap((c) => POINTS.filter((p) => p !== points).map((p) => `${c}-${p}`))
-  const list = [pair, pair, ...others]
-  const slots = shuffle([...Array(HALVES).keys()])
-  return list.map((t, i) => {
-    const [color, p] = t.split('-')
-    return { key: `${r}-${t}-${i}`, type: t, color, points: Number(p), slot: slots[i], rot: Math.random() * 360 }
-  })
+  const others = shuffle(COLORS.filter((c) => c !== color).flatMap((c) => POINTS.filter((p) => p !== points).map((p) => ({ color: c, points: p }))))
+  // dvě špatné ať se liší i navzájem barvou (všechny tři barvy vedle sebe)
+  const wrong = [others[0], others.find((o) => o.color !== others[0].color && o.points !== others[0].points) ?? others[1]]
+  const cands = shuffle([{ color, points, ok: true }, ...wrong.map((w) => ({ ...w, ok: false }))]).map((c, i) => ({
+    ...c,
+    key: `${r}-c${i}`,
+    rot: Math.random() * 360,
+  }))
+  return { ref: { key: `${r}-ref`, color, points, rot: Math.random() * 360 }, cands }
 }
 
 /** Hvězdička z jadérek uprostřed půlky (SVG přes obrázek, počet cípů přesně podle `points`). */
@@ -111,17 +103,40 @@ function Core({ points }: { points: number }) {
   )
 }
 
+function HalfImg({ h }: { h: Half }) {
+  return (
+    <div className="z-half-in" style={{ rotate: `${h.rot}deg` }}>
+      <img src={`${IMG}/${h.color}.webp`} alt="" draggable={false} />
+      <Core points={h.points} />
+    </div>
+  )
+}
+
+/** Slabé hvězdičky na obloze za souhvězdím (náhodně, ale pokaždé stejně). */
+function skyStars() {
+  let seed = 7
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647)
+  return [...Array(90).keys()].map((i) => ({
+    x: rnd() * 100,
+    y: rnd() * 56,
+    s: 0.25 + rnd() * 0.45,
+    o: 0.25 + rnd() * 0.45,
+    tw: i % 6 === 0, // každá šestá se jemně třpytí
+    d: -rnd() * 4,
+  }))
+}
+
 type Phase = 'ready' | 'play' | 'done'
 
 export default function Apples({ onDone }: StationProps) {
   const kids = useMemo(() => getKids(), [])
   const share = useMemo(() => shares(kids), [kids])
+  const sky = useMemo(skyStars, [])
   const [phase, setPhase] = useState<Phase>('ready')
-  const [halves, setHalves] = useState<Half[]>(() => makeRound(0))
-  const [sel, setSel] = useState<string | null>(null)
-  const [gone, setGone] = useState<Set<string>>(new Set())
-  const [join, setJoin] = useState<{ a: string; b: string; x: number; y: number } | null>(null)
-  const [shake, setShake] = useState<{ keys: string[]; n: number } | null>(null)
+  const [round, setRound] = useState<Round>(() => makeRound(0))
+  const [wrong, setWrong] = useState<string[]>([])
+  const [joined, setJoined] = useState(false)
+  const [gone, setGone] = useState(false)
   const [found, setFound] = useState(0)
   const [vp, setVp] = useState({ w: window.innerWidth, h: window.innerHeight })
   const starRefs = useRef<(HTMLSpanElement | null)[]>([])
@@ -145,19 +160,16 @@ export default function Apples({ onDone }: StationProps) {
     }
   }, [])
 
-  // rozvržení: souhvězdí nahoře na obloze, půlky ve dvou řadách dole na prkénku
-  const BH = vp.h * 0.38
+  // rozvržení: souhvězdí nahoře na obloze, dole na prkénku půlka vlevo a tři na výběr
+  const BH = vp.h * 0.4
   const BW = Math.min(BH * 1.25, vp.w * 0.8)
   const BL = vp.w / 2 - BW / 2
   const BT = vp.h * 0.15
   const starPos = (id: string) => ({ x: BL + STAR[id][0] * BW, y: BT + STAR[id][1] * BH })
-  const cols = HALVES / 2
-  const gap = Math.min(vp.w * 0.19, (vp.w * 0.8) / cols)
-  const d = Math.min(vp.h * 0.2, gap * 0.9)
-  const slotPos = (slot: number) => ({
-    x: vp.w / 2 + ((slot % cols) - (cols - 1) / 2) * gap,
-    y: vp.h * (slot < cols ? 0.665 : 0.87),
-  })
+  const d = Math.min(vp.h * 0.23, vp.w * 0.14)
+  const rowY = vp.h * 0.79
+  const refPos = { x: vp.w * 0.2, y: rowY }
+  const candPos = (i: number) => ({ x: vp.w * (0.47 + i * 0.165), y: rowY })
 
   /** Rozsvítí `n` dalších hvězd: přiletí z bodu (x, y). Vrací, za jak dlouho (ms) přistane poslední. */
   const launch = (n: number, x: number, y: number) => {
@@ -178,7 +190,7 @@ export default function Apples({ onDone }: StationProps) {
       el.style.transition = `transform 0.85s cubic-bezier(0.35, 0.1, 0.25, 1) ${delay}s`
       el.style.transform = 'none'
       // každá hvězda zacinká při přistání, stoupající tóny
-      const f = 880 * 2 ** (scale[(i % scale.length)] / 12)
+      const f = 880 * 2 ** (scale[i % scale.length] / 12)
       inst.bell(sfxOut(), c.currentTime + delay + 0.8, f, 0.6, 0.35)
     }
     lit.current = first + n
@@ -195,59 +207,60 @@ export default function Apples({ onDone }: StationProps) {
     return landMs
   }
 
-  const tap = (h: Half) => {
-    if (phase !== 'play' || busy.current || gone.has(h.key)) return
-    if (!sel) {
-      setSel(h.key)
-      sfx.pop(1.2)
-      return
-    }
-    if (sel === h.key) {
-      setSel(null)
-      return
-    }
-    const other = halves.find((x) => x.key === sel)!
-    if (other.type !== h.type) {
+  const tap = (c: Round['cands'][number]) => {
+    if (phase !== 'play' || busy.current || wrong.includes(c.key)) return
+    if (!c.ok) {
       sfx.nope()
-      setShake({ keys: [sel, h.key], n: Date.now() })
-      setSel(null)
+      setWrong((w) => [...w, c.key])
       return
     }
-    // dvojice! půlky se k sobě přisunou a jadérka vyletí na nebe
+    // správně! půlka přijede k té první, spojí se a jadérka vyletí na nebe
     busy.current = true
-    setSel(null)
-    const pa = slotPos(other.slot)
-    const pb = slotPos(h.slot)
-    const mid = { x: (pa.x + pb.x) / 2, y: (pa.y + pb.y) / 2 }
-    setJoin({ a: other.key, b: h.key, ...mid })
+    setJoined(true)
     sfx.sparkle()
     const n = share[found]
     const nextFound = found + 1
     later(() => {
-      // kolo je hotové: dvojice se rozplyne (jadérka letí na nebe) a ostatní půlky zmizí
-      setGone(new Set(halves.map((x) => x.key)))
-      const land = launch(n, mid.x, mid.y)
+      setGone(true)
+      const land = launch(n, refPos.x, refPos.y)
       later(() => {
-        setJoin(null)
         setFound(nextFound)
         if (nextFound >= kids) {
           setPhase('done')
           sfx.cheer()
         } else {
           later(() => {
-            setHalves(makeRound(nextFound))
-            setGone(new Set())
+            setRound(makeRound(nextFound))
+            setWrong([])
+            setJoined(false)
+            setGone(false)
             busy.current = false
           }, 300)
         }
       }, land + 200)
-    }, 450)
+    }, 550)
   }
+
+  const halfBox = (p: { x: number; y: number }, i: number): CSSProperties => ({
+    left: p.x - d / 2,
+    top: p.y - d / 2,
+    width: d,
+    height: d,
+    animationDelay: `${i * 0.1}s`,
+  })
 
   return (
     <div className="layer v-bg z-apples" style={{ backgroundImage: 'url(/img/zvyky/jablka-pozadi.webp)' }}>
-      {/* souhvězdí: čáry a hvězdy (zpočátku neviditelné) */}
+      {/* slabé hvězdičky na obloze */}
+      <div className="z-sky">
+        {sky.map((s, i) => (
+          <span key={i} className={s.tw ? 'tw' : undefined} style={{ left: `${s.x}%`, top: `${s.y}%`, width: `${s.s}vmin`, height: `${s.s}vmin`, opacity: s.o, animationDelay: `${s.d}s` }} />
+        ))}
+      </div>
+
+      {/* souhvězdí: jemná záře, čáry a hvězdy (zpočátku neviditelné) */}
       <div className={'z-constel' + (phase === 'done' ? ' done' : '')}>
+        <div className="z-aura" style={{ left: BL + BW / 2, top: BT + BH * 0.5, width: BW * 1.1, height: BH * 1.1 }} />
         {EDGES.map(([a, b], j) => {
           const p = starPos(a)
           const q = starPos(b)
@@ -261,28 +274,33 @@ export default function Apples({ onDone }: StationProps) {
         })}
       </div>
 
-      {/* půlky jablíček */}
-      {phase === 'play' &&
-        halves.map((h, i) => {
-          const p = slotPos(h.slot)
-          const joining = join && (join.a === h.key || join.b === h.key)
-          const st: CSSProperties = { left: p.x - d / 2, top: p.y - d / 2, width: d, height: d, animationDelay: `${i * 0.05}s` }
-          if (joining) st.transform = `translate(${(join.x - p.x) * 0.7}px, ${(join.y - p.y) * 0.7}px) scale(1.1)`
-          const shaking = shake?.keys.includes(h.key)
-          return (
-            <button
-              key={h.key + (shaking ? shake!.n : '')}
-              className={'z-half' + (sel === h.key ? ' sel' : '') + (joining ? ' join' : '') + (gone.has(h.key) ? ' gone' : '') + (shaking ? ' wrong' : '')}
-              style={st}
-              onClick={() => tap(h)}
-            >
-              <div className="z-half-in" style={{ rotate: `${h.rot}deg` }}>
-                <img src={`${IMG}/${h.color}.webp`} alt="" draggable={false} />
-                <Core points={h.points} />
-              </div>
-            </button>
-          )
-        })}
+      {phase === 'play' && (
+        <>
+          {/* půlka, ke které hledáme druhou */}
+          <div key={round.ref.key} className={'z-half ref' + (joined ? ' join' : '') + (gone ? ' gone' : '')} style={halfBox(refPos, 0)}>
+            <HalfImg h={round.ref} />
+          </div>
+          <span key={round.ref.key + 'q'} className={'z-apple-arrow' + (joined ? ' gone' : '')} style={{ left: (refPos.x + candPos(0).x) / 2 - d * 0.04, top: rowY }} />
+          {/* tři půlky na výběr */}
+          {round.cands.map((c, i) => {
+            const p = candPos(i)
+            const isWrong = wrong.includes(c.key)
+            const st = halfBox(p, i + 1)
+            if (joined && c.ok) st.transform = `translate(${refPos.x - p.x + d * 0.55}px, 0)`
+            return (
+              <button
+                key={c.key}
+                className={'z-half' + (isWrong ? ' wrong dim' : '') + (joined && c.ok ? ' join' : '') + (gone || (joined && !c.ok) ? ' gone' : '')}
+                style={st}
+                onClick={() => tap(c)}
+                disabled={isWrong}
+              >
+                <HalfImg h={c} />
+              </button>
+            )
+          })}
+        </>
+      )}
 
       {phase === 'ready' && (
         <div className="z-apple-intro">
@@ -295,12 +313,12 @@ export default function Apples({ onDone }: StationProps) {
         {phase === 'ready' && (
           <>
             <h1 className="title v-title">Rozkrajování jablíčka</h1>
-            <p className="subtitle">Na Štědrý večer rozkrojíme jablíčko napříč – a uvnitř se schovává hvězdička! Na prkénku jsou vždy jen dvě stejné půlky – najdete je? Jadérka pak vyletí na nebe…</p>
+            <p className="subtitle">Na Štědrý večer rozkrojíme jablíčko napříč – a uvnitř se schovává hvězdička! Pomozte každé půlce najít tu druhou. Jadérka pak vyletí na nebe…</p>
           </>
         )}
         {phase === 'play' && (
           <>
-            <h1 className="title v-title z-small-title">Najdi dvě stejné půlky</h1>
+            <h1 className="title v-title z-small-title">Která půlka k ní patří?</h1>
             <p className="subtitle">
               Jablíčko {Math.min(found + 1, kids)} z {kids}
             </p>

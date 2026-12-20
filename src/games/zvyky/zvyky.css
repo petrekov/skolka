@@ -1409,11 +1409,11 @@
 }
 .z-cline {
   position: absolute;
-  height: 0.5vmin;
-  margin-top: -0.25vmin;
+  height: 0.4vmin;
+  margin-top: -0.2vmin;
   transform-origin: 0 50%;
   border-radius: 1vmin;
-  background: rgba(200, 222, 255, 0.7);
+  background: rgba(205, 225, 255, 0.55);
   opacity: 0;
   transition: opacity 0.6s;
 }
@@ -1427,9 +1427,9 @@
   opacity: 0;
 }
 .z-cstar.eye {
-  width: 4.4vmin;
-  height: 4.4vmin;
-  margin: -2.2vmin 0 0 -2.2vmin;
+  width: 5.4vmin;
+  height: 5.4vmin;
+  margin: -2.7vmin 0 0 -2.7vmin;
 }
 .z-half {
   position: absolute;
@@ -1507,5 +1507,77 @@
   rotate: 25deg;
 }
 .lite .z-constel.done {
+  animation: none;
+}
+
+/* slabé hvězdičky na obloze za souhvězdím (statické, jen každá šestá se třpytí průhledností) */
+.z-sky {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.z-sky span {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff8e6;
+  box-shadow: 0 0 0.6vmin rgba(255, 245, 210, 0.6);
+}
+.z-sky span.tw {
+  animation: zTwinkle 2.6s ease-in-out infinite alternate;
+}
+@keyframes zTwinkle {
+  from {
+    opacity: 0.15;
+  }
+  to {
+    opacity: 0.85;
+  }
+}
+/* jemná záře za hotovým souhvězdím */
+.z-aura {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(150, 190, 255, 0.28), rgba(120, 160, 255, 0.1) 45%, transparent 70%);
+  opacity: 0;
+  transition: opacity 2s;
+}
+.z-constel.done .z-aura {
+  opacity: 1;
+}
+.z-half.ref {
+  pointer-events: none;
+}
+.z-half.ref::after {
+  opacity: 0.75;
+}
+.z-half.dim {
+  opacity: 0.35;
+}
+/* šipka od půlky k možnostem */
+.z-apple-arrow {
+  position: absolute;
+  width: 0;
+  height: 0;
+  margin-top: -2.4vmin;
+  border-top: 2.4vmin solid transparent;
+  border-bottom: 2.4vmin solid transparent;
+  border-left: 3.2vmin solid rgba(255, 215, 110, 0.9);
+  animation: zArrow 0.9s ease-in-out infinite alternate;
+  transition: opacity 0.3s;
+}
+.z-apple-arrow.gone {
+  opacity: 0;
+}
+@keyframes zArrow {
+  from {
+    transform: translateX(-0.8vmin);
+  }
+  to {
+    transform: translateX(0.8vmin);
+  }
+}
+.lite .z-sky span.tw,
+.lite .z-apple-arrow {
   animation: none;
 }
