@@ -17,8 +17,8 @@ import './zvyky.css'
 const IMG = '/img/zvyky/jablka'
 const COLORS = ['cervene', 'zelene', 'zlute'] as const
 const POINTS = [5, 6, 7] as const
-/** Kolik půlek leží na prkénku v jednom kole (jedna dvojice + samé různé půlky). */
-const HALVES = 8
+/** Kolik půlek leží na prkénku v jednom kole: hledaná dvojice + 4 jiné půlky. */
+const HALVES = 6
 
 // ---------- souhvězdí Chobotničky (souřadnice 0–1 v rámečku na obloze) ----------
 const STAR: Record<string, [number, number]> = {
@@ -73,10 +73,16 @@ function shares(kids: number) {
 
 type Half = { key: string; type: string; color: string; points: number; slot: number; rot: number }
 
-/** Jedno kolo: jedna dvojice stejných půlek a k ní samé různé půlky (žádná další dvojice). */
+/**
+ * Jedno kolo: hledaná dvojice a 4 jiné půlky. Aby to malé děti zvládly, má dvojice barvu
+ * i počet jadérek, které žádná jiná půlka na prkénku nemá (ostatní se liší v obojím).
+ */
 function makeRound(r: number): Half[] {
-  const types = shuffle(COLORS.flatMap((c) => POINTS.map((p) => `${c}-${p}`)))
-  const list = [types[0], ...types.slice(0, HALVES - 1)] // types[0] dvakrát = hledaná dvojice
+  const color = COLORS[Math.floor(Math.random() * COLORS.length)]
+  const points = POINTS[Math.floor(Math.random() * POINTS.length)]
+  const pair = `${color}-${points}`
+  const others = COLORS.filter((c) => c !== color).flatMap((c) => POINTS.filter((p) => p !== points).map((p) => `${c}-${p}`))
+  const list = [pair, pair, ...others]
   const slots = shuffle([...Array(HALVES).keys()])
   return list.map((t, i) => {
     const [color, p] = t.split('-')

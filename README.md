@@ -103,8 +103,8 @@ perníčků, hází tolik střevíčků a rozkrojí tolik jablíček.
    talíř, ubrousek, příbor, sklenička, vánočka, cukroví, kapr, salát, svíčka). Vždy přijedou tři
    věci – jedna patří na stůl, dvě jsou legrační (bota, kachnička, ponožka…) a dostanou vtipnou
    odpověď. Na konci někdo zaklepe a nakoukne zmrzlé koťátko.
-4½. **Rozkrajování jablíčka** – v každém kole 8 půlek jablíček (červená/zelená/žlutá, hvězdička s 5/6/7 cípy),
-   z nich jen jedna dvojice stejných – každé dítě hledá „svoje“ jablíčko. Za každou dvojici vyletí jadérka na nebe a skládají souhvězdí Chobotničky
+4½. **Rozkrajování jablíčka** – v každém kole 6 půlek jablíček (červená/zelená/žlutá, hvězdička s 5/6/7 cípy);
+   jen jedna dvojice je stejná a má barvu i počet jadérek, které žádná jiná půlka nemá. Za každou dvojici vyletí jadérka na nebe a skládají souhvězdí Chobotničky
    (44 hvězd se rozdělí mezi tolik jablíček, kolik je dětí; s posledním je souhvězdí celé).
 5. **Házení střevíčkem** – každé dítě klepne, střevíček odletí ke dveřím a dopadne na jednom
    z 20 kouzelných míst (dračí hrad, země dinosaurů, ufonský talíř, Měsíc, pirátská loď…), každé
