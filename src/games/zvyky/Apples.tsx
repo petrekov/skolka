@@ -8,7 +8,8 @@ import './zvyky.css'
 
 // Rozkrajování jablíčka. Na prkénku leží půlky jablíček rozkrojených napříč – uvnitř
 // je hvězdička z jadérek (5, 6 nebo 7 cípů) a jablíčka jsou červená, zelená a žlutá.
-// Děti hledají dvě půlky stejného jablíčka. Když je najdou, jadérka vyletí na nebe
+// V každém kole je na prkénku jen jedna dvojice stejných půlek, ostatní půlky jsou každá jiná –
+// dítě hledá „svoje“ jablíčko. Když je najdou, jadérka vyletí na nebe
 // a stanou se hvězdami souhvězdí Chobotničky. Jablíček je tolik, kolik je dětí,
 // a hvězdy se mezi ně rozdělí tak, aby s posledním jablíčkem bylo souhvězdí celé.
 // Hvězdy i čáry souhvězdí se jen posouvají a zprůhledňují (to zvládne i slabá tabule).
@@ -16,8 +17,8 @@ import './zvyky.css'
 const IMG = '/img/zvyky/jablka'
 const COLORS = ['cervene', 'zelene', 'zlute'] as const
 const POINTS = [5, 6, 7] as const
-/** Nejvýš tolik dvojic je na prkénku najednou (víc by se na tabuli nevešlo). */
-const PER_BOARD = 5
+/** Kolik půlek leží na prkénku v jednom kole (jedna dvojice + samé různé půlky). */
+const HALVES = 8
 
 // ---------- souhvězdí Chobotničky (souřadnice 0–1 v rámečku na obloze) ----------
 const STAR: Record<string, [number, number]> = {
@@ -69,20 +70,17 @@ function shares(kids: number) {
   return [...Array(kids).keys()].map((i) => base + (bonus.has(i) ? 1 : 0))
 }
 
-/** Rozdělí jablíčka na prkénka po nejvýš PER_BOARD dvojicích (co nejrovnoměrněji). */
-function boardSizes(kids: number) {
-  const n = Math.ceil(kids / PER_BOARD)
-  return [...Array(n).keys()].map((i) => Math.floor(kids / n) + (i < kids % n ? 1 : 0))
-}
 
 type Half = { key: string; type: string; color: string; points: number; slot: number; rot: number }
 
-function makeBoard(pairs: number, b: number): Half[] {
-  const types = shuffle(COLORS.flatMap((c) => POINTS.map((p) => `${c}-${p}`))).slice(0, pairs)
-  const slots = shuffle([...Array(pairs * 2).keys()])
-  return types.flatMap((t, i) => {
+/** Jedno kolo: jedna dvojice stejných půlek a k ní samé různé půlky (žádná další dvojice). */
+function makeRound(r: number): Half[] {
+  const types = shuffle(COLORS.flatMap((c) => POINTS.map((p) => `${c}-${p}`)))
+  const list = [types[0], ...types.slice(0, HALVES - 1)] // types[0] dvakrát = hledaná dvojice
+  const slots = shuffle([...Array(HALVES).keys()])
+  return list.map((t, i) => {
     const [color, p] = t.split('-')
-    return [0, 1].map((k) => ({ key: `${b}-${t}-${k}`, type: t, color, points: Number(p), slot: slots[i * 2 + k], rot: Math.random() * 360 }))
+    return { key: `${r}-${t}-${i}`, type: t, color, points: Number(p), slot: slots[i], rot: Math.random() * 360 }
   })
 }
 
@@ -112,10 +110,8 @@ type Phase = 'ready' | 'play' | 'done'
 export default function Apples({ onDone }: StationProps) {
   const kids = useMemo(() => getKids(), [])
   const share = useMemo(() => shares(kids), [kids])
-  const sizes = useMemo(() => boardSizes(kids), [kids])
   const [phase, setPhase] = useState<Phase>('ready')
-  const [board, setBoard] = useState(0)
-  const [halves, setHalves] = useState<Half[]>(() => makeBoard(sizes[0], 0))
+  const [halves, setHalves] = useState<Half[]>(() => makeRound(0))
   const [sel, setSel] = useState<string | null>(null)
   const [gone, setGone] = useState<Set<string>>(new Set())
   const [join, setJoin] = useState<{ a: string; b: string; x: number; y: number } | null>(null)
@@ -149,9 +145,8 @@ export default function Apples({ onDone }: StationProps) {
   const BL = vp.w / 2 - BW / 2
   const BT = vp.h * 0.15
   const starPos = (id: string) => ({ x: BL + STAR[id][0] * BW, y: BT + STAR[id][1] * BH })
-  const pairs = sizes[board]
-  const cols = pairs
-  const gap = Math.min(vp.w * 0.16, (vp.w * 0.78) / Math.max(cols, 1))
+  const cols = HALVES / 2
+  const gap = Math.min(vp.w * 0.19, (vp.w * 0.8) / cols)
   const d = Math.min(vp.h * 0.2, gap * 0.9)
   const slotPos = (slot: number) => ({
     x: vp.w / 2 + ((slot % cols) - (cols - 1) / 2) * gap,
@@ -223,23 +218,21 @@ export default function Apples({ onDone }: StationProps) {
     const n = share[found]
     const nextFound = found + 1
     later(() => {
-      setGone((g) => new Set([...g, other.key, h.key]))
+      // kolo je hotové: dvojice se rozplyne (jadérka letí na nebe) a ostatní půlky zmizí
+      setGone(new Set(halves.map((x) => x.key)))
       const land = launch(n, mid.x, mid.y)
       later(() => {
         setJoin(null)
         setFound(nextFound)
-        busy.current = false
-        const boardDone = halves.every((x) => x.key === other.key || x.key === h.key || gone.has(x.key))
         if (nextFound >= kids) {
           setPhase('done')
           sfx.cheer()
-        } else if (boardDone) {
+        } else {
           later(() => {
-            const nb = board + 1
-            setBoard(nb)
-            setHalves(makeBoard(sizes[nb], nb))
+            setHalves(makeRound(nextFound))
             setGone(new Set())
-          }, 500)
+            busy.current = false
+          }, 300)
         }
       }, land + 200)
     }, 450)
@@ -296,7 +289,7 @@ export default function Apples({ onDone }: StationProps) {
         {phase === 'ready' && (
           <>
             <h1 className="title v-title">Rozkrajování jablíčka</h1>
-            <p className="subtitle">Na Štědrý večer rozkrojíme jablíčko napříč – a uvnitř se schovává hvězdička! Najděte vždy dvě půlky stejného jablíčka. Jadérka pak vyletí na nebe…</p>
+            <p className="subtitle">Na Štědrý večer rozkrojíme jablíčko napříč – a uvnitř se schovává hvězdička! Na prkénku jsou vždy jen dvě stejné půlky – najdete je? Jadérka pak vyletí na nebe…</p>
           </>
         )}
         {phase === 'play' && (
