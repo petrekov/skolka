@@ -15,22 +15,40 @@ const BG_W = 1672
 const BG_H = 941
 const WATER_Y = 0.8 // hladina, na které lodička pluje (v obrázku pozadí)
 
+// jen věci, které opravdu plavou (sink = podíl výšky pod hladinou; odrazy v reka/odraz/
+// se předpočítávají: node scripts/reflect.mjs <obrázek> <odraz> <sink>)
 type Kind = { id: string; w: number; sink: number }
-const KINDS: Kind[] = [
-  { id: 'kamen', w: 0.14, sink: 0.2 },
-  { id: 'klada', w: 0.17, sink: 0.3 },
-  { id: 'kra', w: 0.17, sink: 0.35 },
-  { id: 'vetev', w: 0.17, sink: 0.35 },
-  { id: 'parez', w: 0.13, sink: 0.12 },
+export const KINDS: Kind[] = [
+  { id: 'klada', w: 0.16, sink: 0.35 },
+  { id: 'kra', w: 0.17, sink: 0.45 },
+  { id: 'kachna', w: 0.13, sink: 0.25 },
+  { id: 'sud', w: 0.12, sink: 0.4 },
+  { id: 'bedna', w: 0.14, sink: 0.3 },
+  { id: 'vetev', w: 0.17, sink: 0.3 },
 ]
+export const BOAT_SINK = 0.32 // podíl výšky obrázku lodičky pod hladinou
 
 const COUNT = 12 // překážek
-const FIRST = 5.5 // s – kdy dopluje první překážka k lodičce
-const GAP = 4.6 // s mezi překážkami
-const JUMP = 1.2 // s – jak dlouho trvá skok
-const SPEED = 0.24 // šířek obrazovky za sekundu
+const FIRST = 5 // s – kdy dopluje první překážka k lodičce
+const GAP = 4 // s mezi překážkami
+const JUMP = 1.1 // s – jak dlouho trvá skok
+const SPEED = 0.27 // šířek obrazovky za sekundu
 const BOAT_X = 0.27 // poloha lodičky (podíl šířky)
 const COUNTDOWN = [2.1, 1.4, 0.7] // s před odrazem: 3, 2, 1
+
+// odlesky na vodě (pevně dané, ať se při překreslení nemění)
+const GLINTS = Array.from({ length: 16 }, (_, i) => ({
+  x: (i * 37) % 100,
+  y: 8 + ((i * 53) % 88),
+  w: 2.5 + ((i * 7) % 5),
+  d: -((i * 0.37) % 1.6),
+}))
+const FAR = [
+  { x: 14, y: 0.655, d: 0 },
+  { x: 46, y: 0.665, d: -9 },
+  { x: 78, y: 0.65, d: -17 },
+  { x: 62, y: 0.675, d: -25 },
+]
 
 type Phase = 'ready' | 'sail' | 'arrive' | 'done'
 type Drop = { id: number; x: number; y: number }
@@ -43,10 +61,13 @@ export default function Boats({ onDone }: StationProps) {
   const [splashes, setSplashes] = useState<Drop[]>([])
   const { vw, vh, map } = useCover(BG_W, BG_H)
   const waterY = map(0, WATER_Y)[1]
-  const boatW = vw * 0.15
-  const boatH = boatW / 1.38
+  const boatW = vw * 0.16
+  const boatH = boatW / (720 / 530)
   const boatRef = useRef<HTMLDivElement>(null)
-  const obRefs = useRef<(HTMLImageElement | null)[]>([])
+  const reflRef = useRef<HTMLImageElement>(null)
+  const wakeRef = useRef<HTMLDivElement>(null)
+  const fullRef = useRef<HTMLImageElement>(null)
+  const obRefs = useRef<(HTMLDivElement | null)[]>([])
   const course = useRef<Kind[]>([])
   if (!course.current.length) {
     const seq: Kind[] = []
@@ -57,7 +78,7 @@ export default function Boats({ onDone }: StationProps) {
   geo.current = { vw, vh, waterY, boatW, boatH }
 
   useEffect(() => {
-    preload([`${IMG}/lodka.webp`, ...KINDS.map((k) => `${IMG}/${k.id}.webp`)])
+    preload([`${IMG}/lodka2.webp`, `${IMG}/lodka2-voda.webp`, `${IMG}/odraz/lodka2.webp`, ...KINDS.flatMap((k) => [`${IMG}/${k.id}.webp`, `${IMG}/odraz/${k.id}.webp`])])
     setMusicVolume(0.3)
     music.play(xmasAmbient, { key: 'rano', gain: 0.7 })
     return () => {
@@ -118,7 +139,17 @@ export default function Boats({ onDone }: StationProps) {
           })
         }
       })
-      if (boatRef.current) boatRef.current.style.transform = `translate(0, ${-lift * g.vh * 0.25}px) rotate(${tilt}deg)`
+      const up = lift * g.vh * 0.25
+      if (boatRef.current) boatRef.current.style.transform = `translate(0, ${-up}px) rotate(${tilt}deg)`
+      // odraz jde při skoku dolů a bledne, brázda a hladina u lodičky zmizí
+      if (reflRef.current) {
+        reflRef.current.style.transform = `translate(0, ${up}px) rotate(${-tilt}deg)`
+        reflRef.current.style.opacity = String(Math.max(0, 1 - lift * 1.6))
+      }
+      const near = String(Math.max(0, 1 - lift * 5))
+      if (wakeRef.current) wakeRef.current.style.opacity = near
+      // ve vzduchu je vidět celá skořápka, na vodě ta s ponořeným spodkem
+      if (fullRef.current) fullRef.current.style.opacity = String(Math.min(1, lift * 5))
       const end = FIRST + (COUNT - 1) * GAP + JUMP / 2 + 1.6
       if (t > end) {
         setPhase('arrive')
@@ -142,7 +173,7 @@ export default function Boats({ onDone }: StationProps) {
       setPhase('done')
       music.play(magicWaltz, { key: 'trepak' })
       setMusicVolume(0.45)
-      setTimeout(() => sfx.tada(), 600)
+      setTimeout(() => sfx.cheer(), 600)
     }, 2800)
     return () => {
       clearTimeout(a)
@@ -160,7 +191,7 @@ export default function Boats({ onDone }: StationProps) {
   const boatLeft = (phase === 'arrive' || phase === 'done' ? 0.5 : BOAT_X) * vw - boatW / 2
   const boatStyle: CSSProperties = {
     left: 0,
-    top: waterY - boatH * 0.8,
+    top: waterY - boatH * (1 - BOAT_SINK),
     width: boatW,
     height: boatH,
     transform: `translateX(${boatLeft}px)`,
@@ -168,29 +199,49 @@ export default function Boats({ onDone }: StationProps) {
 
   return (
     <div className={'layer v-bg z-river' + (shake ? (shake % 2 ? ' z-shake-a' : ' z-shake-b') : '')} style={{ backgroundImage: 'url(/img/zvyky/reka.webp)' }}>
-      <div className="z-ripples" style={{ top: map(0, 0.63)[1] }} />
+      <div className={'z-water' + (phase === 'sail' ? ' flow' : '')} style={{ top: map(0, 0.63)[1] }}>
+        {GLINTS.map((g, i) => (
+          <span key={i} style={{ left: g.x + '%', top: g.y + '%', width: g.w + 'vw', animationDelay: g.d + 's' }} />
+        ))}
+      </div>
+      {/* světýlka dalších lodiček daleko na řece */}
+      {FAR.map((f, i) => (
+        <span key={i} className="z-far-boat" style={{ left: f.x + '%', top: map(0, f.y)[1], animationDelay: f.d + 's' }}>
+          <i />
+        </span>
+      ))}
 
       {/* překážky */}
       {phase === 'sail' &&
         course.current.map((k, i) => (
-          <img
+          <div
             key={i}
             ref={(el) => {
               obRefs.current[i] = el
             }}
             className="z-obstacle"
-            src={`${IMG}/${k.id}.webp`}
-            alt=""
-            draggable={false}
-            style={{ width: k.w * vw, top: waterY, marginTop: 0, transform: `translate(${vw * 2}px,0)`, visibility: 'hidden', ['--sink' as string]: k.sink }}
-          />
+            style={{ width: k.w * vw, top: waterY, transform: `translate(${vw * 2}px,0)`, visibility: 'hidden', ['--sink' as string]: k.sink }}
+          >
+            <img className="z-ob-refl" src={`${IMG}/odraz/${k.id}.webp`} alt="" draggable={false} />
+            <img className="z-ob-img" src={`${IMG}/${k.id}.webp`} alt="" draggable={false} />
+            <span className="z-foam" />
+          </div>
         ))}
 
       {/* lodička */}
       <div className={'z-boat-pos' + (phase === 'arrive' || phase === 'done' ? ' glide' : '')} style={boatStyle}>
+        <img ref={reflRef} className="z-boat-refl" src={`${IMG}/odraz/lodka2.webp`} alt="" draggable={false} style={{ top: boatH * (1 - BOAT_SINK) }} />
+        <div ref={wakeRef} className="z-wake" style={{ top: boatH * (1 - BOAT_SINK) }}>
+          <span />
+          <span />
+          <span />
+          <span />
+          <b />
+        </div>
         <div ref={boatRef} className="z-boat-jump">
           <div className={'z-boat' + (phase === 'done' ? ' lit' : '')}>
-            <img src={`${IMG}/lodka.webp`} alt="Lodička" draggable={false} />
+            <img src={`${IMG}/lodka2-voda.webp`} alt="Lodička" draggable={false} />
+            <img ref={fullRef} src={`${IMG}/lodka2.webp`} alt="" draggable={false} style={{ opacity: 0 }} />
             <span className="z-halo" />
             <span className="z-flame-wrap">
               <span className="z-flame" />

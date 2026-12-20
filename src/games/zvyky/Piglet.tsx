@@ -101,7 +101,7 @@ export default function Piglet({ onDone }: StationProps) {
       sfx.whoosh(0.6)
     })
     later(end + 900, () => {
-      sfx.tada()
+      sfx.cheer()
       sfx.sparkle()
       music.play(magicWaltz, { key: 'trepak' })
       setMusicVolume(0.45)

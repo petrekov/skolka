@@ -124,7 +124,7 @@ export default function Lead({ onDone }: StationProps) {
       if (n === PER_ROUND) {
         later(500, () => {
           setPhase('good')
-          sfx.tada()
+          sfx.cheer()
         })
         later(3200, () => {
           if (round + 1 >= ROUNDS) setPhase('done')

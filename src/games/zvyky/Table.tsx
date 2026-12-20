@@ -139,7 +139,7 @@ export default function Table({ onDone }: StationProps) {
     if (n >= STEPS.length) {
       setTimeout(() => {
         setPhase('done')
-        sfx.tada()
+        sfx.cheer()
       }, 1100)
       setTimeout(() => sfx.knock(), 2600)
     }

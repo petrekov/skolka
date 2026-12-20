@@ -112,7 +112,7 @@ export default function Shoe({ onDone }: StationProps) {
       setPhase('done')
       music.play(finalePolka)
       setMusicVolume(0.45)
-      sfx.tada()
+      sfx.cheer()
       return
     }
     setChild(child + 1)

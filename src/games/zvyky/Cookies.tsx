@@ -32,7 +32,7 @@ export const SHAPES: Shape[] = [
 ]
 
 /** Kolik obrysu musí dítě obtáhnout (zbytek odpustíme – jsou to malé děti). */
-const NEED = 0.86
+const NEED = 0.8
 
 type Phase = 'ready' | 'cut' | 'bake' | 'show' | 'done'
 type TrayMode = 'side' | 'oven' | 'show'
@@ -95,7 +95,7 @@ export default function Cookies({ onDone }: StationProps) {
   // ---------- obtahování ----------
   const shape = shapeOf(child)
   const ob = OBRYSY[shape.id]
-  const boxRef = useRef<HTMLDivElement>(null)
+  const layerRef = useRef<HTMLDivElement>(null)
   const goldRef = useRef<SVGPathElement>(null)
   const tr = useRef({ covered: new Uint8Array(ob.pts.length), count: 0, last: {} as Record<number, [number, number]>, rect: null as DOMRect | null, done: false })
 
@@ -155,11 +155,13 @@ export default function Cookies({ onDone }: StationProps) {
     const t = tr.current
     if (t.done || cut !== 'trace' || phase !== 'cut') return
     if (e.type === 'pointermove' && !(e.buttons || e.pointerType === 'touch')) return
-    if (!t.rect) t.rect = boxRef.current!.getBoundingClientRect()
+    // poloha se počítá z vrstvy, která se nehýbe (perníček se po odletu na plech
+    // ještě chvíli vrací, jeho vlastní obdélník by byl posunutý)
+    if (!t.rect) t.rect = layerRef.current!.getBoundingClientRect()
     const r = t.rect
-    const x = ((e.clientX - r.left) / r.width) * ob.w
-    const y = ((e.clientY - r.top) / r.height) * ob.h
-    const tol = Math.max(ob.w, ob.h) * 0.1
+    const x = ((e.clientX - r.left - (doughCx - boxW / 2)) / boxW) * ob.w
+    const y = ((e.clientY - r.top - (doughCy - boxH / 2)) / boxH) * ob.h
+    const tol = Math.max(ob.w, ob.h) * 0.13
     const prev = e.type === 'pointerdown' ? undefined : t.last[e.pointerId]
     t.last[e.pointerId] = [x, y]
     // mezi dvěma polohami prstu se kontroluje i cesta (slabá tabule posílá málo bodů)
@@ -225,7 +227,7 @@ export default function Cookies({ onDone }: StationProps) {
       setTimeout(() => sfx.sparkle(), 1400)
     }, 9300)
     setTimeout(() => {
-      sfx.tada()
+      sfx.cheer()
       setPhase('done')
     }, 9300 + Math.min(4000, kidsRef.current * 110) + 900)
   }
@@ -283,10 +285,9 @@ export default function Cookies({ onDone }: StationProps) {
 
       {/* těsto s obrysem */}
       {phase === 'cut' && child < kids && (
-        <div className="layer z-trace-layer" onPointerDown={onMove} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
+        <div ref={layerRef} className="layer z-trace-layer" onPointerDown={onMove} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
           <div className="z-dough" style={{ left: doughCx, top: doughCy, width: side * 1.75, height: side * 1.3 }} />
           <div
-            ref={boxRef}
             className={'z-cutbox ' + cut}
             style={{ left: doughCx - boxW / 2, top: doughCy - boxH / 2, width: boxW, height: boxH, ...flyStyle() }}
           >

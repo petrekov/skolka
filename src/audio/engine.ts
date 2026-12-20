@@ -455,6 +455,24 @@ export const sfx = {
     ;['C5', 'E5', 'G5', 'C6'].forEach((n, i) => inst.bell(sfxBus, t + i * 0.11, midiToFreq(noteToMidi(n)), 1.2, 1.2))
     ;['C4', 'E4', 'G4'].forEach((n) => inst.accordion(sfxBus, t + 0.33, midiToFreq(noteToMidi(n)), 1.2, 1.4))
   },
+  /** Vlídná oslavná znělka: hrací strojek, teplý akord a zacinkání rolniček (měkčí než tada). */
+  cheer() {
+    const c = audio()
+    const t = c.currentTime
+    const m = (n: string) => midiToFreq(noteToMidi(n))
+    // krátká melodie jako z hracího strojku
+    ;[
+      ['G5', 0],
+      ['A5', 0.13],
+      ['B5', 0.26],
+      ['D6', 0.39],
+      ['G6', 0.6],
+    ].forEach(([n, d]) => inst.bell(sfxBus, t + (d as number), m(n as string), 0.5, 0.75))
+    // pod tím měkký akord
+    ;['G3', 'D4', 'G4', 'B4'].forEach((n) => inst.warm(sfxBus, t + 0.55, m(n), 1.3, 1.1))
+    // rolničky
+    for (let i = 0; i < 7; i++) inst.hat(sfxBus, t + 0.6 + i * 0.075, 0, 0, 0.5 - i * 0.05)
+  },
   sparkle() {
     const c = audio()
     const t = c.currentTime
@@ -494,26 +512,38 @@ export const sfx = {
     env(g, t, 0.005, 0.25 * intensity, 0.08, 0.01, t + 0.01, 0.03)
     o.connect(g).connect(sfxBus)
   },
-  /** Žbluňknutí do vody: tupé bouchnutí + šplouchnutí + pár bublinek. */
+  /** Šplouchnutí do vody: krátké žbluňk, šumivá vlna vody a pleskání kapek (bez basové rány). */
   splash(strength = 1) {
     const c = audio()
     const t = c.currentTime
-    const o = osc('sine', 140, t, t + 0.35)
-    o.frequency.exponentialRampToValueAtTime(48, t + 0.3)
+    // žbluňk – tón, který rychle stoupá (jako kapka do vody)
+    const o = osc('sine', 320, t, t + 0.16)
+    o.frequency.exponentialRampToValueAtTime(1100, t + 0.07)
     const g = c.createGain()
-    env(g, t, 0.004, 0.55 * strength, 0.12, 0.2, t + 0.05, 0.15)
+    env(g, t, 0.003, 0.16 * strength, 0.05, 0.01, t + 0.01, 0.04)
     o.connect(g).connect(sfxBus)
+    // vlna vody – šum v pásmu 600 Hz–4 kHz, nejdřív jasný, pak tlumený
     const s = c.createBufferSource()
     s.buffer = noiseBuf
-    const f = lp(3200, 0.9)
-    f.frequency.setValueAtTime(3200, t)
-    f.frequency.exponentialRampToValueAtTime(380, t + 0.7)
+    const hp = c.createBiquadFilter()
+    hp.type = 'highpass'
+    hp.frequency.value = 550
+    const bp = c.createBiquadFilter()
+    bp.type = 'bandpass'
+    bp.Q.value = 0.6
+    bp.frequency.setValueAtTime(2600, t)
+    bp.frequency.exponentialRampToValueAtTime(900, t + 0.6)
     const ng = c.createGain()
-    env(ng, t, 0.006, 0.5 * strength, 0.15, 0.35, t + 0.1, 0.5)
-    s.connect(f).connect(ng).connect(sfxBus)
+    env(ng, t, 0.012, 0.6 * strength, 0.12, 0.3, t + 0.08, 0.45)
+    s.connect(hp).connect(bp).connect(ng).connect(sfxBus)
     s.start(t, Math.random())
-    s.stop(t + 1.2)
-    for (let i = 0; i < 4; i++) setTimeout(() => sfx.bubble(0.5 * strength), 140 + i * 90 + Math.random() * 80)
+    s.stop(t + 1)
+    // dopadající kapky
+    for (let i = 0; i < 9; i++) {
+      const d = 0.08 + Math.random() * 0.55
+      noiseHit(sfxBus, t + d, 0.03 + Math.random() * 0.03, (0.18 - d * 0.15) * strength, 'bandpass', 2500 + Math.random() * 3500, 1.5)
+    }
+    for (let i = 0; i < 4; i++) setTimeout(() => sfx.bubble(0.4 * strength), 220 + i * 110 + Math.random() * 90)
   },
   /** Syčení (rozžhavené olovo ve vodě). */
   sizzle(len = 1.2) {
