@@ -37,7 +37,7 @@ const BOAT_X = 0.27 // poloha lodičky (podíl šířky)
 const COUNTDOWN = [2.1, 1.4, 0.7] // s před odrazem: 3, 2, 1
 
 // odlesky na vodě (pevně dané, ať se při překreslení nemění)
-const GLINTS = Array.from({ length: 16 }, (_, i) => ({
+const GLINTS = Array.from({ length: 9 }, (_, i) => ({
   x: (i * 37) % 100,
   y: 8 + ((i * 53) % 88),
   w: 2.5 + ((i * 7) % 5),
@@ -87,84 +87,88 @@ export default function Boats({ onDone }: StationProps) {
     }
   }, [])
 
-  // hlavní smyčka: jen přepisuje transform lodičky a překážek (žádné překreslení Reactu)
+  // Plavba: všechno se naplánuje dopředu jako animace prohlížeče (Web Animations) – posun překážek
+  // i skoky lodičky pak běží na grafické kartě a neseknou se, ani když má slabá tabule
+  // zrovna plné ruce práce s JavaScriptem. Časovače řeší jen odpočet, zvuky a dopady.
   useEffect(() => {
     if (phase !== 'sail') return
     const stopWater = ambience('water', 0.32)
-    let raf = 0
-    const t0 = performance.now()
-    const fired = new Set<string>()
-    let dropId = 0
-    // které překážky jsou právě na obrazovce (mimo ni mají display: none – neběží jim ani houpání)
-    const shown = course.current.map(() => false)
-    const once = (key: string, fn: () => void) => {
-      if (fired.has(key)) return
-      fired.add(key)
-      fn()
+    const g = geo.current
+    const bx = g.vw * BOAT_X
+    const v = SPEED * g.vw
+    const anims: Animation[] = []
+    const tids: number[] = []
+    const at = (sec: number, fn: () => void) => tids.push(window.setTimeout(fn, Math.max(0, sec * 1000)))
+    const play = (el: Element | null, frames: Keyframe[], opts: KeyframeAnimationOptions) => {
+      if (el) anims.push(el.animate(frames, opts))
     }
-    const loop = (now: number) => {
-      const t = (now - t0) / 1000
-      const g = geo.current
-      const bx = g.vw * BOAT_X
-      let lift = 0
-      let tilt = 0
-      course.current.forEach((k, i) => {
-        const arrive = FIRST + i * GAP
-        const el = obRefs.current[i]
-        if (el) {
-          const x = bx + (arrive - t) * SPEED * g.vw
-          const w = k.w * g.vw
-          const vis = x > -w && x < g.vw + w
-          if (vis !== shown[i]) {
-            shown[i] = vis
-            el.classList.toggle('on', vis)
-          }
-          if (vis) el.style.transform = `translate(${Math.round(x - w / 2)}px, 0)`
-        }
-        // odpočet a skok
-        const start = arrive - JUMP / 2
-        COUNTDOWN.forEach((d, j) => {
-          if (t >= start - d) once(`c${i}-${j}`, () => { setCue({ n: i * 10 + j, label: String(3 - j) }); sfx.tick(1) })
-        })
-        if (t >= start) once(`hop${i}`, () => { setCue({ n: i * 10 + 9, label: 'HOP!' }); sfx.tick(1.5); sfx.whoosh(0.5) })
-        if (t >= start && t <= start + JUMP) {
-          const u = (t - start) / JUMP
-          lift = 4 * u * (1 - u)
-          tilt = u < 0.5 ? -14 * Math.sin(u * Math.PI) : 10 * Math.sin((u - 0.5) * Math.PI * 2) * 0.8
-        }
-        if (t >= start + JUMP) {
-          once(`land${i}`, () => {
-            setCue(null)
-            setPassed(i + 1)
-            sfx.splash(1)
-            setShake((s) => s + 1)
-            const id = ++dropId
-            setSplashes((s) => [...s, { id, x: bx, y: g.waterY }])
-            setTimeout(() => setSplashes((s) => s.filter((d) => d.id !== id)), 1000)
-          })
-        }
+
+    // průběh jednoho skoku: výška (0–1) a náklon – nejdřív přídí nahoru, pak dolů
+    const up = g.vh * 0.25
+    const jb: Keyframe[] = []
+    const jr: Keyframe[] = []
+    const jf: Keyframe[] = []
+    const jw: Keyframe[] = []
+    for (let k = 0; k <= 12; k++) {
+      const u = k / 12
+      const lift = 4 * u * (1 - u)
+      const tilt = u < 0.5 ? -14 * Math.sin(u * 2 * Math.PI) : 8 * Math.sin((u - 0.5) * 2 * Math.PI)
+      jb.push({ transform: `translate(0, ${(-lift * up).toFixed(1)}px) rotate(${tilt.toFixed(1)}deg)` })
+      // odraz jde při skoku dolů a bledne, brázda u lodičky zmizí, ve vzduchu je vidět celá skořápka
+      jr.push({ transform: `translate(0, ${(lift * up).toFixed(1)}px) rotate(${(-tilt).toFixed(1)}deg)`, opacity: Math.max(0, 1 - lift * 1.6) })
+      jf.push({ opacity: Math.min(1, lift * 5) })
+      jw.push({ opacity: Math.max(0, 1 - lift * 5) })
+    }
+
+    course.current.forEach((k, i) => {
+      const arrive = FIRST + i * GAP
+      const w = k.w * g.vw
+      // překážka vjede zprava a odjede vlevo stálou rychlostí; mimo obrazovku má display: none
+      const tIn = arrive - (g.vw + w - bx) / v
+      const tOut = arrive + (bx + w) / v
+      const el = obRefs.current[i]
+      play(el, [{ transform: `translate(${Math.round(g.vw + w / 2)}px, 0)` }, { transform: `translate(${Math.round(-w * 1.5)}px, 0)` }], {
+        duration: (tOut - tIn) * 1000,
+        delay: tIn * 1000,
+        easing: 'linear',
+        fill: 'both',
       })
-      const up = lift * g.vh * 0.25
-      if (boatRef.current) boatRef.current.style.transform = `translate(0, ${-up}px) rotate(${tilt}deg)`
-      // odraz jde při skoku dolů a bledne, brázda a hladina u lodičky zmizí
-      if (reflRef.current) {
-        reflRef.current.style.transform = `translate(0, ${up}px) rotate(${-tilt}deg)`
-        reflRef.current.style.opacity = String(Math.max(0, 1 - lift * 1.6))
-      }
-      const near = String(Math.max(0, 1 - lift * 5))
-      if (wakeRef.current) wakeRef.current.style.opacity = near
-      // ve vzduchu je vidět celá skořápka, na vodě ta s ponořeným spodkem
-      if (fullRef.current) fullRef.current.style.opacity = String(Math.min(1, lift * 5))
-      const end = FIRST + (COUNT - 1) * GAP + JUMP / 2 + 1.6
-      if (t > end) {
-        setPhase('arrive')
-        return
-      }
-      raf = requestAnimationFrame(loop)
-    }
-    raf = requestAnimationFrame(loop)
+      at(tIn - 0.05, () => el?.classList.add('on'))
+      at(tOut + 0.05, () => el?.classList.remove('on'))
+
+      // odpočet a skok
+      const start = arrive - JUMP / 2
+      COUNTDOWN.forEach((d, j) =>
+        at(start - d, () => {
+          setCue({ n: i * 10 + j, label: String(3 - j) })
+          sfx.tick(1)
+        }),
+      )
+      at(start, () => {
+        setCue({ n: i * 10 + 9, label: 'HOP!' })
+        sfx.tick(1.5)
+        sfx.whoosh(0.5)
+      })
+      const jump: KeyframeAnimationOptions = { duration: JUMP * 1000, delay: start * 1000, easing: 'linear' }
+      play(boatRef.current, jb, jump)
+      play(reflRef.current, jr, jump)
+      play(fullRef.current, jf, jump)
+      play(wakeRef.current, jw, jump)
+      at(start + JUMP, () => {
+        setCue(null)
+        setPassed(i + 1)
+        sfx.splash(1)
+        setShake((s) => s + 1)
+        const id = i + 1
+        setSplashes((s) => [...s, { id, x: bx, y: g.waterY }])
+        tids.push(window.setTimeout(() => setSplashes((s) => s.filter((d) => d.id !== id)), 1000))
+      })
+    })
+    at(FIRST + (COUNT - 1) * GAP + JUMP / 2 + 1.6, () => setPhase('arrive'))
+
     return () => {
-      cancelAnimationFrame(raf)
+      tids.forEach(clearTimeout)
+      anims.forEach((an) => an.cancel())
       stopWater()
     }
   }, [phase])

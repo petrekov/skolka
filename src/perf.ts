@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
 
 // Úsporný režim pro slabé tabule: vypne nekonečné ozdobné animace, rozmazané stíny a zredukuje sníh.
-// Zapne se sám, když hra běží pod ~35 snímků za sekundu (a zapamatuje si to pro příště).
+// Zapne se sám, když hra běží pod ~45 snímků za sekundu (a zapamatuje si to pro příště).
 // Ručně: adresa s ?lite=1 (zapnout natrvalo), ?lite=0 (vypnout a už nezapínat samo), ?lite=auto (zase samo).
 
 const KEY = 'skolka-lite'
-const MIN_FPS = 35
+const MIN_FPS = 45
 
 type Mode = 'auto' | 'on' | 'off'
 
