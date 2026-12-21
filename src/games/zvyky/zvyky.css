@@ -392,11 +392,15 @@
 }
 /* překážka: obrázek nad hladinou (část pod vodou je vybledlá už v souboru), odraz a pěna */
 .z-obstacle {
+  display: none;
   position: absolute;
   left: 0;
   height: 0;
   pointer-events: none;
   will-change: transform;
+}
+.z-obstacle.on {
+  display: block;
 }
 .z-ob-img {
   position: absolute;
@@ -692,21 +696,26 @@
 }
 @keyframes zShakeA {
   0%, 100% { transform: none; }
-  20% { transform: translate(-0.8vmin, 0.9vmin) scale(1.02); }
-  40% { transform: translate(0.7vmin, -0.6vmin) scale(1.02); }
-  60% { transform: translate(-0.4vmin, 0.4vmin) scale(1.01); }
-  80% { transform: translate(0.2vmin, -0.2vmin); }
+  25% { transform: translate(-0.7vmin, 0.8vmin); }
+  50% { transform: translate(0.6vmin, -0.5vmin); }
+  75% { transform: translate(-0.3vmin, 0.3vmin); }
 }
 @keyframes zShakeB {
   0%, 100% { transform: none; }
-  20% { transform: translate(-0.8vmin, 0.9vmin) scale(1.02); }
-  40% { transform: translate(0.7vmin, -0.6vmin) scale(1.02); }
-  60% { transform: translate(-0.4vmin, 0.4vmin) scale(1.01); }
-  80% { transform: translate(0.2vmin, -0.2vmin); }
+  25% { transform: translate(0.7vmin, 0.8vmin); }
+  50% { transform: translate(-0.6vmin, -0.5vmin); }
+  75% { transform: translate(0.3vmin, 0.3vmin); }
 }
 .lite .z-water,
-.lite .z-far-boat {
+.lite .z-far-boat,
+.lite .z-drop-x,
+.lite .z-foam {
   display: none;
+}
+/* na slabé tabuli se obraz netřese (posouvá by se celá obrazovka) */
+.lite .z-shake-a,
+.lite .z-shake-b {
+  animation: none;
 }
 .lite .z-ob-img,
 .lite .z-ob-refl,
@@ -1283,7 +1292,7 @@
   pointer-events: none;
   animation: zGhost 0.75s ease-in-out infinite alternate;
 }
-.z-choice {
+.z-pick {
   position: absolute;
   z-index: 3;
   display: flex;
@@ -1297,26 +1306,26 @@
   transition: opacity 0.35s, transform 0.35s;
 }
 /* měkké světlé kolečko pod každou možností */
-.z-choice::before {
+.z-pick::before {
   content: '';
   position: absolute;
   inset: 4%;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(255, 250, 235, 0.95) 0 45%, rgba(255, 240, 210, 0.5) 62%, transparent 71%);
 }
-.z-choice img {
+.z-pick img {
   position: relative;
   display: block;
   animation: zBob 2.4s ease-in-out infinite alternate;
 }
-.z-choice:active {
+.z-pick:active {
   transform: scale(0.93);
 }
-.z-choice.wrong {
+.z-pick.wrong {
   animation: zNo 0.45s ease-in-out;
   opacity: 0.35;
 }
-.z-choice.gone {
+.z-pick.gone {
   opacity: 0;
   transform: scale(0.6);
 }
@@ -1385,7 +1394,7 @@
   transform: translate(-50%, 0);
 }
 .lite .z-spot,
-.lite .z-choice img,
+.lite .z-pick img,
 .lite .z-land {
   animation: none;
 }

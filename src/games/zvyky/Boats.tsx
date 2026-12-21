@@ -95,6 +95,8 @@ export default function Boats({ onDone }: StationProps) {
     const t0 = performance.now()
     const fired = new Set<string>()
     let dropId = 0
+    // které překážky jsou právě na obrazovce (mimo ni mají display: none – neběží jim ani houpání)
+    const shown = course.current.map(() => false)
     const once = (key: string, fn: () => void) => {
       if (fired.has(key)) return
       fired.add(key)
@@ -113,8 +115,11 @@ export default function Boats({ onDone }: StationProps) {
           const x = bx + (arrive - t) * SPEED * g.vw
           const w = k.w * g.vw
           const vis = x > -w && x < g.vw + w
-          el.style.visibility = vis ? 'visible' : 'hidden'
-          if (vis) el.style.transform = `translate(${x - w / 2}px, 0)`
+          if (vis !== shown[i]) {
+            shown[i] = vis
+            el.classList.toggle('on', vis)
+          }
+          if (vis) el.style.transform = `translate(${Math.round(x - w / 2)}px, 0)`
         }
         // odpočet a skok
         const start = arrive - JUMP / 2
@@ -221,7 +226,7 @@ export default function Boats({ onDone }: StationProps) {
               obRefs.current[i] = el
             }}
             className="z-obstacle"
-            style={{ width: k.w * vw, top: waterY, transform: `translate(${vw * 2}px,0)`, visibility: 'hidden', ['--sink' as string]: k.sink }}
+            style={{ width: k.w * vw, top: waterY, ['--sink' as string]: k.sink }}
           >
             <img className="z-ob-refl" src={`${IMG}/odraz/${k.id}.webp`} alt="" draggable={false} style={{ animationDelay: `${-i * 0.7}s` }} />
             <img className="z-ob-img" src={`${IMG}/${k.id}.webp`} alt="" draggable={false} style={{ animationDelay: `${-i * 0.7}s` }} />
@@ -254,8 +259,8 @@ export default function Boats({ onDone }: StationProps) {
       {splashes.map((s) => (
         <div key={s.id} className="z-splash" style={{ left: s.x, top: s.y }}>
           <span className="z-ring" />
-          {Array.from({ length: 12 }, (_, j) => (
-            <span key={j} className="z-drop-x" style={{ ['--dx' as string]: `${(j - 5.5) * 1.3}vmin` }}>
+          {Array.from({ length: 8 }, (_, j) => (
+            <span key={j} className="z-drop-x" style={{ ['--dx' as string]: `${(j - 3.5) * 2}vmin` }}>
               <i style={{ ['--h' as string]: `${8 + ((j * 7) % 5) * 3}vmin`, animationDelay: `${(j % 3) * 0.03}s` }} />
             </span>
           ))}

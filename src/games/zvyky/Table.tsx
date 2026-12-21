@@ -244,7 +244,7 @@ export default function Table({ onDone }: StationProps) {
           return (
             <button
               key={round + id}
-              className={'z-choice' + (isWrong ? ' wrong' : '') + (picked ? ' gone' : '')}
+              className={'z-pick' + (isWrong ? ' wrong' : '') + (picked ? ' gone' : '')}
               style={{ left: choiceX[i] - choiceLong * 0.6, top: choiceY - choiceLong * 0.6, width: choiceLong * 1.2, height: choiceLong * 1.2, animationDelay: `${i * 0.12}s` }}
               onClick={() => pick(id, i)}
               disabled={isWrong || picked}
