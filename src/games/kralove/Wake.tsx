@@ -20,7 +20,7 @@ export default function Wake({ onDone }: StationProps) {
   const [awake, setAwake] = useState(0)
   const { map, k, vw } = useCover(BG_W, BG_H)
   const later = useStation(campSong, 0.35, [
-    ...KINGS.flatMap((x) => [`${IMG}/${x.id}-spi.webp`, `${IMG}/${x.id}.webp`, `${IMG}/veci/${x.gift}.webp`]),
+    ...KINGS.flatMap((x) => [`${IMG}/${x.id}-spi.webp`, `${IMG}/${x.id}.webp`]),
     `${IMG}/veci/hvezda.webp`,
   ])
 
@@ -66,10 +66,9 @@ export default function Wake({ onDone }: StationProps) {
             <div key={king.id}>
               <img className="k-king-up" src={`${IMG}/${king.id}.webp`} alt={king.name} draggable={false} style={{ height: h, left: x, top: floor + px(45) - h }} />
               <div className="k-card" style={{ left: Math.min(x, vw * 0.93 - px(210)), top: floor + px(56), width: px(420), borderColor: king.color }}>
-                <img src={`${IMG}/veci/${king.gift}.webp`} alt="" draggable={false} />
                 <p>
                   <b style={{ color: king.color }}>Já jsem {king.name}!</b>
-                  Jdu {king.from} a nesu {king.carries}.
+                  Jdu {king.from} a vezu Ježíškovi vzácný dar.
                 </p>
               </div>
             </div>

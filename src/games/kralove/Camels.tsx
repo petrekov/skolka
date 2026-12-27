@@ -5,22 +5,23 @@ import type { StationProps } from '../../components/GameShell'
 import { shuffle, useCover } from '../zvyky/cover'
 import { Banner, BG_H, BG_W, Dots, IMG, NextButton, Riders, StartButton, useStation, wobble } from './common'
 
-// Velbloudí karavana: deky se v řadě pravidelně střídají a děti doplňují, jaká barva chybí.
+// Velbloudí karavana: deky se v řadě pravidelně střídají a děti hádají, jakou má poslední velbloud.
 
 const COLOR = { C: 'cervena', M: 'modra', Z: 'zluta', G: 'zelena' } as const
 type Blanket = keyof typeof COLOR
 type Task = { row: string; miss: number; options: Blanket[] }
 
 function makeTasks(): Task[] {
-  const pattern = (shape: string, miss: number, extra: number): Task => {
+  const pattern = (shape: string, extra: number): Task => {
     // tvar vzoru „ABAB“ se pokaždé vybarví jinak
     const pal = shuffle(['C', 'M', 'Z', 'G'] as Blanket[])
     const row = [...shape].map((c) => pal['ABCD'.indexOf(c)]).join('')
     const used = [...new Set(row)] as Blanket[]
     const others = pal.filter((c) => !used.includes(c)).slice(0, extra)
-    return { row, miss, options: shuffle([...used, ...others]) }
+    return { row, miss: row.length - 1, options: shuffle([...used, ...others]) }
   }
-  return [pattern('ABABAB', 5, 0), pattern('AABAAB', 5, 1), pattern('ABCABC', 5, 0), pattern('ABBABBA', 3, 1), pattern('ABCAABCA', 6, 1)]
+  // chybí vždycky poslední, aby si děti mohly řadu nejdřív říct nahlas
+  return [pattern('ABABAB', 0), pattern('AABAAB', 1), pattern('ABCABC', 0), pattern('ABBABBA', 1), pattern('ABCABCA', 0)]
 }
 
 type Phase = 'ready' | 'come' | 'ask' | 'right' | 'leave' | 'done'
@@ -109,9 +110,9 @@ export default function Camels({ onDone }: StationProps) {
         </div>
       )}
 
-      {phase === 'ready' && <Banner title="Velbloudí karavana" sub="Barevné deky velbloudů se pěkně střídají. Poznáte, jaká chybí?" />}
+      {phase === 'ready' && <Banner title="Velbloudí karavana" sub="Barevné deky velbloudů se pěkně střídají. Jakou má ten poslední?" />}
       {(phase === 'come' || phase === 'leave') && <Banner id="come" small title="Karavana jde pouští…" />}
-      {phase === 'ask' && <Banner id={'ask' + step} title="Jaká deka tu chybí?" />}
+      {phase === 'ask' && <Banner id={'ask' + step} small title="Jakou deku má poslední?" />}
       {phase === 'right' && <Banner id="right" title="Správně!" />}
       {phase === 'done' && <Banner id="done" title="Karavana je celá!" sub="Nikdo se neztratil. Jste opravdoví karavaníci." />}
       {phase === 'ready' && <StartButton top="-32vh" onClick={() => start(0)} />}

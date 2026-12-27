@@ -3,12 +3,10 @@ import { sfx } from '../../audio/engine'
 import { treasureSong } from '../../audio/kralove'
 import type { StationProps } from '../../components/GameShell'
 import { shuffle } from '../zvyky/cover'
-import Tale, { type Page } from './Tale'
 import { Banner, Dots, FlyFrom, IMG, KINGS, NextButton, StartButton, useStation, wobble } from './common'
 
-// Nejdřív vyprávění o třech darech, aby je děti uměly pojmenovat. Pak Co zmizelo? pro celou třídu:
-// všichni si prohlédnou poklady (nejvýš pět), zavřou oči, jeden zmizí a děti společně volají,
-// který to byl. Nakonec se hádá, který král nese který dar.
+// Co zmizelo?: hra pro celou třídu, až děti dary znají z Betléma. Všichni si prohlédnou poklady (nejvýš pět), zavřou oči, jeden zmizí a děti společně volají,
+// který to byl. Nakonec se hádá, který král přinesl který dar.
 
 type Thing = { id: string; src: string; title: string; say: string }
 const v = (id: string) => `${IMG}/veci/${id}.webp`
@@ -24,26 +22,6 @@ const THINGS: Thing[] = [
 ]
 const NAME: Record<string, string> = { zlato: 'zlato', kadidlo: 'kadidlo', myrha: 'myrhu' }
 
-const giftPage = (king: string, gift: string, title: string, text: string): Page => ({
-  bg: `${IMG}/bg-stan.webp`,
-  title,
-  text,
-  art: (
-    <div className="k-t-gift">
-      <img src={`${IMG}/${king}.webp`} alt="" draggable={false} />
-      <span>
-        <img src={v(gift)} alt={title} draggable={false} />
-      </span>
-    </div>
-  ),
-  voice: `kralove-co-je-${gift}`,
-})
-const PAGES: Page[] = [
-  giftPage('melichar', 'zlato', 'Zlato', 'Melichar veze zlato. Je žluté, těžké a krásně se leskne. Dělají se z něj koruny a prsteny. Zlato se dávalo jen těm největším králům. Řekněte to všichni: zla-to!'),
-  giftPage('kaspar', 'kadidlo', 'Kadidlo', 'Kašpar veze kadidlo. Jsou to voňavé kousky ztvrdlé mízy ze stromu. Dají se do téhle zlaté nádobky, zapálí se a krásně voní. Řekněte to všichni: ka-di-dlo!'),
-  giftPage('baltazar', 'myrha', 'Myrha', 'Baltazar veze myrhu. Taky je ze stromu a dělala se z ní vonná mast. Když někoho něco bolelo, mast mu pomohla. Je v téhle bílé nádobě. Řekněte to všichni: myr-ha!'),
-]
-
 /** Kolik pokladů je v kterém kole. Víc než pět si jich pětileté děti nezapamatují. */
 const COUNTS = [3, 3, 4, 4, 5]
 type Round = { cards: Thing[]; gone: Thing }
@@ -58,12 +36,12 @@ function makeRounds(): Round[] {
   })
 }
 
-type Phase = 'tale' | 'ready' | 'look' | 'dark' | 'ask' | 'found' | 'who' | 'done'
+type Phase = 'ready' | 'look' | 'dark' | 'ask' | 'found' | 'who' | 'done'
 const DARK = 3600
 
 export default function Gifts({ onDone }: StationProps) {
   const rounds = useMemo(makeRounds, [])
-  const [phase, setPhase] = useState<Phase>('tale')
+  const [phase, setPhase] = useState<Phase>('ready')
   const [r, setR] = useState(0)
   const [say, setSay] = useState('')
   const quiz = useMemo(() => shuffle(KINGS), [])
@@ -119,8 +97,6 @@ export default function Gifts({ onDone }: StationProps) {
   const cols = n
   const showCards = phase !== 'who' && phase !== 'done'
 
-  if (phase === 'tale') return <Tale pages={PAGES} last="Hrajeme" onEnd={() => setPhase('ready')} />
-
   return (
     <div className="layer v-bg k-bg k-tent" style={{ backgroundImage: `url(${IMG}/bg-stan.webp)` }}>
       {showCards && (
@@ -170,12 +146,12 @@ export default function Gifts({ onDone }: StationProps) {
         </div>
       )}
 
-      {phase === 'ready' && <Banner title="Co zmizelo?" sub="Králové si prohlížejí, co všechno vezou. Hrajeme všichni spolu!" />}
+      {phase === 'ready' && <Banner title="Co zmizelo?" sub="Pamatujete si, co králové přivezli? Hrajeme všichni spolu!" />}
       {phase === 'look' && <Banner id={'l' + r} small title="Co tady vidíte?" sub="Všechno pojmenujte a dobře si to zapamatujte." />}
       {phase === 'ask' && <Banner id={'a' + r} small title="Co zmizelo?" sub="Zavolejte to všichni! Pak ťukněte na hvězdu." />}
       {phase === 'found' && <Banner id={'f' + r} small title={round.gone.title} sub={round.gone.say} />}
-      {phase === 'who' && <Banner small id={'w' + q + given} title={given ? `Ano! ${cur.name} nese ${NAME[cur.gift]}.` : `Který král nese ${NAME[cur.gift]}?`} sub={say || undefined} />}
-      {phase === 'done' && <Banner id="d" title="Všechny dary máme!" sub="Zlato, kadidlo a myrha. Můžeme jet dál." />}
+      {phase === 'who' && <Banner small id={'w' + q + given} title={given ? `Ano! ${cur.name} přinesl ${NAME[cur.gift]}.` : `Který král přinesl ${NAME[cur.gift]}?`} sub={say || undefined} />}
+      {phase === 'done' && <Banner id="d" title="Máte skvělou paměť!" sub="Zlato, kadidlo a myrha. To byly dary pro Ježíška." />}
 
       {phase === 'ready' && <StartButton top="10vh" onClick={() => setPhase('look')} />}
       {phase === 'look' && <NextButton label="Zavřít oči" onClick={close} />}

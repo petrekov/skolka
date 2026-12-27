@@ -93,6 +93,27 @@
   bottom: auto;
   width: 84vw;
 }
+.k-tale.top {
+  display: flex;
+  align-items: center;
+  gap: 3vmin;
+}
+.k-tale-gift {
+  flex: none;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  width: 25vmin;
+  height: 25vmin;
+  border-radius: 50%;
+  border: 0.8vmin solid;
+  background: radial-gradient(circle at 50% 42%, #fffaf0, #f3dcae);
+}
+.k-tale-gift img {
+  width: 72%;
+  height: 76%;
+  object-fit: contain;
+}
 .k-tale h2 {
   margin: 0 0 0.6vmin;
   font-size: 5vmin;
@@ -181,33 +202,6 @@
   top: 7vh;
   height: 60vh;
 }
-.k-t-gift {
-  position: absolute;
-  left: 13vw;
-  top: 3vh;
-  display: flex;
-  align-items: center;
-  gap: 7vw;
-}
-.k-t-gift > img {
-  height: 63vh;
-}
-.k-t-gift span {
-  display: grid;
-  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
-  place-items: center;
-  width: 48vh;
-  height: 48vh;
-  border-radius: 50%;
-  border: 1vmin solid #e9b44c;
-  background: radial-gradient(circle at 50% 42%, #fffaf0, #f3dcae);
-}
-.k-t-gift span img {
-  width: 70%;
-  height: 72%;
-  object-fit: contain;
-}
-
 /* ================= Probuzení ================= */
 .k-sleeper {
   position: absolute;
@@ -278,7 +272,8 @@
   z-index: 4;
   display: flex;
   align-items: center;
-  gap: 1.2vmin;
+  justify-content: center;
+  text-align: center;
   padding: 1.4vmin 1.8vmin;
   transform: translate(-50%, 0);
   background: #fff6dc;
@@ -286,11 +281,6 @@
   border-radius: 2.4vmin;
   color: #4a2a12;
   animation: kPop 0.5s 0.35s ease-out both;
-}
-.k-card img {
-  height: 11vmin;
-  max-width: 34%;
-  object-fit: contain;
 }
 .k-card p {
   margin: 0;
@@ -326,32 +316,49 @@
 }
 
 /* ================= Hvězda ================= */
-/* chytací plocha je celá šestina oblohy, ať to trefí i malá ruka na nepřesné tabuli */
-.k-catch {
+.k-cloud,
+.k-hidden-star {
   position: absolute;
-  z-index: 6;
-  left: -15vw;
-  top: -16vh;
-  width: 30vw;
-  height: 32vh;
+  z-index: 3;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
   padding: 0;
   border: none;
   background: none;
 }
-.k-catch img {
-  position: absolute;
-  height: 30vh;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%) scale(0.6);
-  opacity: 0;
-  transition:
-    transform 0.3s ease-out,
-    opacity 0.3s;
+.k-cloud {
+  z-index: 4;
 }
-.k-catch.lit img {
-  transform: translate(-50%, -50%);
+.k-cloud > span {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 27vw;
+  height: 34vh;
+  left: -13.5vw;
+  top: -17vh;
+}
+.k-cloud img {
+  max-width: 100%;
+  max-height: 100%;
+  transition: transform 0.6s ease-in-out;
+}
+/* mrak se zvedne a ukáže, co je pod ním */
+.k-cloud.up img {
+  transform: translateY(-70%) scale(0.72);
+}
+.k-hidden-star {
+  opacity: 0;
+}
+.k-hidden-star.on {
   opacity: 1;
+}
+.k-hidden-star img {
+  position: absolute;
+  height: 23vh;
+  transform: translate(-50%, -50%);
 }
 .k-caravan {
   position: absolute;

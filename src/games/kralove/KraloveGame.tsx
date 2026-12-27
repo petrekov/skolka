@@ -18,8 +18,7 @@ import Chalk from './Chalk'
 import Cake from './Cake'
 import Carol from './Carol'
 
-// Tři králové: příběh cesty za hvězdou do Betléma, návrat jinou cestou (jako v Bibli) a pak
-// tradice doma (K+M+B, koláč, koleda).
+// Tři králové: příběh cesty za hvězdou kolem krále Heroda do Betléma a pak tradice doma (K+M+B, koláč, koleda).
 
 const Count = ({ onDone }: StationProps) => <KidsCount onDone={onDone} title="Tři králové" bg={`${IMG}/bg-nebe.webp`} snow={false} song={countPiano} />
 
@@ -29,9 +28,9 @@ const STATIONS: Station[] = [
   { name: 'Probuzení králů', C: Wake },
   { name: 'Hvězda', C: Seek },
   { name: 'Karavana', C: Camels },
-  { name: 'Dary', C: Gifts },
+  { name: 'Král Herodes', C: Cross },
   { name: 'Betlém', C: Stable },
-  { name: 'Jinou cestou', C: Cross },
+  { name: 'Co zmizelo?', C: Gifts },
   { name: 'K+M+B', C: Chalk },
   { name: 'Koláč', C: Cake },
   { name: 'Koleda', C: Carol },

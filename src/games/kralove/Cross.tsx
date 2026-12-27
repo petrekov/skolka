@@ -6,9 +6,9 @@ import { shuffle, useCover } from '../zvyky/cover'
 import Tale, { type Page } from './Tale'
 import { Banner, BG_H, BG_W, Dots, IMG, NextButton, Riders, StartButton, useStation } from './common'
 
-// Jinou cestou: nejdřív vyprávění, kdo byl Herodes a proč se mu králové vyhýbají (cestou domů,
-// jako v Bibli). Pak hra: Herodovi vojáci na chvilku vykouknou zpoza dun, děti si zapamatují,
-// kde stojí, a pošlou karavanu tou cestou, kde nikdo nehlídá.
+// Král Herodes: nejdřív vyprávění, kdo to je a proč se mu králové vyhýbají, ještě cestou do Betléma.
+// Pak hra: jeho vojáci na chvilku vykouknou zpoza dun, děti si zapamatují, kde stojí,
+// a pošlou karavanu tou cestou, kde nikdo nehlídá.
 
 const PEAK = [
   { x: 0.152, y: 0.262 },
@@ -29,21 +29,21 @@ const PAGES: Page[] = [
   {
     bg: `${IMG}/bg-palac.webp`,
     title: 'Král Herodes',
-    text: 'V zemi, kde se Ježíšek narodil, vládl král Herodes. Měl velký palác, spoustu vojáků a spoustu zlata. Ale nebyl to hodný král. Nikoho neměl rád a pořád se bál, že ho někdo připraví o korunu.',
+    text: 'Cestou do Betléma jeli králové kolem velkého paláce. Bydlel v něm král Herodes. Měl spoustu vojáků a spoustu zlata, ale nebyl hodný. Nikoho neměl rád a pořád se bál, že ho někdo připraví o korunu.',
     art: <img className="k-t-herod" src={`${IMG}/postavy/herodes.webp`} alt="Král Herodes" draggable={false} />,
     voice: 'kralove-herodes-1',
   },
   {
     bg: `${IMG}/bg-palac.webp`,
     title: 'Herodes lže',
-    text: 'Když uslyšel, že se narodil nový král, rozzlobil se. Třem králům ale řekl: „Až to miminko najdete, přijďte mi povědět, kde je. Taky se mu chci poklonit.“ Nebyla to pravda! Chtěl Ježíškovi ublížit.',
+    text: 'Když uslyšel, že se narodil nový král, rozzlobil se. Králům ale řekl: „Až to miminko najdete, přijďte mi povědět, kde je. Taky se mu chci poklonit.“ Nebyla to pravda! Chtěl Ježíškovi ublížit.',
     art: <img className="k-t-herod angry" src={`${IMG}/postavy/herodes-zly.webp`} alt="Rozzlobený Herodes" draggable={false} />,
     voice: 'kralove-herodes-2',
   },
   {
     bg: `${IMG}/bg-tabor.webp`,
     title: 'Sen',
-    text: 'V noci se králům zdál zvláštní sen. Někdo jim v něm řekl: „Nevracejte se k Herodovi! Nic mu neříkejte a jděte domů jinou cestou.“ A králové poslechli, aby bylo miminko v bezpečí.',
+    text: 'V noci se králům zdál zvláštní sen. Někdo jim v něm řekl: „Nevěřte Herodovi! Nic mu neprozraďte a jeďte jinou cestou.“ A králové poslechli. Herodes se nesmí dozvědět, kde miminko je!',
     art: (
       <div className="k-t-sleep">
         {['kaspar', 'melichar', 'baltazar'].map((k) => (
@@ -188,7 +188,7 @@ export default function Cross({ onDone }: StationProps) {
       {phase === 'show' && <Banner bottom small id={'s' + round} title="Kdo to tam vykukuje?" />}
       {phase === 'pick' && <Banner bottom small id={caught ? 'c' : 'p'} title={caught ? 'Pozor, voják!' : 'Kudy mají králové jet?'} />}
       {phase === 'ride' && <Banner bottom small id="r" title="Potichu, po špičkách…" />}
-      {phase === 'done' && <Banner id="d" title="Nikdo nás neviděl!" sub="Králové jedou bezpečně domů a miminku se nic nestane." />}
+      {phase === 'done' && <Banner id="d" title="Nikdo nás neviděl!" sub="Herodes neví, kam králové jedou. A Betlém už je blizoučko!" />}
       {phase === 'ready' && <StartButton top="0" onClick={() => start(0)} />}
       {phase !== 'ready' && phase !== 'done' && <Dots n={ROUNDS} at={round} />}
       {phase === 'done' && <NextButton onClick={onDone} />}

@@ -131,8 +131,13 @@ export default function Stable({ onDone }: StationProps) {
       {telling !== null && (
         <>
           <TaleText key={telling} top>
-            <h2 style={{ color: KINGS[telling].color }}>{KINGS[telling].name}</h2>
-            <p>{KINGS[telling].tale}</p>
+            <span className="k-tale-gift" style={{ borderColor: KINGS[telling].color }}>
+              <img src={`${IMG}/veci/${KINGS[telling].gift}.webp`} alt="" draggable={false} />
+            </span>
+            <div>
+              <h2 style={{ color: KINGS[telling].color }}>{KINGS[telling].name}</h2>
+              <p>{KINGS[telling].tale}</p>
+            </div>
           </TaleText>
           <NextButton onClick={told} />
         </>
