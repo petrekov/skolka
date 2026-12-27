@@ -169,6 +169,45 @@
   left: 73.5%;
 }
 
+.k-t-kings.low {
+  inset: 13vh 0 auto;
+}
+.k-t-kings.low img {
+  height: 53vh;
+}
+.k-t-carolers {
+  position: absolute;
+  left: 26vw;
+  top: 7vh;
+  height: 60vh;
+}
+.k-t-gift {
+  position: absolute;
+  left: 13vw;
+  top: 3vh;
+  display: flex;
+  align-items: center;
+  gap: 7vw;
+}
+.k-t-gift > img {
+  height: 63vh;
+}
+.k-t-gift span {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  width: 48vh;
+  height: 48vh;
+  border-radius: 50%;
+  border: 1vmin solid #e9b44c;
+  background: radial-gradient(circle at 50% 42%, #fffaf0, #f3dcae);
+}
+.k-t-gift span img {
+  width: 70%;
+  height: 72%;
+  object-fit: contain;
+}
+
 /* ================= Probuzení ================= */
 .k-sleeper {
   position: absolute;
@@ -287,52 +326,32 @@
 }
 
 /* ================= Hvězda ================= */
-.k-tiny {
-  position: absolute;
-  z-index: 1;
-  width: 4vmin;
-  height: 4vmin;
-  background: #ffe9a8;
-  opacity: 0.55;
-  clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%);
-  pointer-events: none;
-}
-/* chytací plocha je větší než hvězda, ať to trefí i malá ruka */
+/* chytací plocha je celá šestina oblohy, ať to trefí i malá ruka na nepřesné tabuli */
 .k-catch {
   position: absolute;
   z-index: 6;
-  width: 34vmin;
-  height: 34vmin;
-  margin: -17vmin 0 0 -17vmin;
+  left: -15vw;
+  top: -16vh;
+  width: 30vw;
+  height: 32vh;
   padding: 0;
   border: none;
   background: none;
-  animation: kFlash 0.22s ease-out both;
 }
 .k-catch img {
   position: absolute;
-  width: 27vmin;
-  left: 9vmin;
-  top: 7.5vmin;
+  height: 30vh;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) scale(0.6);
+  opacity: 0;
+  transition:
+    transform 0.3s ease-out,
+    opacity 0.3s;
 }
-.k-catch.got {
-  animation: kGot 0.33s ease-in both;
-}
-@keyframes kFlash {
-  from {
-    transform: scale(0.35);
-    opacity: 0;
-  }
-}
-@keyframes kGot {
-  30% {
-    transform: scale(1.25);
-    opacity: 1;
-  }
-  to {
-    transform: scale(0.5);
-    opacity: 0;
-  }
+.k-catch.lit img {
+  transform: translate(-50%, -50%);
+  opacity: 1;
 }
 .k-caravan {
   position: absolute;
@@ -513,6 +532,11 @@
   --ch: min(25vw, 47vh);
   top: 21vh;
 }
+.k-cards.five {
+  --cw: min(15.5vw, 34vh);
+  --ch: min(21vw, 44vh);
+  top: 21vh;
+}
 .k-cards.wait {
   opacity: 0.35;
   pointer-events: none;
@@ -648,69 +672,7 @@
   object-fit: contain;
 }
 
-/* ================= Koruny ================= */
-.k-owner {
-  position: absolute;
-  z-index: 2;
-  left: 5vw;
-  bottom: 14vh;
-  height: 62vh;
-  animation: kAppear 0.5s ease-out both;
-}
-.k-crown {
-  position: absolute;
-  z-index: 3;
-}
-.k-crown-img {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-}
-.k-crown-glow {
-  position: absolute;
-  inset: -22%;
-  background: radial-gradient(circle, rgba(255, 220, 120, 0.75), rgba(255, 200, 90, 0) 68%);
-  opacity: 0;
-  transition: opacity 0.8s;
-}
-.k-crown.good .k-crown-glow {
-  opacity: 1;
-}
-.k-jewel,
-.k-socket {
-  position: absolute;
-  display: grid;
-  grid-template: 100% / 100%;
-  place-items: center;
-}
-.k-jewel {
-  z-index: 3;
-}
-.k-jewel img,
-.k-socket img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-.k-socket i {
-  width: 78%;
-  height: 78%;
-  border-radius: 50%;
-  background: #6b3a0c;
-  opacity: 0.75;
-}
-.k-socket::before {
-  content: '';
-  position: absolute;
-  inset: -14%;
-  border-radius: 50%;
-  border: 0.7vmin solid #fff;
-  opacity: 0;
-}
-.k-socket.now::before {
-  opacity: 1;
-  animation: kRing 1s ease-in-out infinite alternate;
-}
+/* ================= Betlém ================= */
 @keyframes kRing {
   from {
     transform: scale(0.92);
@@ -721,39 +683,6 @@
     opacity: 0.55;
   }
 }
-.k-gem {
-  position: absolute;
-  z-index: 4;
-  padding: 0;
-  border: none;
-  background: none;
-  display: grid;
-  grid-template: 100% / 100%;
-  place-items: center;
-  animation: kAppear 0.35s ease-out backwards;
-}
-.k-gem img {
-  width: 84%;
-  height: 84%;
-  object-fit: contain;
-}
-.k-gem.hint img {
-  animation: kGap 0.5s ease-in-out infinite alternate;
-}
-.k-crown-row {
-  position: absolute;
-  inset: auto 18vw 4vh 0;
-  z-index: 3;
-  display: flex;
-  justify-content: center;
-  gap: 5vw;
-}
-.k-crown-row img {
-  height: 64vh;
-  animation: kAppear 0.6s ease-out backwards;
-}
-
-/* ================= Betlém ================= */
 .k-night {
   position: absolute;
   inset: 0;
@@ -872,8 +801,6 @@
   height: 100%;
   overflow: visible;
   color: #f6f3ea;
-  -webkit-mask: url(/img/kralove/krida.webp) 0 0 / 200px 200px;
-  mask: url(/img/kralove/krida.webp) 0 0 / 200px 200px;
 }
 .k-chalk path {
   fill: none;
@@ -881,22 +808,20 @@
   stroke-width: 12;
   stroke-linecap: round;
   stroke-linejoin: round;
-  stroke-dasharray: 1 1;
-  animation: kDraw 0.35s ease-out both;
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1.02; /* o chlup víc, aby kulatý konec čáry nenechal tečku */
+}
+.k-chalk.lit path {
+  stroke-dasharray: none;
 }
 .k-chalk circle {
   fill: currentColor;
 }
-@keyframes kDraw {
-  from {
-    stroke-dashoffset: 1;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
 .k-chalk.lit {
   color: #fffae6;
+  /* zrnitá křída až na hotovém nápisu, při psaní by se maska počítala každý snímek */
+  -webkit-mask: url(/img/kralove/krida.webp) 0 0 / 200px 200px;
+  mask: url(/img/kralove/krida.webp) 0 0 / 200px 200px;
 }
 .k-meaning .k-banner {
   padding: 0 28vw 0 27vw;
@@ -906,33 +831,6 @@
   inset: -20% -3%;
   background: radial-gradient(ellipse, rgba(255, 205, 100, 0.42), rgba(255, 190, 80, 0) 70%);
   animation: fadeUp 1.2s ease-out both;
-}
-/* velké písmeno do vzduchu */
-.k-big {
-  position: absolute;
-  z-index: 3;
-  left: 50%;
-  top: 17vh;
-}
-.k-big svg {
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-.k-big path {
-  fill: none;
-  stroke-width: 13;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.k-big .guide {
-  stroke: #ffffff;
-  opacity: 0.13;
-}
-.k-big .ink {
-  stroke: #fdf8ea;
-  stroke-dasharray: 1 1;
-  stroke-dashoffset: 1;
 }
 .k-tip {
   position: absolute;
@@ -959,12 +857,6 @@
   background: linear-gradient(90deg, #d9d3c2, #ffffff 40%, #cfc8b4);
   transform-origin: 50% 100%;
   transform: rotate(38deg);
-}
-.k-again {
-  position: absolute;
-  z-index: 5;
-  left: 3vmin;
-  bottom: 3vmin;
 }
 .k-carolers-in {
   position: absolute;
@@ -1116,7 +1008,7 @@
 .lite .k-zzz {
   opacity: 0.9;
 }
-.lite .k-chalk {
+.lite .k-chalk.lit {
   -webkit-mask: none;
   mask: none;
 }

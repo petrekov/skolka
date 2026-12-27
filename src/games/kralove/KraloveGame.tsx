@@ -13,7 +13,6 @@ import Seek from './Seek'
 import Camels from './Camels'
 import Cross from './Cross'
 import Gifts from './Gifts'
-import Crowns from './Crowns'
 import Stable from './Stable'
 import Chalk from './Chalk'
 import Cake from './Cake'
@@ -31,7 +30,6 @@ const STATIONS: Station[] = [
   { name: 'Hvězda', C: Seek },
   { name: 'Karavana', C: Camels },
   { name: 'Dary', C: Gifts },
-  { name: 'Koruny', C: Crowns },
   { name: 'Betlém', C: Stable },
   { name: 'Jinou cestou', C: Cross },
   { name: 'K+M+B', C: Chalk },

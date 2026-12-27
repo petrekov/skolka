@@ -1,7 +1,6 @@
 // Odvozené obrázky pro Tři krále (spustit po výměně obrázků v public/img/kralove):
 //   - duny.webp          popředí křižovatky (duny bez oblohy) – hlídač za nimi vykukuje
 //   - domky/tma-<n>.webp zhasnutá verze každého domku ve vesnici, domky/snih.webp ztmavený sníh před nimi
-//   - koruny/stin-*.webp tmavé siluety drahokamů (lůžka v koruně)
 //   - krida.webp         zrnitá maska křídového písma
 //
 //   node scripts/kralove-derivaty.mjs
@@ -109,17 +108,6 @@ const save = (d, w, h, f, q = 88) => sharp(d, { raw: { width: w, height: h, chan
   console.log('domky', H)
 }
 
-// ---------- siluety drahokamů ----------
-for (const id of ['kolo', 'ctverec', 'trojuhelnik', 'hvezda', 'srdce', 'sestiuhelnik', 'kapka', 'kosoctverec']) {
-  const { d, W, H } = await raw(`${DIR}/koruny/${id}.webp`)
-  for (let i = 0; i < W * H; i++) {
-    d[i * 4] = 74
-    d[i * 4 + 1] = 38
-    d[i * 4 + 2] = 8
-  }
-  await save(d, W, H, `${DIR}/koruny/stin-${id}.webp`)
-}
-
 // ---------- křída ----------
 {
   const S = 256
@@ -129,39 +117,4 @@ for (const id of ['kolo', 'ctverec', 'trojuhelnik', 'hvezda', 'srdce', 'sestiuhe
     out[i * 4 + 3] = v < 0.16 ? 40 : v < 0.4 ? 170 : 255
   }
   await sharp(out, { raw: { width: S, height: S, channels: 4 } }).blur(0.6).webp({ quality: 90 }).toFile(`${DIR}/krida.webp`)
-}
-
-// ---------- drahokamy v pěti barvách (barevné řady v korunách) ----------
-{
-  const PAL = {
-    cervena: [[84, 4, 16], [216, 28, 44], [255, 212, 206]],
-    modra: [[6, 24, 104], [30, 92, 226], [208, 228, 255]],
-    zelena: [[4, 62, 16], [30, 168, 58], [214, 255, 208]],
-    zluta: [[140, 82, 0], [255, 202, 30], [255, 252, 214]],
-    fialova: [[50, 10, 90], [146, 54, 212], [238, 214, 255]],
-  }
-  fs.mkdirSync(`${DIR}/koruny/barvy`, { recursive: true })
-  for (const id of ['kolo', 'ctverec', 'kapka', 'sestiuhelnik', 'srdce']) {
-    const { d, W, H } = await raw(`${DIR}/koruny/${id}.webp`)
-    const lum = new Float32Array(W * H)
-    const seen = []
-    for (let i = 0; i < W * H; i++) {
-      lum[i] = 0.35 * d[i * 4] + 0.45 * d[i * 4 + 1] + 0.2 * d[i * 4 + 2]
-      if (d[i * 4 + 3] > 200) seen.push(lum[i])
-    }
-    seen.sort((a, b) => a - b)
-    const lo = seen[Math.floor(seen.length * 0.02)]
-    const mid = seen[Math.floor(seen.length * 0.5)]
-    const hi = seen[Math.floor(seen.length * 0.985)]
-    for (const [name, [a, b, c]] of Object.entries(PAL)) {
-      const out = Buffer.from(d)
-      for (let i = 0; i < W * H; i++) {
-        const l = lum[i]
-        const [p, q, t] = l < mid ? [a, b, (l - lo) / (mid - lo)] : [b, c, (l - mid) / (hi - mid)]
-        const u = Math.max(0, Math.min(1, t))
-        for (let ch = 0; ch < 3; ch++) out[i * 4 + ch] = p[ch] + (q[ch] - p[ch]) * u
-      }
-      await sharp(out, { raw: { width: W, height: H, channels: 4 } }).resize({ height: 150, withoutEnlargement: true }).webp({ quality: 88 }).toFile(`${DIR}/koruny/barvy/${id}-${name}.webp`)
-    }
-  }
 }

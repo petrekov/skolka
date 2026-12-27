@@ -65,7 +65,7 @@ export const sneakSong: Song = forPiano({
     { inst: 'marimba', vel: 0.3, events: repeat(seq('- - D6 - - - A5 -'), 8, 32) },
   ],
 })
-/** Dary a koruny: vznešená, ale hravá melodie ve stanu. */
+/** Dary: vznešená, ale hravá melodie ve stanu. */
 export const treasureSong: Song = forPiano({
   bpm: 88,
   stepsPerBeat: 2,

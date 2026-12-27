@@ -93,19 +93,18 @@ Na začátku se zadá počet dětí (stejná paměť jako ve Vánočních zvycí
 1. **Kolik nás je**
 2. **Příběh** – čtyři obrazy: nová hvězda, kdo jsou tři králové, ke komu jdou a proč.
 3. **Probuzení králů** – celá třída na krále jemně volá, za 10 vteřin (hvězdičky) se probudí.
-4. **Hvězda** – postřehová hra: kometa se pokaždé rozzáří jinde (2,3 s → 1,15 s); chytá se tolikrát,
-   kolik je dětí.
+4. **Hvězda** – kometa se 8× rozzáří na jiném místě, všichni na ni ukážou a jeden ji ťukne. Čeká, dokud
+   ji někdo neťukne, a chytací plocha je velká – kvůli pomalé tabuli.
 5. **Karavana** – doplnit barvu deky v řadě (5 vzorů).
-6. **Dary** – „Co zmizelo?“ pro celou třídu (3–8 pokladů, od 4. kola se promíchají) a otázka, který
-   král nese který dar.
-7. **Koruny** – barevné řady: jaký drahokam následuje (6 vzorů od ABAB po ABCD).
-8. **Betlém** – král položí dar a vypráví se, odkud je, co nese a proč; pak zvířátka a hvězda.
-9. **Jinou cestou** – kdo byl Herodes a proč se mu králové vyhýbají; pak vojáci vykukují zpoza dun
+6. **Dary** – nejdřív vyprávění, co je zlato, kadidlo a myrha; pak „Co zmizelo?“ pro celou třídu
+   (3–5 pokladů) a otázka, který král nese který dar.
+7. **Betlém** – král položí dar a vypráví se, odkud je, co nese a proč; pak zvířátka a hvězda.
+8. **Jinou cestou** – kdo byl Herodes a proč se mu králové vyhýbají; pak vojáci vykukují zpoza dun
    a karavana jede tam, kde nikdo nebyl (6 kol).
-10. **K+M+B** – křída píše velké K, M, B a děti písmena obtahují ve vzduchu; nakonec se objeví celý
-    nápis s letopočtem (od března už příští rok).
-11. **Koláč** – tolik dílků, kolik je dětí; v jednom z druhé poloviny je mandle → král dne.
-12. **Koleda** – v šesti domcích zazní po kouskách My tři králové, pak se zpívá celá. Vlastní nahrávka
+9. **K+M+B** – kdo jsou koledníci a proč píšou svěcenou křídou nade dveře; pak křída sama napíše
+    nápis s letopočtem (od března už příští rok) a celá třída píše s ní rukou ve vzduchu.
+10. **Koláč** – tolik dílků, kolik je dětí; v jednom z druhé poloviny je mandle → král dne.
+11. **Koleda** – v šesti domcích zazní po kouskách My tři králové, pak se zpívá celá. Vlastní nahrávka
     se dá uložit jako `public/audio/tri-kralove.mp3` (jinak hraje klavír podle `src/audio/kralove.ts`).
 
 Hudbu hraje skutečný klavír (`src/audio/piano.ts`): nahrávky Salamander Grand Piano (Yamaha C5),
@@ -114,10 +113,11 @@ https://tonejs.github.io/audio/salamander/. Upraveno: převod na mono, zkrácen�
 (`node scripts/klavir.mjs <složka s nahrávkami>`) → `public/audio/klavir/<midi>.mp3`.
 
 Vyprávění se čte nahlas, nebo se dá namluvit – když v `public/audio/hlas/` existuje soubor, přehraje
-se sám: `kralove-pribeh-1..4.mp3`, `kralove-herodes-1..3.mp3`, `kralove-dar-kaspar.mp3`,
+se sám: `kralove-pribeh-1..4.mp3`, `kralove-herodes-1..3.mp3`, `kralove-krida-1..2.mp3`,
+`kralove-co-je-zlato.mp3`, `kralove-co-je-kadidlo.mp3`, `kralove-co-je-myrha.mp3`, `kralove-dar-kaspar.mp3`,
 `kralove-dar-melichar.mp3`, `kralove-dar-baltazar.mp3`.
 
-Zdroje obrázků jsou v `assets-src/kralove`. Odvozené obrázky (duny, zhasnuté domky, důlky, křída) dělá
+Zdroje obrázků jsou v `assets-src/kralove`. Odvozené obrázky (duny, zhasnuté domky, křída) dělá
 `node scripts/kralove-derivaty.mjs`.
 
 ## Vánoční zvyky (`/zvyky`)

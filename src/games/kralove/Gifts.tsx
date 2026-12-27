@@ -3,10 +3,12 @@ import { sfx } from '../../audio/engine'
 import { treasureSong } from '../../audio/kralove'
 import type { StationProps } from '../../components/GameShell'
 import { shuffle } from '../zvyky/cover'
+import Tale, { type Page } from './Tale'
 import { Banner, Dots, FlyFrom, IMG, KINGS, NextButton, StartButton, useStation, wobble } from './common'
 
-// Co zmizelo?: hra pro celou třídu najednou. Všichni si prohlédnou poklady, zavřou oči, jeden
-// poklad zmizí a děti společně volají, který to byl. Nakonec se hádá, který král nese který dar.
+// Nejdřív vyprávění o třech darech, aby je děti uměly pojmenovat. Pak Co zmizelo? pro celou třídu:
+// všichni si prohlédnou poklady (nejvýš pět), zavřou oči, jeden zmizí a děti společně volají,
+// který to byl. Nakonec se hádá, který král nese který dar.
 
 type Thing = { id: string; src: string; title: string; say: string }
 const v = (id: string) => `${IMG}/veci/${id}.webp`
@@ -22,32 +24,52 @@ const THINGS: Thing[] = [
 ]
 const NAME: Record<string, string> = { zlato: 'zlato', kadidlo: 'kadidlo', myrha: 'myrhu' }
 
-/** Kolik pokladů je v kterém kole; od čtvrtého kola se navíc promíchají. */
-const COUNTS = [3, 4, 5, 6, 7, 8]
-type Round = { before: Thing[]; after: Thing[]; gone: Thing }
+const giftPage = (king: string, gift: string, title: string, text: string): Page => ({
+  bg: `${IMG}/bg-stan.webp`,
+  title,
+  text,
+  art: (
+    <div className="k-t-gift">
+      <img src={`${IMG}/${king}.webp`} alt="" draggable={false} />
+      <span>
+        <img src={v(gift)} alt={title} draggable={false} />
+      </span>
+    </div>
+  ),
+  voice: `kralove-co-je-${gift}`,
+})
+const PAGES: Page[] = [
+  giftPage('melichar', 'zlato', 'Zlato', 'Melichar veze zlato. Je žluté, těžké a krásně se leskne. Dělají se z něj koruny a prsteny. Zlato se dávalo jen těm největším králům. Řekněte to všichni: zla-to!'),
+  giftPage('kaspar', 'kadidlo', 'Kadidlo', 'Kašpar veze kadidlo. Jsou to voňavé kousky ztvrdlé mízy ze stromu. Dají se do téhle zlaté nádobky, zapálí se a krásně voní. Řekněte to všichni: ka-di-dlo!'),
+  giftPage('baltazar', 'myrha', 'Myrha', 'Baltazar veze myrhu. Taky je ze stromu a dělala se z ní vonná mast. Když někoho něco bolelo, mast mu pomohla. Je v téhle bílé nádobě. Řekněte to všichni: myr-ha!'),
+]
+
+/** Kolik pokladů je v kterém kole. Víc než pět si jich pětileté děti nezapamatují. */
+const COUNTS = [3, 3, 4, 4, 5]
+type Round = { cards: Thing[]; gone: Thing }
 function makeRounds(): Round[] {
   let last = ''
-  return COUNTS.map((n, r) => {
+  return COUNTS.map((n) => {
     // zlato, kadidlo a myrha jsou ve hře vždycky
-    const before = shuffle([...THINGS.slice(0, 3), ...shuffle(THINGS.slice(3)).slice(0, n - 3)])
-    const gone = shuffle(before.filter((t) => t.id !== last))[0]
+    const cards = shuffle([...THINGS.slice(0, 3), ...shuffle(THINGS.slice(3)).slice(0, n - 3)])
+    const gone = shuffle(cards.filter((t) => t.id !== last))[0]
     last = gone.id
-    return { before, gone, after: r < 3 ? before : shuffle(before) }
+    return { cards, gone }
   })
 }
 
-type Phase = 'ready' | 'look' | 'dark' | 'ask' | 'found' | 'who' | 'done'
+type Phase = 'tale' | 'ready' | 'look' | 'dark' | 'ask' | 'found' | 'who' | 'done'
 const DARK = 3600
 
 export default function Gifts({ onDone }: StationProps) {
   const rounds = useMemo(makeRounds, [])
-  const [phase, setPhase] = useState<Phase>('ready')
+  const [phase, setPhase] = useState<Phase>('tale')
   const [r, setR] = useState(0)
   const [say, setSay] = useState('')
   const quiz = useMemo(() => shuffle(KINGS), [])
   const [q, setQ] = useState(0)
   const [given, setGiven] = useState(false)
-  const later = useStation(treasureSong, 0.4, [...THINGS.map((t) => t.src), ...KINGS.map((k) => `${IMG}/${k.id}.webp`)])
+  const later = useStation(treasureSong, 0.3, [...THINGS.map((t) => t.src), ...KINGS.map((k) => `${IMG}/${k.id}.webp`)])
   const round = rounds[r]
 
   const close = () => {
@@ -92,15 +114,17 @@ export default function Gifts({ onDone }: StationProps) {
 
   const cur = quiz[q]
   const curAt = KINGS.findIndex((k) => k.id === cur.id)
-  const cards = phase === 'ready' || phase === 'look' || phase === 'dark' ? round.before : round.after
+  const cards = round.cards
   const n = cards.length
-  const cols = n <= 4 ? n : Math.ceil(n / 2)
+  const cols = n
   const showCards = phase !== 'who' && phase !== 'done'
+
+  if (phase === 'tale') return <Tale pages={PAGES} last="Hrajeme" onEnd={() => setPhase('ready')} />
 
   return (
     <div className="layer v-bg k-bg k-tent" style={{ backgroundImage: `url(${IMG}/bg-stan.webp)` }}>
       {showCards && (
-        <div className={'k-cards' + (n <= 4 ? ' one' : '') + (phase === 'ready' ? ' wait' : '')} style={{ width: `calc(${cols} * var(--cw) + ${cols - 1} * 2.4vh)` }}>
+        <div className={'k-cards' + (n <= 4 ? ' one' : ' five') + (phase === 'ready' ? ' wait' : '')} style={{ width: `calc(${cols} * var(--cw) + ${cols - 1} * 2.4vh)` }}>
           {cards.map((c) => {
             const gone = c.id === round.gone.id && (phase === 'ask' || phase === 'found')
             const face = !gone || phase === 'found'
