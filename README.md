@@ -95,7 +95,7 @@ Na začátku se zadá počet dětí (stejná paměť jako ve Vánočních zvycí
 3. **Probuzení králů** – celá třída na krále jemně volá, za 10 vteřin (hvězdičky) se probudí.
 4. **Hvězda** – postřehová hra: kometa se pokaždé rozzáří jinde (2,3 s → 1,15 s); chytá se tolikrát,
    kolik je dětí.
-5. **Karavana** – spočítat velbloudy (odpovědi jsou puntíky jako na kostce) a doplnit barvu deky v řadě.
+5. **Karavana** – doplnit barvu deky v řadě (5 vzorů).
 6. **Dary** – „Co zmizelo?“ pro celou třídu (3–8 pokladů, od 4. kola se promíchají) a otázka, který
    král nese který dar.
 7. **Koruny** – barevné řady: jaký drahokam následuje (6 vzorů od ABAB po ABCD).

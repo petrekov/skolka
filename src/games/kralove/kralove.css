@@ -382,31 +382,6 @@
   color: #ffe39a;
   text-shadow: 0 0.05em 0 #5a2a00;
 }
-.k-count {
-  position: absolute;
-  left: 40%;
-  top: -16%;
-  width: 4.6vmin;
-  height: 4.6vmin;
-  margin-left: -2.3vmin;
-  border-radius: 50%;
-  background: #fff6dc;
-  border: 0.9vmin solid #c8323a;
-  animation: popIn 0.3s ease-out;
-}
-.k-pips {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1.3vmin;
-  width: 17vmin;
-  height: 17vmin;
-}
-.k-pips i {
-  border-radius: 50%;
-}
-.k-pips i.on {
-  background: #c8323a;
-}
 .k-options {
   position: absolute;
   z-index: 4;
@@ -420,7 +395,6 @@
 .k-options.locked {
   pointer-events: none;
 }
-.k-num,
 .k-pod {
   width: 25vmin;
   height: 25vmin;
@@ -443,19 +417,15 @@
 .k-pod img {
   width: 82%;
 }
-.k-num:active,
 .k-pod:active {
   transform: scale(0.94);
 }
-.k-num.wrong,
 .k-pod.wrong {
   opacity: 0.25;
 }
-.k-options.locked .k-num:not(.good),
 .k-options.locked .k-pod:not(.good) {
   opacity: 0;
 }
-.k-num.good,
 .k-pod.good {
   transform: scale(1.12);
 }
