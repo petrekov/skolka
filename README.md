@@ -85,6 +85,27 @@ Nahrávky v `public/audio/` jsou z Wikimedia Commons:
 
 Když nahrávka chybí, hra si hudbu syntetizuje sama v prohlížeči.
 
+## Tři králové (`/kralove`)
+
+Cesta za hvězdou do Betléma a pak tradice doma. Všechno se ovládá ťuknutím, nic se netahá.
+Na začátku se zadá počet dětí (stejná paměť jako ve Vánočních zvycích).
+
+1. **Kolik nás je**
+2. **Probuzení králů** – každého krále vzbudí čtyři ťuknutí, pak se představí.
+3. **Hvězda** – jedna z hvězd se na chvilku ukáže jako kometa; děti ji pak najdou (7 kol, 5–17 hvězd).
+4. **Karavana** – spočítat velbloudy (4, 6, 8) a doplnit barvu deky v řadě (5 vzorů).
+5. **Jinou cestou** – hlídači vykouknou zpoza dun; karavana jede tam, kde nikdo nebyl (6 kol).
+6. **Dary** – pexeso (6 dvojic) a otázka, který král nese který dar.
+7. **Koruny** – drahokamy podle tvaru důlku, podle souměrnosti a zpaměti.
+8. **Betlém** – králové položí dary, přijdou zvířátka, rozsvítí se hvězda.
+9. **K+M+B** – ťukáním na tečky se křídou napíše nápis s letopočtem (od března už příští rok).
+10. **Koláč** – tolik dílků, kolik je dětí; v jednom z druhé poloviny je mandle → král dne.
+11. **Koleda** – v šesti domcích zazní po kouskách My tři králové, pak se zpívá celá. Vlastní nahrávka
+    se dá uložit jako `public/audio/tri-kralove.mp3` (jinak hraje syntéza ze `src/audio/kralove.ts`).
+
+Zdroje obrázků jsou v `assets-src/kralove`. Odvozené obrázky (duny, zhasnuté domky, důlky, křída) dělá
+`node scripts/kralove-derivaty.mjs`.
+
 ## Vánoční zvyky (`/zvyky`)
 Česká vánoční tradice jako hry pro celou třídu. Na začátku paní učitelka zadá na „kalkulačce“,
 kolik je dnes dětí (pamatuje si to – `src/games/zvyky/kids.ts`); podle toho se vykrajuje tolik

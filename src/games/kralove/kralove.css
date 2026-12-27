@@ -1,0 +1,942 @@
+/* Tři králové – sdílí nadpisy, tlačítka a pozadí s Vánočními zvyky.
+   Výkon: animuje se jen transform a opacity, žádné rozmazání, nikde se netahá prstem. */
+
+.k-bg::before {
+  display: none; /* obrázky mají vlastní světlo, ztmavení okrajů není potřeba */
+}
+.k-bg button {
+  -webkit-tap-highlight-color: transparent;
+}
+.k-bg img {
+  display: block;
+  pointer-events: none;
+}
+.k-banner {
+  gap: 1vmin;
+  padding: 0 11vw;
+  z-index: 8;
+}
+.k-banner.bottom {
+  top: auto;
+  bottom: 6.5vmin;
+}
+.k-start {
+  z-index: 7;
+}
+.k-bg .v-route-dots {
+  z-index: 8;
+}
+@keyframes kPop {
+  0% {
+    transform: translate(-50%, 0) scale(0.2);
+    opacity: 0;
+  }
+  65% {
+    transform: translate(-50%, 0) scale(1.1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+@keyframes kAppear {
+  from {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+/* ================= Tři králové na velbloudech ================= */
+.k-riders {
+  display: flex;
+  width: 100%;
+}
+.k-riders img {
+  width: 37%;
+  margin-right: -3.7%;
+  transform-origin: 50% 100%;
+}
+.k-riders.walk img {
+  animation: kWalk 0.62s ease-in-out infinite alternate;
+}
+@keyframes kWalk {
+  from {
+    transform: translateY(0) rotate(-1.6deg);
+  }
+  to {
+    transform: translateY(-3%) rotate(1.6deg);
+  }
+}
+
+/* ================= Probuzení ================= */
+.k-sleeper {
+  position: absolute;
+  z-index: 2;
+  padding: 0;
+  border: none;
+  background: none;
+  transform-origin: 50% 100%;
+}
+.k-sleeper > img {
+  width: 100%;
+}
+.k-zzz {
+  position: absolute;
+  font-family: 'Cinzel Decorative', serif;
+  font-weight: 900;
+  color: #fff3c9;
+  text-shadow: 0 0.06em 0 #4a2a00;
+  opacity: 0;
+  animation: kZzz 2.8s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes kZzz {
+  0% {
+    transform: translate(0, 40%) scale(0.7);
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(30%, -60%) scale(1.1);
+    opacity: 0;
+  }
+}
+.k-king-up {
+  position: absolute;
+  z-index: 3;
+  transform: translate(-50%, 0);
+  transform-origin: 50% 100%;
+  animation: kPop 0.6s ease-out both;
+}
+.k-card {
+  position: absolute;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 1.2vmin;
+  padding: 1.4vmin 1.8vmin;
+  transform: translate(-50%, 0);
+  background: #fff6dc;
+  border: 0.6vmin solid;
+  border-radius: 2.4vmin;
+  color: #4a2a12;
+  animation: kPop 0.5s 0.35s ease-out both;
+}
+.k-card img {
+  height: 11vmin;
+  max-width: 34%;
+  object-fit: contain;
+}
+.k-card p {
+  margin: 0;
+  font-family: 'Alegreya', serif;
+  font-weight: 800;
+  font-size: 2.9vmin;
+  line-height: 1.15;
+}
+.k-card b {
+  display: block;
+  font-size: 3.7vmin;
+}
+.k-camp-star {
+  position: absolute;
+  z-index: 3;
+  left: 28.5%;
+  top: 17%;
+  height: 18vmin;
+  animation: kAppear 1.2s ease-out both;
+}
+
+/* pod kartičkami králů je málo místa */
+.k-small-next {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  transform: scale(0.78);
+  transform-origin: 90% 100%;
+}
+.k-small-next .big-btn {
+  pointer-events: auto;
+}
+
+/* ================= Hvězda ================= */
+.k-star {
+  position: absolute;
+  z-index: 3;
+  width: 12vmin;
+  height: 12vmin;
+  margin: -6vmin 0 0 -6vmin;
+  padding: 0;
+  border: none;
+  background: none;
+  display: grid;
+  place-items: center;
+}
+.k-star i {
+  width: 6vmin;
+  height: 6vmin;
+  background: linear-gradient(160deg, #fffbe6, #ffd76a 60%, #f0a72c);
+  clip-path: polygon(50% 0, 62% 35%, 98% 36%, 69% 58%, 80% 94%, 50% 73%, 20% 94%, 31% 58%, 2% 36%, 38% 35%);
+  animation: kTwinkle 2.6s ease-in-out infinite;
+}
+.k-star.wrong {
+  opacity: 0.22;
+}
+.k-star.off {
+  opacity: 0;
+}
+@keyframes kTwinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.62;
+  }
+}
+.k-comet {
+  position: absolute;
+  z-index: 4;
+  width: 25vmin;
+  /* střed hvězdy je v obrázku na 29 % šířky a 28 % výšky */
+  transform: translate(-29%, -28%) scale(0.4);
+  transform-origin: 29% 28%;
+  opacity: 0;
+  transition:
+    transform 0.35s ease-out,
+    opacity 0.3s;
+}
+.k-comet.on {
+  transform: translate(-29%, -28%) scale(1);
+  opacity: 1;
+}
+.k-caravan {
+  position: absolute;
+  z-index: 5;
+  left: 0;
+  bottom: 5.5vh;
+  transition: transform 2.2s ease-in-out;
+  pointer-events: none;
+}
+
+/* ================= Karavana ================= */
+.k-row {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  right: 5vw;
+  bottom: 6vh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+}
+.k-camel {
+  position: relative;
+  transform-origin: 50% 100%;
+}
+.k-camel img {
+  width: 100%;
+}
+.k-row.walk .k-camel {
+  animation: kWalk 0.62s ease-in-out infinite alternate;
+}
+.k-camel.hidden img {
+  filter: brightness(0);
+  opacity: 0.42;
+}
+.k-ask,
+.k-count {
+  position: absolute;
+  left: 40%;
+  top: 40%;
+  transform: translate(-50%, -50%);
+  font-family: 'Cinzel Decorative', serif;
+  font-size: 11vmin;
+  color: #ffe39a;
+  text-shadow: 0 0.05em 0 #5a2a00;
+}
+.k-count {
+  top: -14%;
+  font-size: 9vmin;
+  animation: popIn 0.3s ease-out;
+}
+.k-options {
+  position: absolute;
+  z-index: 4;
+  left: 0;
+  right: 5vw;
+  top: 24vh;
+  display: flex;
+  justify-content: center;
+  gap: 4vmin;
+}
+.k-options.locked {
+  pointer-events: none;
+}
+.k-num,
+.k-pod {
+  width: 25vmin;
+  height: 25vmin;
+  padding: 0;
+  border-radius: 50%;
+  border: 0.9vmin solid #e9b44c;
+  background: radial-gradient(circle at 50% 38%, #fff8e0, #f6dca0 72%, #dfb466);
+  color: #5a2e12;
+  font-family: 'Baloo 2', sans-serif;
+  font-weight: 800;
+  font-size: 15vmin;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  transition:
+    transform 0.25s,
+    opacity 0.25s;
+  animation: kAppear 0.35s ease-out backwards;
+}
+.k-pod img {
+  width: 82%;
+}
+.k-num:active,
+.k-pod:active {
+  transform: scale(0.94);
+}
+.k-num.wrong,
+.k-pod.wrong {
+  opacity: 0.25;
+}
+.k-options.locked .k-num:not(.good),
+.k-options.locked .k-pod:not(.good) {
+  opacity: 0;
+}
+.k-num.good,
+.k-pod.good {
+  transform: scale(1.12);
+}
+
+/* ================= Jinou cestou ================= */
+.k-guard {
+  position: absolute;
+  z-index: 1;
+  clip-path: inset(0 0 19% 0); /* spodek je vždycky za dunou */
+  transform: translateY(84%);
+  opacity: 0;
+  transition:
+    transform 0.35s cubic-bezier(0.3, 1.3, 0.6, 1),
+    opacity 0.05s 0.33s;
+}
+.k-guard.up {
+  transform: none;
+  opacity: 1;
+  transition:
+    transform 0.35s cubic-bezier(0.3, 1.3, 0.6, 1),
+    opacity 0s;
+}
+.k-dunes {
+  position: absolute;
+  z-index: 2;
+}
+.k-mini {
+  position: absolute;
+  z-index: 4;
+  transform-origin: 50% 100%;
+  pointer-events: none;
+}
+.k-way {
+  position: absolute;
+  z-index: 5;
+  top: 12%;
+  height: 60%;
+  padding: 0;
+  border: none;
+  background: none;
+}
+.k-way i {
+  position: absolute;
+  width: 11vmin;
+  height: 11vmin;
+  margin: -5.5vmin 0 0 -5.5vmin;
+  background: linear-gradient(#fff6c8, #ffc94d);
+  clip-path: polygon(50% 0, 92% 46%, 66% 46%, 66% 100%, 34% 100%, 34% 46%, 8% 46%);
+  animation: kArrow 0.9s ease-in-out infinite alternate;
+}
+@keyframes kArrow {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-18%);
+  }
+}
+
+/* ================= Dary (pexeso) ================= */
+.k-cards {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  right: 6vw;
+  top: 17vh;
+  display: grid;
+  grid-template-columns: repeat(6, min(12.8vw, 25vh));
+  grid-auto-rows: min(18vw, 36vh);
+  justify-content: center;
+  gap: 2.4vh;
+}
+.k-cards.wait {
+  opacity: 0.35;
+  pointer-events: none;
+}
+.k-pex {
+  padding: 0;
+  border: none;
+  background: none;
+  transition: opacity 0.6s;
+}
+.k-pex.found {
+  opacity: 0.75;
+}
+.k-pex > span {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 2vmin;
+  border: 0.7vmin solid #e9b44c;
+  animation: kFlip 0.2s ease-out;
+}
+.k-pex .back {
+  background: radial-gradient(circle at 50% 50%, #3b5bc0, #1b2f78 62%, #14235c);
+  box-shadow:
+    inset 0 0 0 1vmin #14235c,
+    inset 0 0 0 1.3vmin #c9973a;
+}
+.k-pex .back::before {
+  content: '';
+  width: 8.5vmin;
+  height: 8.5vmin;
+  background: linear-gradient(160deg, #fff3bd, #ffcf57 55%, #e0932a);
+  clip-path: polygon(50% 0, 58% 34%, 85% 15%, 66% 42%, 100% 50%, 66% 58%, 85% 85%, 58% 66%, 50% 100%, 42% 66%, 15% 85%, 34% 58%, 0 50%, 34% 42%, 15% 15%, 42% 34%);
+}
+.k-pex .face {
+  background: radial-gradient(circle at 50% 42%, #fffaf0, #f3dcae);
+}
+.k-pex .face img {
+  max-width: 82%;
+  max-height: 25vh;
+  height: 72%;
+  object-fit: contain;
+}
+@keyframes kFlip {
+  from {
+    transform: scaleX(0.05);
+  }
+  to {
+    transform: none;
+  }
+}
+.k-who {
+  position: absolute;
+  z-index: 3;
+  bottom: 3vh;
+  height: 52vh;
+  transform: translate(-50%, 0);
+  padding: 0;
+  border: none;
+  background: none;
+}
+.k-who img {
+  height: 46vh;
+  transform-origin: 50% 100%;
+  margin: 0 auto;
+}
+.k-who b {
+  display: block;
+  margin-top: 0.8vh;
+  padding: 0.3vh 2.4vmin;
+  border-radius: 2vmin;
+  font-family: 'Alegreya', serif;
+  font-size: 3.6vmin;
+  color: #fff;
+}
+.k-who.yes img {
+  animation: kHop 0.5s ease-in-out 2;
+}
+@keyframes kHop {
+  50% {
+    transform: translateY(-5%);
+  }
+}
+.k-gift {
+  position: absolute;
+  z-index: 5;
+  left: 41.5%;
+  top: 19vh;
+  width: 25vh;
+  height: 25vh;
+  margin-left: -12.5vh;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 40%, #fffaf0, #f3dcae);
+  transition: transform 0.8s ease-in-out;
+}
+.k-gift img {
+  height: 17.5vh;
+  max-width: 19vh;
+  object-fit: contain;
+}
+.k-gift-mini {
+  position: absolute;
+  z-index: 5;
+  bottom: 22vh;
+  width: 15vh;
+  margin-left: -7.5vh;
+}
+.k-gift-mini img {
+  width: 100%;
+  height: 15vh;
+  object-fit: contain;
+}
+
+/* ================= Koruny ================= */
+.k-owner {
+  position: absolute;
+  z-index: 2;
+  left: 5vw;
+  bottom: 14vh;
+  height: 62vh;
+  animation: kAppear 0.5s ease-out both;
+}
+.k-crown {
+  position: absolute;
+  z-index: 3;
+}
+.k-crown-img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+}
+.k-crown-glow {
+  position: absolute;
+  inset: -22%;
+  background: radial-gradient(circle, rgba(255, 220, 120, 0.75), rgba(255, 200, 90, 0) 68%);
+  opacity: 0;
+  transition: opacity 0.8s;
+}
+.k-crown.good .k-crown-glow {
+  opacity: 1;
+}
+.k-jewel,
+.k-socket {
+  position: absolute;
+  display: grid;
+  grid-template: 100% / 100%;
+  place-items: center;
+}
+.k-jewel {
+  z-index: 3;
+}
+.k-jewel img,
+.k-socket img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.k-socket img {
+  opacity: 0.8;
+}
+.k-socket i {
+  width: 62%;
+  height: 62%;
+  border-radius: 50%;
+  background: #6b3a0c;
+  opacity: 0.75;
+}
+.k-socket::before {
+  content: '';
+  position: absolute;
+  inset: -14%;
+  border-radius: 50%;
+  border: 0.7vmin solid #fff;
+  opacity: 0;
+}
+.k-socket.now::before {
+  opacity: 1;
+  animation: kRing 1s ease-in-out infinite alternate;
+}
+@keyframes kRing {
+  from {
+    transform: scale(0.92);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.1);
+    opacity: 0.55;
+  }
+}
+.k-gem {
+  position: absolute;
+  z-index: 4;
+  padding: 0;
+  border: none;
+  background: none;
+  display: grid;
+  grid-template: 100% / 100%;
+  place-items: center;
+  animation: kAppear 0.35s ease-out backwards;
+}
+.k-gem img {
+  width: 84%;
+  height: 84%;
+  object-fit: contain;
+}
+.k-crown-row {
+  position: absolute;
+  inset: auto 18vw 4vh 0;
+  z-index: 3;
+  display: flex;
+  justify-content: center;
+  gap: 5vw;
+}
+.k-crown-row img {
+  height: 64vh;
+  animation: kAppear 0.6s ease-out backwards;
+}
+
+/* ================= Betlém ================= */
+.k-night {
+  position: absolute;
+  inset: 0;
+  background: #050a28;
+  opacity: 0.34;
+  transition: opacity 3s;
+  pointer-events: none;
+}
+.k-night.off {
+  opacity: 0;
+}
+.k-bstar {
+  position: absolute;
+  z-index: 2;
+  transform: translate(-50%, -50%) scale(0.2);
+  opacity: 0;
+  background: radial-gradient(circle, rgba(255, 236, 160, 0.8), rgba(255, 215, 110, 0.22) 45%, rgba(255, 215, 110, 0) 70%);
+  transition:
+    transform 3s ease-out,
+    opacity 2.2s;
+}
+.k-bstar.on {
+  transform: translate(-50%, -50%);
+  opacity: 1;
+}
+.k-bstar img {
+  position: absolute;
+  width: 72%;
+  right: 29%; /* zrcadlově: ohon doleva, hvězda míří ke chlévu */
+  top: 26%;
+  transform: scaleX(-1);
+}
+.k-visitor {
+  position: absolute;
+  margin-left: -9vh;
+}
+.k-visitor button {
+  position: relative;
+  height: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  transform-origin: 50% 100%;
+  transition: transform 0.8s ease-in-out;
+}
+.k-visitor button > img:first-child {
+  height: 100%;
+}
+.k-visitor.bowed button {
+  transform: rotate(5deg) scaleY(0.95);
+}
+.k-visitor .held {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  height: 25%;
+  transform: translateX(-50%);
+  animation: kHeld 1.2s ease-in-out infinite alternate;
+}
+@keyframes kHeld {
+  from {
+    transform: translateX(-50%) translateY(0);
+  }
+  to {
+    transform: translateX(-50%) translateY(-6%);
+  }
+}
+.k-laid {
+  position: absolute;
+  z-index: 5;
+}
+.k-laid img {
+  height: 100%;
+  transform: translateX(-50%);
+}
+.k-animal {
+  position: absolute;
+  z-index: 3;
+  transform: translate(-50%, 0);
+  transform-origin: 50% 100%;
+  animation: kPop 0.6s ease-out both;
+}
+.k-glimmer {
+  position: absolute;
+  z-index: 6;
+  width: 16vmin;
+  height: 16vmin;
+  margin: -8vmin 0 0 -8vmin;
+  padding: 0;
+  border: none;
+  background: none;
+}
+.k-glimmer i {
+  position: absolute;
+  inset: 12%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fffbe0 0 12%, rgba(255, 225, 130, 0.75) 26%, rgba(255, 215, 110, 0) 70%);
+  animation: kRing 0.9s ease-in-out infinite alternate;
+}
+
+/* ================= K+M+B ================= */
+.k-board {
+  position: absolute;
+  z-index: 3;
+}
+.k-chalk {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  color: #f6f3ea;
+  -webkit-mask: url(/img/kralove/krida.webp) 0 0 / 200px 200px;
+  mask: url(/img/kralove/krida.webp) 0 0 / 200px 200px;
+}
+.k-chalk path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 12;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 1;
+  animation: kDraw 0.35s ease-out both;
+}
+.k-chalk circle {
+  fill: currentColor;
+}
+@keyframes kDraw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.k-chalk.lit {
+  color: #fffae6;
+}
+.k-meaning .k-banner {
+  padding: 0 28vw 0 27vw;
+}
+.k-board-glow {
+  position: absolute;
+  inset: -20% -3%;
+  background: radial-gradient(ellipse, rgba(255, 205, 100, 0.42), rgba(255, 190, 80, 0) 70%);
+  animation: fadeUp 1.2s ease-out both;
+}
+.k-dot {
+  position: absolute;
+  z-index: 2;
+  width: 13vmin;
+  height: 13vmin;
+  margin: -6.5vmin 0 0 -6.5vmin;
+  padding: 0;
+  border: none;
+  background: none;
+  display: grid;
+  place-items: center;
+}
+.k-dot i {
+  width: 5vmin;
+  height: 5vmin;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 25%, #ffd35a 60%, #f09a1e);
+  border: 0.5vmin solid #fff3c4;
+  animation: kDot 0.6s ease-in-out infinite alternate;
+}
+@keyframes kDot {
+  from {
+    transform: scale(0.85);
+  }
+  to {
+    transform: scale(1.2);
+  }
+}
+.k-carolers-in {
+  position: absolute;
+  z-index: 4;
+  left: 2vw;
+  bottom: 0;
+  height: 47vh;
+  animation: vSlideInLeft 1.1s ease-out both;
+}
+@keyframes vSlideInLeft {
+  from {
+    transform: translateX(-40vw);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* ================= Koláč ================= */
+.k-cake::before {
+  /* tmavší pruh pod nadpisem, ať je na větvičkách čitelný */
+  display: block;
+  inset: 0 0 auto;
+  height: 24vh;
+  background: linear-gradient(rgba(58, 20, 8, 0.82) 45%, rgba(58, 20, 8, 0));
+  box-shadow: none;
+}
+.k-cake .k-start {
+  padding-left: 47vw;
+}
+.k-plate {
+  position: absolute;
+  z-index: 1;
+}
+.k-slice {
+  position: absolute;
+  z-index: 2;
+  padding: 0;
+  border: none;
+  background-color: transparent;
+  background-repeat: no-repeat;
+}
+.k-slice.gone {
+  visibility: hidden;
+}
+.k-served {
+  position: absolute;
+  z-index: 3;
+  width: 0;
+  height: 0;
+}
+.k-served > div {
+  background-repeat: no-repeat;
+}
+.k-king-glow {
+  position: absolute;
+  z-index: 2;
+  width: 80vmin;
+  height: 80vmin;
+  margin: -40vmin 0 0 -40vmin;
+  background: radial-gradient(circle, rgba(255, 205, 80, 0.85), rgba(255, 200, 80, 0) 68%);
+  animation: kAppear 0.6s ease-out both;
+}
+.k-almond,
+.k-paper-crown {
+  position: absolute;
+  z-index: 4;
+  animation: kCenterPop 0.6s ease-out both;
+}
+.k-paper-crown {
+  animation-delay: 0.7s;
+}
+@keyframes kCenterPop {
+  0% {
+    transform: translate(-50%, -50%) scale(0.1);
+    opacity: 0;
+  }
+  65% {
+    transform: translate(-50%, -50%) scale(1.18);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -50%);
+  }
+}
+
+/* ================= Koleda ================= */
+.k-house {
+  position: absolute;
+  z-index: 1;
+  padding: 0;
+  border: none;
+  background-color: transparent;
+  background-size: 100% 100%;
+  opacity: 1;
+  transition: opacity 0.9s;
+}
+.k-house.lit {
+  opacity: 0;
+}
+.k-snowbank {
+  position: absolute;
+  z-index: 1;
+  transition: opacity 0.9s;
+}
+.k-singers {
+  position: absolute;
+  z-index: 4;
+  left: 0;
+  transition: transform 1s ease-in-out;
+  pointer-events: none;
+}
+.k-singers img {
+  width: 100%;
+  transform-origin: 50% 100%;
+}
+.k-singers img.sing {
+  animation: kSway 0.95s ease-in-out infinite alternate;
+}
+@keyframes kSway {
+  from {
+    transform: rotate(-2deg);
+  }
+  to {
+    transform: rotate(2deg);
+  }
+}
+.k-lyrics {
+  gap: 1.4vmin;
+  z-index: 8;
+}
+.k-lyrics .k-line {
+  margin: 0;
+  font-size: 6.4vmin;
+  opacity: 0.6;
+  transition: opacity 0.2s;
+}
+.k-lyrics .k-line.on {
+  opacity: 1;
+  color: #ffe08a;
+}
+
+/* ================= úsporný režim ================= */
+.lite .k-star i,
+.lite .k-zzz,
+.lite .k-visitor .held,
+.lite .k-way i {
+  animation: none;
+}
+.lite .k-zzz {
+  opacity: 0.9;
+}
+.lite .k-chalk {
+  -webkit-mask: none;
+  mask: none;
+}

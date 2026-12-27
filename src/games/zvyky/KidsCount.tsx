@@ -11,7 +11,9 @@ import './zvyky.css'
 
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'del', '0', 'ok']
 
-export default function KidsCount({ onDone }: StationProps) {
+type Props = StationProps & { title?: string; bg?: string; snow?: boolean }
+
+export default function KidsCount({ onDone, title = 'Vánoční zvyky', bg = '/img/zvyky/strevic-pokoj.webp', snow = true }: Props) {
   const [typed, setTyped] = useState(() => String(getKids()))
   const [fresh, setFresh] = useState(true) // první stisk číslice přepíše předvyplněné číslo
 
@@ -40,10 +42,10 @@ export default function KidsCount({ onDone }: StationProps) {
   }
 
   return (
-    <div className="layer v-bg" style={{ backgroundImage: 'url(/img/zvyky/strevic-pokoj.webp)' }}>
-      <Snow count={60} opacity={0.6} />
+    <div className="layer v-bg" style={{ backgroundImage: `url(${bg})` }}>
+      {snow && <Snow count={60} opacity={0.6} />}
       <div className="top-banner center" style={{ gap: '1vmin' }}>
-        <h1 className="title v-title">Vánoční zvyky</h1>
+        <h1 className="title v-title">{title}</h1>
         <p className="subtitle">Kolik je nás dnes ve třídě?</p>
       </div>
       <div className="layer center" style={{ pointerEvents: 'none' }}>

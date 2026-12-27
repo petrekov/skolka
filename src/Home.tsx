@@ -7,6 +7,7 @@ import { toggleFullscreen } from './components/GameShell'
 
 // Čertovský úkol (Mikuláš) a Vánoce už na úvodní stránce nejsou, hry zůstávají dostupné na adresách /mikulas a /vanoce.
 const GAMES = [
+  { to: '/kralove', title: 'Tři králové', img: '/img/kralove/karta.webp', kind: 'vanoce zvyky' },
   { to: '/zvyky', title: 'Vánoční zvyky', img: '/img/zvyky/karta.webp', kind: 'vanoce zvyky' },
 ]
 

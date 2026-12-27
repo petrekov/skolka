@@ -6,7 +6,7 @@ import { desertSong, jungleSong, seaSong, spaceSong } from './songs'
 // spokojené zabručení draka, rackové u pirátů…), nic strašidelného.
 
 /** Rozložený akord: každý akord jeden takt, `pat` = pořadí tónů (vyšší index = o oktávu výš). */
-function arp(chords: string[], pat: number[], dur = 1): NoteEvent[] {
+export function arp(chords: string[], pat: number[], dur = 1): NoteEvent[] {
   const out: NoteEvent[] = []
   let step = 0
   for (const c of chords) {
@@ -19,11 +19,11 @@ function arp(chords: string[], pat: number[], dur = 1): NoteEvent[] {
   return out
 }
 /** Držené akordy, každý `len` kroků. */
-function pads(chords: string[], len: number): NoteEvent[] {
+export function pads(chords: string[], len: number): NoteEvent[] {
   return chords.map((c, i) => ({ step: i * len, midi: c.split('+').map(noteToMidi), dur: len, vel: 1 }))
 }
 /** Valčíkový doprovod: basa na první dobu, akord na druhou a třetí (takt = 6 kroků). */
-function waltzBass(bars: [string, string][]): NoteEvent[] {
+export function waltzBass(bars: [string, string][]): NoteEvent[] {
   return bars.flatMap(([root, ch], i) => seq(`${root}:2 ${ch}:2 ${ch}:2`, { start: i * 6 }))
 }
 
