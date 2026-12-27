@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { countPiano } from '../../audio/kralove'
 import { loadPiano } from '../../audio/piano'
 import GameShell, { type Station, type StationProps } from '../../components/GameShell'
-import { preload } from '../zvyky/cover'
+import { preloadSlowly } from '../zvyky/cover'
 import KidsCount from '../zvyky/KidsCount'
 import '../zvyky/zvyky.css'
 import './kralove.css'
@@ -40,7 +40,7 @@ const BACKGROUNDS = ['tabor', 'nebe', 'palac', 'krizovatka', 'stan', 'betlem', '
 
 export default function KraloveGame() {
   useEffect(() => {
-    preload(BACKGROUNDS)
+    void preloadSlowly(BACKGROUNDS)
     loadPiano()
   }, [])
   return <GameShell stations={STATIONS} theme="xmas" />

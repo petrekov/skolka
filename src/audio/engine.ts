@@ -480,7 +480,8 @@ class Player {
     if (!this.song || !this.bus) return
     if (this.nextTime < c.currentTime - 0.5) this.nextTime = c.currentTime + 0.05 // po uspání karty
     // jemné kroky po čtvrtinách kvůli triolám/rytmům
-    while (this.nextTime < c.currentTime + 0.15) {
+    // noty se plánují s předstihem, aby hudba nevynechala, když se slabá tabule na chvilku zasekne
+    while (this.nextTime < c.currentTime + 0.4) {
       const sd = this.stepDur()
       const list = this.byStep.get(this.step)
       if (list)

@@ -395,7 +395,6 @@
   animation: kWalk 0.62s ease-in-out infinite alternate;
 }
 .k-camel.hidden img {
-  filter: brightness(0);
   opacity: 0.42;
 }
 .k-ask {

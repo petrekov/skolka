@@ -41,3 +41,12 @@ export function preload(urls: string[]) {
     img.decode?.().catch(() => {})
   }
 }
+
+/** Totéž, ale jeden po druhém: velká pozadí by jinak slabou tabuli při startu na chvíli zahltila. */
+export async function preloadSlowly(urls: string[]) {
+  for (const u of urls) {
+    const img = new Image()
+    img.src = u
+    await img.decode?.().catch(() => {})
+  }
+}

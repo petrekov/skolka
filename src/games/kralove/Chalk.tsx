@@ -2,6 +2,7 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { sfx } from '../../audio/engine'
 import { homeSong, ksfx } from '../../audio/kralove'
 import type { StationProps } from '../../components/GameShell'
+import { isLite } from '../../perf'
 import { useCover } from '../zvyky/cover'
 import Tale, { type Page } from './Tale'
 import { Banner, BG_H, BG_W, IMG, KINGS, NextButton, StartButton, useStation } from './common'
@@ -114,9 +115,10 @@ export default function Chalk({ onDone }: StationProps) {
       else t += HOP
       frames.push({ transform: at(0), ms: t })
       const ms = lens[i] / speed
-      anims.push(el.animate([{ strokeDashoffset: 1.02 }, { strokeDashoffset: 0 }], { duration: ms, delay: t, fill: 'both', easing: 'linear' }))
+      // na slabé tabuli čára přibývá po kouskách (schová je záře křídy), aby se nápis nepřekresloval každý snímek
+      anims.push(el.animate([{ strokeDashoffset: 1.02 }, { strokeDashoffset: 0 }], { duration: ms, delay: t, fill: 'both', easing: isLite() ? `steps(${Math.max(4, Math.round(lens[i] / 12))}, end)` : 'linear' }))
       timers.push(window.setTimeout(() => ksfx.chalk(), t))
-      const n = Math.max(4, Math.round(lens[i] / 12))
+      const n = Math.max(4, Math.round(lens[i] / 20))
       for (let j = 1; j <= n; j++) frames.push({ transform: at((lens[i] * j) / n), ms: t + (ms * j) / n })
       t += ms
     })

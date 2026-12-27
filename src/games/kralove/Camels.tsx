@@ -62,7 +62,7 @@ export default function Camels({ onDone }: StationProps) {
   const [wrong, setWrong] = useState<Blanket[]>([])
   const rowRef = useRef<HTMLDivElement>(null)
   const { vw, vh } = useCover(BG_W, BG_H)
-  const later = useStation(caravanSong, 0.45, Object.values(COLOR).map((c) => `${IMG}/vel-${c}.webp`))
+  const later = useStation(caravanSong, 0.45, [...Object.values(COLOR), 'stin'].map((c) => `${IMG}/vel-${c}.webp`))
   const task = tasks[step]
 
   // příchod zleva a odchod doprava – jedna animace celé řady
@@ -110,7 +110,7 @@ export default function Camels({ onDone }: StationProps) {
             const hidden = i === task.miss && phase !== 'right' && phase !== 'leave'
             return (
               <div key={i} className={'k-camel' + (hidden ? ' hidden' : '')} style={{ width: w, animationDelay: `${-i * 0.19}s` }}>
-                <img src={`${IMG}/vel-${COLOR[c as Blanket]}.webp`} alt="" draggable={false} />
+                <img src={`${IMG}/vel-${hidden ? 'stin' : COLOR[c as Blanket]}.webp`} alt="" draggable={false} />
                 {hidden && <b className="k-ask">?</b>}
               </div>
             )
