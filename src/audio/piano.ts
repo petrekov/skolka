@@ -1,11 +1,11 @@
 import { audio, inst, type Song } from './engine'
 
-// Klavír pro Tři krále. Přehrává hotové tóny z /public/audio/klavir/<midi>.mp3: uložený je každý
-// třetí půltón, zbytek se dopočítá rychlostí přehrávání. Tóny dělá scripts/klavir.mjs a dají se
-// nahradit nahrávkou skutečného klavíru pod stejnými názvy. V prohlížeči se nic nepočítá.
+// Klavír pro Tři krále: nahrané tóny skutečného klavíru (Salamander Grand Piano, Alexander Holm,
+// CC BY 3.0) v /public/audio/klavir/<midi>.mp3. Uložený je každý třetí půltón, zbytek se dopočítá
+// rychlostí přehrávání. Soubory připravuje scripts/klavir.mjs.
 
-/** Uložené tóny (MIDI čísla 40, 43, … 88). */
-const SAMPLES = Array.from({ length: 17 }, (_, i) => 40 + i * 3)
+/** Uložené tóny (MIDI čísla 39, 42, … 87). */
+const SAMPLES = Array.from({ length: 17 }, (_, i) => 39 + i * 3)
 
 const buffers = new Map<number, AudioBuffer>()
 let loading = false
@@ -36,7 +36,7 @@ inst.piano = (dest, t, freq, dur, vel) => {
   f.frequency.value = Math.min(12000, 900 + freq * 2 + 6500 * Math.min(1, vel))
   const g = c.createGain()
   const off = t + Math.max(0.35, dur) + 0.12
-  g.gain.setValueAtTime(0.42 * vel, t)
+  g.gain.setValueAtTime(0.54 * vel, t)
   g.gain.setTargetAtTime(0.0001, off, 0.28) // puštěná klávesa s trochou pedálu
   src.connect(f).connect(g).connect(dest)
   src.start(t)

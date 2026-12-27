@@ -108,8 +108,10 @@ Na začátku se zadá počet dětí (stejná paměť jako ve Vánočních zvycí
 12. **Koleda** – v šesti domcích zazní po kouskách My tři králové, pak se zpívá celá. Vlastní nahrávka
     se dá uložit jako `public/audio/tri-kralove.mp3` (jinak hraje klavír podle `src/audio/kralove.ts`).
 
-Hudbu hraje klavír (`src/audio/piano.ts`) z tónů `public/audio/klavir/<midi>.mp3`, které vyrobí
-`node scripts/klavir.mjs`. Dají se nahradit nahrávkou skutečného klavíru pod stejnými názvy.
+Hudbu hraje skutečný klavír (`src/audio/piano.ts`): nahrávky Salamander Grand Piano (Yamaha C5),
+autor Alexander Holm, licence [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), přes
+https://tonejs.github.io/audio/salamander/. Upraveno: převod na mono, zkrácení, vyrovnání hlasitosti
+(`node scripts/klavir.mjs <složka s nahrávkami>`) → `public/audio/klavir/<midi>.mp3`.
 
 Vyprávění se čte nahlas, nebo se dá namluvit – když v `public/audio/hlas/` existuje soubor, přehraje
 se sám: `kralove-pribeh-1..4.mp3`, `kralove-herodes-1..3.mp3`, `kralove-dar-kaspar.mp3`,
