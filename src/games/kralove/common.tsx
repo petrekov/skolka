@@ -66,10 +66,12 @@ export function NextButton({ onClick, label = 'Dál' }: { onClick: () => void; l
 
 /** Tečky postupu dole. */
 export function Dots({ n, at }: { n: number; at: number }) {
+  // u hodně kol se tečky zmenší, aby se vešly vedle tlačítka
+  const d = Math.min(2.4, 44 / n)
   return (
-    <div className="v-route-dots">
+    <div className="v-route-dots" style={{ gap: `${d * 0.55}vmin` }}>
       {Array.from({ length: n }, (_, i) => (
-        <i key={i} className={i === at ? 'on' : i < at ? 'done' : ''} />
+        <i key={i} className={i === at ? 'on' : i < at ? 'done' : ''} style={{ width: `${d}vmin`, height: `${d}vmin` }} />
       ))}
     </div>
   )

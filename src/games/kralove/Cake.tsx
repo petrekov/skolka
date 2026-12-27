@@ -42,8 +42,9 @@ function wedge(i: number, n: number, D: number) {
 
 export default function Cake({ onDone }: StationProps) {
   const n = useMemo(() => Math.max(4, getKids()), [])
-  // mandle se najde až v druhé polovině, aby si vybralo co nejvíc dětí
-  const lucky = useMemo(() => Math.floor(n / 2) + Math.floor(Math.random() * Math.ceil(n / 2)), [n])
+  // mandle je předem schovaná v jednom dílku a všechny dílky mají úplně stejnou šanci:
+  // najít ji může první dítě, poslední i kdokoliv mezi nimi
+  const lucky = useMemo(() => Math.floor(Math.random() * n), [n])
   const [phase, setPhase] = useState<Phase>('ready')
   const [taken, setTaken] = useState<number[]>([])
   const [crowned, setCrowned] = useState(false)
@@ -74,7 +75,7 @@ export default function Cake({ onDone }: StationProps) {
     }
     later(550, () => ksfx.drum())
     later(1500, () => {
-      if (t.length - 1 === lucky) {
+      if (i === lucky) {
         setPhase('king')
         setCrowned(true)
         ksfx.fanfare()
@@ -127,7 +128,7 @@ export default function Cake({ onDone }: StationProps) {
       {phase === 'empty' && (
         <Banner id={'e' + last} small title={crowned ? 'Mňam! Dobrou chuť.' : 'Mňam! Uvnitř nic není.'} sub={all ? undefined : `Další si vybírá ${taken.length + 1}. dítě z ${n}`} />
       )}
-      {phase === 'king' && <Banner id="king" title="Mandle! Máme krále!" sub="Dnes nosíš korunu ty." />}
+      {phase === 'king' && <Banner id="king" title="Mandle! Máme krále!" sub={all ? 'Dnes nosíš korunu ty.' : 'Dnes nosíš korunu ty. A ostatní si vezmou koláč taky!'} />}
       {phase === 'ready' && <StartButton label="Krájet" onClick={() => setPhase('choose')} />}
       {crowned && phase !== 'peek' && <NextButton onClick={onDone} />}
     </div>

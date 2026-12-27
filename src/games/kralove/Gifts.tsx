@@ -3,10 +3,12 @@ import { sfx } from '../../audio/engine'
 import { treasureSong } from '../../audio/kralove'
 import type { StationProps } from '../../components/GameShell'
 import { shuffle } from '../zvyky/cover'
+import { getKids } from '../zvyky/kids'
 import { Banner, Dots, FlyFrom, IMG, KINGS, NextButton, StartButton, useStation, wobble } from './common'
 
-// Co zmizelo?: hra pro celou třídu, až děti dary znají z Betléma. Všichni si prohlédnou poklady (nejvýš pět), zavřou oči, jeden zmizí a děti společně volají,
-// který to byl. Nakonec se hádá, který král přinesl který dar.
+// Co zmizelo?: hra pro celou třídu, až děti dary znají z Betléma. Všichni si prohlédnou poklady,
+// zavřou oči, jeden zmizí a pak se hádá, který to byl. Kol je tolik, kolik je dětí.
+// Nakonec se hádá, který král přinesl který dar.
 
 type Thing = { id: string; src: string; title: string; say: string }
 const v = (id: string) => `${IMG}/veci/${id}.webp`
@@ -22,14 +24,17 @@ const THINGS: Thing[] = [
 ]
 const NAME: Record<string, string> = { zlato: 'zlato', kadidlo: 'kadidlo', myrha: 'myrhu' }
 
-/** Kolik pokladů je v kterém kole. Víc než pět si jich pětileté děti nezapamatují. */
+/** Kolik pokladů je v prvních kolech; dál se střídá 3, 4 a 5. Víc než pět si jich děti nezapamatují. */
 const COUNTS = [3, 3, 4, 4, 5]
 type Round = { cards: Thing[]; gone: Thing }
-function makeRounds(): Round[] {
+function makeRounds(count: number): Round[] {
   let last = ''
-  return COUNTS.map((n) => {
-    // zlato, kadidlo a myrha jsou ve hře vždycky
-    const cards = shuffle([...THINGS.slice(0, 3), ...shuffle(THINGS.slice(3)).slice(0, n - 3)])
+  let bag: number[] = [...COUNTS]
+  return Array.from({ length: count }, (_, i) => {
+    if (!bag.length) bag = shuffle([3, 4, 5])
+    const n = bag.shift()!
+    // zpočátku jsou ve hře vždycky zlato, kadidlo a myrha, později cokoliv
+    const cards = i < COUNTS.length ? shuffle([...THINGS.slice(0, 3), ...shuffle(THINGS.slice(3)).slice(0, n - 3)]) : shuffle(THINGS).slice(0, n)
     const gone = shuffle(cards.filter((t) => t.id !== last))[0]
     last = gone.id
     return { cards, gone }
@@ -37,10 +42,10 @@ function makeRounds(): Round[] {
 }
 
 type Phase = 'ready' | 'look' | 'dark' | 'ask' | 'found' | 'who' | 'done'
-const DARK = 3600
+const DARK = 3000
 
 export default function Gifts({ onDone }: StationProps) {
-  const rounds = useMemo(makeRounds, [])
+  const rounds = useMemo(() => makeRounds(getKids()), [])
   const [phase, setPhase] = useState<Phase>('ready')
   const [r, setR] = useState(0)
   const [say, setSay] = useState('')

@@ -3,15 +3,26 @@ import { sfx } from '../../audio/engine'
 import { caravanSong, ksfx } from '../../audio/kralove'
 import type { StationProps } from '../../components/GameShell'
 import { shuffle, useCover } from '../zvyky/cover'
+import { getKids } from '../zvyky/kids'
 import { Banner, BG_H, BG_W, Dots, IMG, NextButton, Riders, StartButton, useStation, wobble } from './common'
 
 // Velbloudí karavana: deky se v řadě pravidelně střídají a děti hádají, jakou má poslední velbloud.
+// Kol je tolik, kolik je dětí. Vzory se opakují v jiných barvách, těžší už nejsou.
 
 const COLOR = { C: 'cervena', M: 'modra', Z: 'zluta', G: 'zelena' } as const
 type Blanket = keyof typeof COLOR
 type Task = { row: string; miss: number; options: Blanket[] }
 
-function makeTasks(): Task[] {
+/** Vzory a kolik barev navíc je v nabídce. Tohle je nejvyšší obtížnost, kterou děti zvládnou. */
+const SHAPES: [string, number][] = [
+  ['ABABAB', 0],
+  ['AABAAB', 1],
+  ['ABCABC', 0],
+  ['ABBABBA', 1],
+  ['ABCABCA', 0],
+]
+
+function makeTasks(count: number): Task[] {
   const pattern = (shape: string, extra: number): Task => {
     // tvar vzoru „ABAB“ se pokaždé vybarví jinak
     const pal = shuffle(['C', 'M', 'Z', 'G'] as Blanket[])
@@ -20,15 +31,32 @@ function makeTasks(): Task[] {
     const others = pal.filter((c) => !used.includes(c)).slice(0, extra)
     return { row, miss: row.length - 1, options: shuffle([...used, ...others]) }
   }
-  // chybí vždycky poslední, aby si děti mohly řadu nejdřív říct nahlas
-  return [pattern('ABABAB', 0), pattern('AABAAB', 1), pattern('ABCABC', 0), pattern('ABBABBA', 1), pattern('ABCABCA', 0)]
+  // Nejdřív vzory postupně, pak pořád dokola v náhodném pořadí; stejný vzor ani stejná odpověď
+  // nejdou hned po sobě. Chybí vždycky poslední, aby si děti mohly řadu nejdřív říct nahlas.
+  const out: Task[] = []
+  let bag: [string, number][] = [...SHAPES]
+  let prev = ''
+  while (out.length < count) {
+    if (!bag.length) {
+      do bag = shuffle(SHAPES)
+      while (bag[0][0] === prev)
+    }
+    const [shape, extra] = bag.shift()!
+    prev = shape
+    const before = out[out.length - 1]
+    let t: Task
+    do t = pattern(shape, extra)
+    while (before && t.row[t.miss] === before.row[before.miss])
+    out.push(t)
+  }
+  return out
 }
 
 type Phase = 'ready' | 'come' | 'ask' | 'right' | 'leave' | 'done'
-const COME = 2600
+const COME = 2000
 
 export default function Camels({ onDone }: StationProps) {
-  const tasks = useMemo(makeTasks, [])
+  const tasks = useMemo(() => makeTasks(getKids()), [])
   const [phase, setPhase] = useState<Phase>('ready')
   const [step, setStep] = useState(0)
   const [wrong, setWrong] = useState<Blanket[]>([])
@@ -48,12 +76,12 @@ export default function Camels({ onDone }: StationProps) {
     setStep(i)
     setWrong([])
     setPhase('come')
-    ksfx.steps(11)
+    ksfx.steps(8)
     later(COME, () => setPhase('ask'))
   }
   const leave = () => {
     setPhase('leave')
-    ksfx.steps(11)
+    ksfx.steps(8)
     later(COME, () => (step + 1 < tasks.length ? start(step + 1) : setPhase('done')))
   }
 
@@ -67,7 +95,7 @@ export default function Camels({ onDone }: StationProps) {
     }
     setPhase('right')
     sfx.cheer()
-    later(2000, leave)
+    later(1600, leave)
   }
 
   const n = task.row.length

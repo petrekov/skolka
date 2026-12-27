@@ -95,14 +95,15 @@ Na začátku se zadá počet dětí (stejná paměť jako ve Vánočních zvycí
 3. **Probuzení králů** – celá třída na krále jemně volá, za 10 vteřin (hvězdičky) se probudí.
 4. **Hvězda** – schová se za jeden ze tří mraků, mraky se promíchají a třída ukazuje, kde je
    (6 kol, 1–5 prohození, čím dál rychleji).
-5. **Karavana** – deky se střídají a děti hádají, jakou má poslední velbloud (5 vzorů).
+5. **Karavana** – deky se střídají a děti hádají, jakou má poslední velbloud. Kol je
+   tolik, kolik je dětí (5 vzorů dokola v jiných barvách).
 6. **Král Herodes** – kdo to byl a proč se mu králové vyhýbají; pak vojáci vykukují zpoza dun
    a karavana jede tam, kde nikdo nebyl (6 kol).
 7. **Betlém** – král položí dar a vypráví se, odkud je, co přivezl a proč; pak zvířátka a hvězda.
-8. **Co zmizelo?** – hra na paměť pro celou třídu (3–5 věcí) a otázka, který král přinesl který dar.
+8. **Co zmizelo?** – hra na paměť, tolik kol, kolik je dětí (vždy 3–5 věcí), a otázka, který král přinesl který dar.
 9. **K+M+B** – kdo jsou koledníci a proč píšou svěcenou křídou nade dveře; pak křída sama napíše
     nápis s letopočtem (od března už příští rok) a celá třída píše s ní rukou ve vzduchu.
-10. **Koláč** – tolik dílků, kolik je dětí; v jednom z druhé poloviny je mandle → král dne.
+10. **Koláč** – tolik dílků, kolik je dětí; mandle je v náhodném z nich → král dne.
 11. **Koleda** – v šesti domcích zazní po kouskách My tři králové, pak se zpívá celá. Vlastní nahrávka
     se dá uložit jako `public/audio/tri-kralove.mp3` (jinak hraje klavír podle `src/audio/kralove.ts`).
 
