@@ -3,10 +3,12 @@ import { sfx } from '../../audio/engine'
 import { ksfx, sneakSong } from '../../audio/kralove'
 import type { StationProps } from '../../components/GameShell'
 import { shuffle, useCover } from '../zvyky/cover'
+import Tale, { type Page } from './Tale'
 import { Banner, BG_H, BG_W, Dots, IMG, NextButton, Riders, StartButton, useStation } from './common'
 
-// Jinou cestou: krále nesmí uvidět hlídači krále Heroda. Hlídači na chvilku vykouknou zpoza
-// dun, děti si zapamatují, kde stojí, a pošlou karavanu tou cestou, kde nikdo nehlídá.
+// Jinou cestou: nejdřív vyprávění, kdo byl Herodes a proč se mu králové vyhýbají (cestou domů,
+// jako v Bibli). Pak hra: Herodovi vojáci na chvilku vykouknou zpoza dun, děti si zapamatují,
+// kde stojí, a pošlou karavanu tou cestou, kde nikdo nehlídá.
 
 const PEAK = [
   { x: 0.152, y: 0.262 },
@@ -23,10 +25,40 @@ const PATHS = [
 const ROUNDS = 6
 const RIDE = 3000
 
-type Phase = 'ready' | 'show' | 'pick' | 'ride' | 'done'
+const PAGES: Page[] = [
+  {
+    bg: `${IMG}/bg-palac.webp`,
+    title: 'Král Herodes',
+    text: 'V zemi, kde se Ježíšek narodil, vládl král Herodes. Měl velký palác, spoustu vojáků a spoustu zlata. Ale nebyl to hodný král. Nikoho neměl rád a pořád se bál, že ho někdo připraví o korunu.',
+    art: <img className="k-t-herod" src={`${IMG}/postavy/herodes.webp`} alt="Král Herodes" draggable={false} />,
+    voice: 'kralove-herodes-1',
+  },
+  {
+    bg: `${IMG}/bg-palac.webp`,
+    title: 'Herodes lže',
+    text: 'Když uslyšel, že se narodil nový král, rozzlobil se. Třem králům ale řekl: „Až to miminko najdete, přijďte mi povědět, kde je. Taky se mu chci poklonit.“ Nebyla to pravda! Chtěl Ježíškovi ublížit.',
+    art: <img className="k-t-herod angry" src={`${IMG}/postavy/herodes-zly.webp`} alt="Rozzlobený Herodes" draggable={false} />,
+    voice: 'kralove-herodes-2',
+  },
+  {
+    bg: `${IMG}/bg-tabor.webp`,
+    title: 'Sen',
+    text: 'V noci se králům zdál zvláštní sen. Někdo jim v něm řekl: „Nevracejte se k Herodovi! Nic mu neříkejte a jděte domů jinou cestou.“ A králové poslechli, aby bylo miminko v bezpečí.',
+    art: (
+      <div className="k-t-sleep">
+        {['kaspar', 'melichar', 'baltazar'].map((k) => (
+          <img key={k} src={`${IMG}/${k}-spi.webp`} alt="" draggable={false} />
+        ))}
+      </div>
+    ),
+    voice: 'kralove-herodes-3',
+  },
+]
+
+type Phase = 'tale' | 'ready' | 'show' | 'pick' | 'ride' | 'done'
 
 export default function Cross({ onDone }: StationProps) {
-  const [phase, setPhase] = useState<Phase>('ready')
+  const [phase, setPhase] = useState<Phase>('tale')
   const [round, setRound] = useState(0)
   const [free, setFree] = useState(1)
   const [up, setUp] = useState<number[]>([])
@@ -36,7 +68,7 @@ export default function Cross({ onDone }: StationProps) {
   const rider = useRef<HTMLDivElement>(null)
   const lastFree = useRef(-1)
   const { map, k } = useCover(BG_W, BG_H)
-  const later = useStation(sneakSong, 0.45, [`${IMG}/duny.webp`, `${IMG}/postavy/hlidac.webp`])
+  const later = useStation(sneakSong, 0.45, [`${IMG}/duny.webp`, `${IMG}/bg-palac.webp`, ...['vojak', 'herodes', 'herodes-zly'].map((x) => `${IMG}/postavy/${x}.webp`)])
 
   const start = (r: number) => {
     // volná cesta není dvakrát za sebou stejná
@@ -106,8 +138,10 @@ export default function Cross({ onDone }: StationProps) {
 
   const [sx, sy] = map(START.x, START.y)
   const rw = 430 * k
-  const gw = 175 * k
+  const gw = 178 * k
   const [fx, fy] = map(0, 141 / BG_H)
+
+  if (phase === 'tale') return <Tale pages={PAGES} last="Pomůžeme jim" onEnd={() => setPhase('ready')} />
 
   return (
     <div className="layer v-bg k-bg" style={{ backgroundImage: `url(${IMG}/bg-krizovatka.webp)` }}>
@@ -117,10 +151,10 @@ export default function Cross({ onDone }: StationProps) {
           <img
             key={i}
             className={'k-guard' + (up.includes(i) ? ' up' : '')}
-            src={`${IMG}/postavy/hlidac.webp`}
+            src={`${IMG}/postavy/vojak.webp`}
             alt=""
             draggable={false}
-            style={{ width: gw, left: x - gw / 2, top: y - gw * 0.8 }}
+            style={{ width: gw, left: x - gw / 2, top: y - gw * 0.82 }}
           />
         )
       })}
@@ -138,6 +172,8 @@ export default function Cross({ onDone }: StationProps) {
         </div>
       )}
 
+      {caught && <img className="k-herod-pop" src={`${IMG}/postavy/herodes-zly.webp`} alt="Herodes se zlobí" draggable={false} />}
+
       {phase === 'pick' &&
         PATHS.map((p, i) => {
           const [x, y] = map(p[3].x, p[3].y)
@@ -148,11 +184,11 @@ export default function Cross({ onDone }: StationProps) {
           )
         })}
 
-      {phase === 'ready' && <Banner bottom title="Jinou cestou" sub="Králové nechtějí potkat Herodovy hlídače. Dívejte se, za kterou dunou nikdo není!" />}
+      {phase === 'ready' && <Banner bottom title="Jinou cestou" sub="Cesty hlídají Herodovi vojáci. Dívejte se dobře, za kterou dunou nikdo není!" />}
       {phase === 'show' && <Banner bottom small id={'s' + round} title="Kdo to tam vykukuje?" />}
-      {phase === 'pick' && <Banner bottom small id={caught ? 'c' : 'p'} title={caught ? 'Stůj! Tady hlídám já!' : 'Kudy mají králové jet?'} />}
+      {phase === 'pick' && <Banner bottom small id={caught ? 'c' : 'p'} title={caught ? 'Pozor, voják!' : 'Kudy mají králové jet?'} />}
       {phase === 'ride' && <Banner bottom small id="r" title="Potichu, po špičkách…" />}
-      {phase === 'done' && <Banner id="d" title="Nikdo nás neviděl!" sub="Králové proklouzli kolem všech hlídačů." />}
+      {phase === 'done' && <Banner id="d" title="Nikdo nás neviděl!" sub="Králové jedou bezpečně domů a miminku se nic nestane." />}
       {phase === 'ready' && <StartButton top="0" onClick={() => start(0)} />}
       {phase !== 'ready' && phase !== 'done' && <Dots n={ROUNDS} at={round} />}
       {phase === 'done' && <NextButton onClick={onDone} />}

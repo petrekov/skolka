@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { music, setMusicVolume, sfx } from '../../audio/engine'
+import { music, setMusicVolume, sfx, type Song } from '../../audio/engine'
 import { countSong } from '../../audio/places'
 import Snow from '../../components/Snow'
 import type { StationProps } from '../../components/GameShell'
@@ -11,20 +11,20 @@ import './zvyky.css'
 
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'del', '0', 'ok']
 
-type Props = StationProps & { title?: string; bg?: string; snow?: boolean }
+type Props = StationProps & { title?: string; bg?: string; snow?: boolean; song?: Song }
 
-export default function KidsCount({ onDone, title = 'Vánoční zvyky', bg = '/img/zvyky/strevic-pokoj.webp', snow = true }: Props) {
+export default function KidsCount({ onDone, title = 'Vánoční zvyky', bg = '/img/zvyky/strevic-pokoj.webp', snow = true, song = countSong }: Props) {
   const [typed, setTyped] = useState(() => String(getKids()))
   const [fresh, setFresh] = useState(true) // první stisk číslice přepíše předvyplněné číslo
 
   useEffect(() => {
     setMusicVolume(0.4)
-    music.play(countSong)
+    music.play(song)
     return () => {
       music.stop()
       setMusicVolume(0.55)
     }
-  }, [])
+  }, [song])
 
   const n = Math.min(MAX_KIDS, Number(typed || 0))
   const press = (k: string) => {

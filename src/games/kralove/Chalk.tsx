@@ -1,12 +1,12 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { sfx } from '../../audio/engine'
 import { homeSong, ksfx } from '../../audio/kralove'
 import type { StationProps } from '../../components/GameShell'
 import { useCover } from '../zvyky/cover'
-import { Banner, BG_H, BG_W, IMG, NextButton, useStation } from './common'
+import { Banner, BG_H, BG_W, Dots, IMG, NextButton, StartButton, useStation } from './common'
 
-// Svěcenou křídou se nade dveře píše K+M+B a letopočet. Děti ťukají na svítící tečky
-// po řadě a čára se mezi nimi nakreslí sama (nic se netahá).
+// Svěcená křída: velké písmeno se pomalu píše samo a děti ho obtahují rukou ve vzduchu.
+// Nejdřív se jen dívají, pak píšou společně s křídou. Nakonec se nade dveřmi objeví celý nápis.
 
 type Pt = [number, number]
 /** Tah křídou: začátek a pak úseky (SVG příkaz, koncový bod). Znak je vysoký 140. */
@@ -37,81 +37,186 @@ export function epiphanyYear(d = new Date()) {
   return d.getFullYear() + (d.getMonth() >= 2 ? 1 : 0)
 }
 
-/** Jedno ťuknutí: tečka a (pokud nezačíná nový tah) čára, která k ní vede. */
-type Node = { x: number; y: number; d?: string; ox: number; glyph: number }
 
+/** Celý nápis: tahy posunuté na své místo. */
 function layout(text: string) {
-  const nodes: Node[] = []
+  const lines: { d: string; x: number }[] = []
   let x = 0
-  ;[...text].forEach((ch, gi) => {
+  for (const ch of text) {
     const g = GLYPH[ch]
-    for (const st of g.strokes) {
-      let from = st.m
-      nodes.push({ x: x + from[0], y: from[1], ox: x, glyph: gi })
-      for (const [cmd, to] of st.s) {
-        nodes.push({ x: x + to[0], y: to[1], d: `M${from[0]} ${from[1]} ${cmd}`, ox: x, glyph: gi })
-        from = to
-      }
-    }
+    for (const st of g.strokes) lines.push({ d: strokePath(st), x })
     x += g.w + GAP
-  })
-  return { nodes, width: x - GAP }
+  }
+  return { lines, width: x - GAP }
 }
+const strokePath = (st: Stroke) => `M${st.m[0]} ${st.m[1]} ` + st.s.map((q) => q[0]).join(' ')
 
 const PAD = 18
+const LETTERS = ['K', 'M', 'B']
+// jednotek za vteřinu (písmeno je vysoké 140); když píšou děti, jde křída pomaleji, ať ruka stíhá
+const SPEED = { watch: 66, draw: 48 }
+const HOP = 900 // přesun na začátek dalšího tahu
+
+/** Velké písmeno, které se píše. Čáru i křídu vede jedna předem spočítaná animace. */
+function BigLetter({ ch, run, speed, onEnd, H }: { ch: string; run: number; speed: number; onEnd: () => void; H: number }) {
+  const g = GLYPH[ch]
+  const svg = useRef<SVGSVGElement>(null)
+  const tip = useRef<HTMLDivElement>(null)
+  const u = H / (140 + PAD * 2)
+  const paths = useMemo(() => g.strokes.map(strokePath), [g])
+  const end = useRef(onEnd)
+  end.current = onEnd
+
+  useLayoutEffect(() => {
+    const els = [...svg.current!.querySelectorAll<SVGPathElement>('.ink')]
+    const at = (p: DOMPoint) => `translate3d(${(p.x + PAD) * u}px, ${(p.y + PAD) * u}px, 0)`
+    const frames: { transform: string; ms: number }[] = []
+    const anims: Animation[] = []
+    const timers: number[] = []
+    let t = 900 // chvilka, než si ruka najde začátek
+    frames.push({ transform: at(els[0].getPointAtLength(0)), ms: 0 })
+    frames.push({ transform: at(els[0].getPointAtLength(0)), ms: t })
+    els.forEach((el, i) => {
+      const len = el.getTotalLength()
+      const ms = (len / speed) * 1000
+      if (i > 0) {
+        t += HOP
+        frames.push({ transform: at(el.getPointAtLength(0)), ms: t })
+      }
+      anims.push(el.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: ms, delay: t, fill: 'both', easing: 'linear' }))
+      timers.push(window.setTimeout(() => ksfx.chalk(), t))
+      const n = Math.max(6, Math.round(len / 9))
+      for (let k = 1; k <= n; k++) frames.push({ transform: at(el.getPointAtLength((len * k) / n)), ms: t + (ms * k) / n })
+      t += ms
+    })
+    const total = t + 200
+    frames.push({ ...frames[frames.length - 1], ms: total })
+    anims.push(
+      tip.current!.animate(
+        frames.map((f) => ({ transform: f.transform, offset: f.ms / total })),
+        { duration: total, fill: 'both', easing: 'linear' },
+      ),
+    )
+    // konec hlásí sama animace, takže na pomalé televizi nic nepředběhne
+    anims[anims.length - 1].onfinish = () => end.current()
+    return () => {
+      anims.forEach((a) => a.cancel())
+      timers.forEach(clearTimeout)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [run, u, ch])
+
+  const W = (g.w + PAD * 2) * u
+  return (
+    <div className="k-big" style={{ width: W, height: H, marginLeft: -W / 2 - window.innerWidth * 0.03 }}>
+      <svg ref={svg} viewBox={`${-PAD} ${-PAD} ${g.w + PAD * 2} ${140 + PAD * 2}`}>
+        {paths.map((d, i) => (
+          <path key={i} d={d} className="guide" />
+        ))}
+        {paths.map((d, i) => (
+          <path key={'i' + i} d={d} className="ink" pathLength={1} />
+        ))}
+      </svg>
+      <div ref={tip} className="k-tip">
+        <i />
+      </div>
+    </div>
+  )
+}
+
+type Phase = 'ready' | 'watch' | 'watched' | 'draw' | 'drawn' | 'final'
 
 export default function Chalk({ onDone }: StationProps) {
   const year = useMemo(() => epiphanyYear(), [])
-  const { nodes, width } = useMemo(() => layout(`K+M+B ${year}`), [year])
-  const [at, setAt] = useState(0)
-  const [done, setDone] = useState(false)
-  const { map, k } = useCover(BG_W, BG_H)
+  const { lines, width } = useMemo(() => layout(`K+M+B ${year}`), [year])
+  const [phase, setPhase] = useState<Phase>('ready')
+  const [li, setLi] = useState(0)
+  const [run, setRun] = useState(0)
+  const [lit, setLit] = useState(false)
+  const { map, k, vh } = useCover(BG_W, BG_H)
   const later = useStation(homeSong, 0.35, [`${IMG}/krida.webp`, `${IMG}/postavy/kolednici.webp`])
+  const ch = LETTERS[li]
+  const LINE_MS = 260
 
-  const tap = () => {
-    if (at >= nodes.length) return
-    ksfx.chalk()
-    const n = at + 1
-    setAt(n)
-    // dopsaný celý znak potěší
-    if (n === nodes.length || nodes[n].glyph !== nodes[at].glyph) later(300, () => sfx.sparkle())
-    if (n === nodes.length)
-      later(1100, () => {
-        setDone(true)
-        sfx.cheer()
-      })
+  const play = (p: 'watch' | 'draw') => {
+    setPhase(p)
+    setRun((r) => r + 1)
+  }
+  const nextLetter = () => {
+    if (li + 1 < LETTERS.length) {
+      setLi(li + 1)
+      play('watch')
+    } else setPhase('final')
+  }
+  useEffect(() => {
+    if (phase !== 'final') return
+    lines.forEach((_, i) => i % 2 === 0 && later(400 + i * LINE_MS, () => ksfx.chalk()))
+    later(400 + lines.length * LINE_MS + 500, () => {
+      setLit(true)
+      sfx.cheer()
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase])
+
+  if (phase !== 'final') {
+    // tabule nade dveřmi zblízka
+    const Z = 2.45
+    const [cx, cy] = [0.5 * BG_W * k * Z, 0.283 * BG_H * k * Z]
+    return (
+      <div
+        className="layer v-bg k-bg"
+        style={{
+          backgroundImage: `url(${IMG}/bg-dvere.webp)`,
+          backgroundSize: `${BG_W * k * Z}px ${BG_H * k * Z}px`,
+          backgroundPosition: `${window.innerWidth / 2 - cx}px ${vh / 2 - cy}px`,
+        }}
+      >
+        {phase !== 'ready' && <BigLetter key={ch} ch={ch} run={run} speed={phase === 'draw' || phase === 'drawn' ? SPEED.draw : SPEED.watch} H={vh * 0.68} onEnd={() => {
+          sfx.sparkle()
+          setPhase((p) => (p === 'watch' ? 'watched' : 'drawn'))
+        }} />}
+        {phase === 'ready' && <Banner title="Píšeme svěcenou křídou" sub="Na Tři krále se píše nade dveře K + M + B. Napíšeme to spolu – prstem do vzduchu!" />}
+        {phase === 'watch' && <Banner id={'w' + li} small title="Dívejte se, jak křída píše…" />}
+        {phase === 'watched' && <Banner id={'x' + li} small title="Teď vy! Zvedněte ruku." />}
+        {phase === 'draw' && <Banner id={'d' + li} small title="Pište do vzduchu spolu s křídou" />}
+        {phase === 'drawn' && <Banner id={'n' + li} small title={`Výborně! To je ${ch} jako ${{ K: 'Kašpar', M: 'Melichar', B: 'Baltazar' }[ch]}.`} />}
+        {phase === 'ready' && <StartButton top="10vh" onClick={() => play('watch')} />}
+        {phase === 'watched' && <NextButton label="Píšeme" onClick={() => play('draw')} />}
+        {phase === 'drawn' && (
+          <>
+            <button className="big-btn green k-again" onClick={() => play('draw')}>
+              Ještě jednou
+            </button>
+            <NextButton onClick={nextLetter} />
+          </>
+        )}
+        {phase !== 'ready' && <Dots n={3} at={li} />}
+      </div>
+    )
   }
 
-  // nápis se vejde do tabule nade dveřmi
+  // celý nápis se vejde do tabule nade dveřmi
   const [bx, by] = map(0.5, 0.285)
   const W = Math.min(1470 * k, window.innerWidth * 0.88)
-  const u = W / (width + PAD * 2)
-  const H = (140 + PAD * 2) * u
-  const cur = nodes[at]
-
+  const H = ((140 + PAD * 2) * W) / (width + PAD * 2)
   return (
     <div className="layer v-bg k-bg" style={{ backgroundImage: `url(${IMG}/bg-dvere.webp)` }}>
       <div className="k-board" style={{ left: bx - W / 2, top: by - H / 2, width: W, height: H }}>
-        {done && <span className="k-board-glow" />}
-        <svg className={'k-chalk' + (done ? ' lit' : '')} viewBox={`${-PAD} ${-PAD} ${width + PAD * 2} ${140 + PAD * 2}`}>
-          {nodes.slice(0, at).map((n, i) => (n.d ? <path key={i} d={n.d} transform={`translate(${n.ox} 0)`} pathLength={1} /> : <circle key={i} cx={n.x} cy={n.y} r={6} />))}
+        {lit && <span className="k-board-glow" />}
+        <svg className={'k-chalk' + (lit ? ' lit' : '')} viewBox={`${-PAD} ${-PAD} ${width + PAD * 2} ${140 + PAD * 2}`}>
+          {lines.map((n, i) => (
+            <path key={i} d={n.d} transform={`translate(${n.x} 0)`} pathLength={1} style={{ animationDelay: `${400 + i * LINE_MS}ms` }} />
+          ))}
         </svg>
-        {cur && (
-          <button key={at} className={'k-dot' + (cur.d ? '' : ' first')} style={{ left: (cur.x + PAD) * u, top: (cur.y + PAD) * u }} onClick={tap} aria-label="Další tečka">
-            <i />
-          </button>
-        )}
       </div>
-
-      {done && <img className="k-carolers-in" src={`${IMG}/postavy/kolednici.webp`} alt="Koledníci" draggable={false} />}
-
-      {!done && <Banner bottom title="Píšeme svěcenou křídou" sub="Ťukejte na svítící tečky a nápis se napíše." />}
-      {done && (
+      {lit && <img className="k-carolers-in" src={`${IMG}/postavy/kolednici.webp`} alt="Koledníci" draggable={false} />}
+      {!lit && <Banner bottom small title="A teď celý nápis…" />}
+      {lit && (
         <div className="k-meaning">
           <Banner bottom id="d" title="Hotovo!" sub="Kašpar, Melichar a Baltazar. A latinsky to znamená: Kristus ať žehná tomuto domu." />
         </div>
       )}
-      {done && <NextButton onClick={onDone} />}
+      {lit && <NextButton onClick={onDone} />}
     </div>
   )
 }

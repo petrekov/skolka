@@ -2,11 +2,13 @@ import { useState } from 'react'
 import { inst, midiToFreq, audio, sfx, sfxOut } from '../../audio/engine'
 import { ksfx, stableSong } from '../../audio/kralove'
 import type { StationProps } from '../../components/GameShell'
+import { useVoice } from '../vanoce/useVoice'
 import { useCover } from '../zvyky/cover'
+import { TaleText } from './Tale'
 import { Banner, BG_H, BG_W, FlyFrom, IMG, KINGS, NextButton, useStation } from './common'
 
-// Betlém: tichý vrchol cesty. Králové položí dary, ze tmy vykouknou zvířátka
-// a nad chlévem se rozzáří hvězda.
+// Betlém: tichý vrchol cesty. Králové položí dary a ke každému je vyprávění: odkud král je,
+// co nese a proč zrovna tohle. Pak ze tmy vykouknou zvířátka a nad chlévem se rozzáří hvězda.
 
 const KING_AT = [
   { x: 0.1, y: 0.86 },
@@ -25,11 +27,6 @@ const ANIMALS = [
   { id: 'ovce', x: 0.485, y: 0.94, h: 175, snd: ksfx.sheep },
   { id: 'jehne', x: 0.61, y: 0.965, h: 110, snd: ksfx.lamb },
 ]
-const LINE: Record<string, string> = {
-  kaspar: 'Přináším ti kadidlo, ať to tu krásně voní.',
-  melichar: 'Přináším ti zlato, malý králi.',
-  baltazar: 'Přináším ti myrhu, abys byl zdravý.',
-}
 
 /** Tichý akord k položení daru. */
 function chord(i: number) {
@@ -39,12 +36,12 @@ function chord(i: number) {
     [67, 70, 74],
     [69, 72, 77],
   ][i]
-  ch.forEach((m, j) => inst.bell(sfxOut(), t + j * 0.12, midiToFreq(m + 12), 1.4, 0.7))
+  ch.forEach((m, j) => inst.piano(sfxOut(), t + j * 0.12, midiToFreq(m), 2, 0.7))
 }
 
 export default function Stable({ onDone }: StationProps) {
   const [given, setGiven] = useState<string[]>([])
-  const [busy, setBusy] = useState(false)
+  const [telling, setTelling] = useState<number | null>(null) // který král právě vypráví
   const [came, setCame] = useState<string[]>([])
   const [step, setStep] = useState<'gifts' | 'animals' | 'star' | 'done'>('gifts')
   const { map, k, vw } = useCover(BG_W, BG_H)
@@ -56,17 +53,18 @@ export default function Stable({ onDone }: StationProps) {
 
   const give = (i: number) => {
     const king = KINGS[i]
-    if (busy || step !== 'gifts' || given.includes(king.id)) return
-    setBusy(true)
+    if (telling !== null || step !== 'gifts' || given.includes(king.id)) return
+    setTelling(i)
     const g = [...given, king.id]
     setGiven(g)
     chord(g.length - 1)
     later(1000, () => sfx.pop(0.7))
-    later(2600, () => {
-      setBusy(false)
-      if (g.length === 3) later(400, () => setStep('animals'))
-    })
   }
+  const told = () => {
+    setTelling(null)
+    if (given.length === 3) later(500, () => setStep('animals'))
+  }
+  useVoice(telling === null ? undefined : `kralove-dar-${KINGS[telling].id}`)
   const call = (i: number) => {
     const a = ANIMALS[i]
     if (came.includes(a.id)) return
@@ -83,7 +81,6 @@ export default function Stable({ onDone }: StationProps) {
     }
   }
 
-  const last = given[given.length - 1]
   const [starX, starY] = map(0.16, 0.17)
 
   return (
@@ -109,7 +106,7 @@ export default function Stable({ onDone }: StationProps) {
         const h = 400 * k
         const has = given.includes(king.id)
         return (
-          <FlyFrom key={king.id} dx={-vw * 0.5} dy={0} ms={1600 + (2 - i) * 350} className={'k-visitor' + (has ? ' bowed' : '')} style={{ left: x, top: y - h, height: h, zIndex: i === 1 ? 4 : 3 }}>
+          <FlyFrom key={king.id} dx={-vw * 0.5} dy={0} ms={1600 + (2 - i) * 350} className={'k-visitor' + (has ? ' bowed' : '') + (telling === i ? ' tells' : '')} style={{ left: x, top: y - h, height: h, zIndex: i === 1 ? 4 : 3 }}>
             <button onClick={() => give(i)} aria-label={king.name}>
               <img src={`${IMG}/${king.id}.webp`} alt={king.name} draggable={false} />
               {!has && <img className="held" src={`${IMG}/veci/${king.gift}.webp`} alt="" draggable={false} />}
@@ -129,8 +126,17 @@ export default function Stable({ onDone }: StationProps) {
         )
       })}
 
-      {step === 'gifts' && !last && <Banner id="b" title="Jsme v Betlémě!" sub="Ťukněte na krále, ať položí svůj dar." />}
-      {step === 'gifts' && last && <Banner id={last} small title={busy ? LINE[last] : given.length < 3 ? 'A kdo další?' : 'Děkujeme, králové!'} />}
+      {step === 'gifts' && given.length === 0 && <Banner id="b" title="Jsme v Betlémě!" sub="Ťukněte na krále, ať položí svůj dar." />}
+      {step === 'gifts' && given.length > 0 && telling === null && <Banner id={'g' + given.length} small title={given.length < 3 ? 'A kdo další?' : 'Děkujeme, králové!'} />}
+      {telling !== null && (
+        <>
+          <TaleText key={telling} top>
+            <h2 style={{ color: KINGS[telling].color }}>{KINGS[telling].name}</h2>
+            <p>{KINGS[telling].tale}</p>
+          </TaleText>
+          <NextButton onClick={told} />
+        </>
+      )}
       {step === 'animals' && <Banner id="a" small title="Někdo se tam schovává…" sub="Ťukněte na světýlka!" />}
       {step === 'star' && <Banner id="s" small title="Pššt… miminko usíná." />}
       {step === 'done' && <Banner id="d" title="Pššt…" sub="Zkusíme být chviličku úplně potichu?" />}

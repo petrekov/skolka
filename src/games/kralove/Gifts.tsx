@@ -3,62 +3,72 @@ import { sfx } from '../../audio/engine'
 import { treasureSong } from '../../audio/kralove'
 import type { StationProps } from '../../components/GameShell'
 import { shuffle } from '../zvyky/cover'
-import { Banner, FlyFrom, IMG, KINGS, NextButton, StartButton, useStation, wobble } from './common'
+import { Banner, Dots, FlyFrom, IMG, KINGS, NextButton, StartButton, useStation, wobble } from './common'
 
-// Dary: pexeso pro celou třídu (šest dvojic) a pak otázka, který král nese který dar.
+// Co zmizelo?: hra pro celou třídu najednou. Všichni si prohlédnou poklady, zavřou oči, jeden
+// poklad zmizí a děti společně volají, který to byl. Nakonec se hádá, který král nese který dar.
 
-const THINGS: { id: string; title: string; say: string }[] = [
-  { id: 'zlato', title: 'Zlato!', say: 'Lesklý dar pro krále.' },
-  { id: 'kadidlo', title: 'Kadidlo!', say: 'Když se zapálí, krásně voní.' },
-  { id: 'myrha', title: 'Myrha!', say: 'Vzácná vonná mast, která hojí.' },
-  { id: 'hvezda', title: 'Hvězda!', say: 'Ukazuje králům cestu.' },
-  { id: 'koruna', title: 'Koruna!', say: 'Tu nosí každý král.' },
-  { id: 'lucerna', title: 'Lucerna!', say: 'Svítí na cestu v noci.' },
+type Thing = { id: string; src: string; title: string; say: string }
+const v = (id: string) => `${IMG}/veci/${id}.webp`
+const THINGS: Thing[] = [
+  { id: 'zlato', src: v('zlato'), title: 'Zlato!', say: 'Vzácný dar pro opravdového krále.' },
+  { id: 'kadidlo', src: v('kadidlo'), title: 'Kadidlo!', say: 'Když se zapálí, krásně voní.' },
+  { id: 'myrha', src: v('myrha'), title: 'Myrha!', say: 'Vonná mast, která hojí rány.' },
+  { id: 'hvezda', src: v('hvezda'), title: 'Hvězda!', say: 'Ukazuje králům cestu.' },
+  { id: 'koruna', src: v('koruna'), title: 'Koruna!', say: 'Tu nosí každý král.' },
+  { id: 'lucerna', src: v('lucerna'), title: 'Lucerna!', say: 'Svítí na cestu v noci.' },
+  { id: 'mapa', src: v('mapa'), title: 'Mapa!', say: 'Podle ní se hledá cesta pouští.' },
+  { id: 'velbloud', src: `${IMG}/vel-cervena.webp`, title: 'Velbloud!', say: 'Bez něj by králové daleko nedošli.' },
 ]
 const NAME: Record<string, string> = { zlato: 'zlato', kadidlo: 'kadidlo', myrha: 'myrhu' }
 
-type Phase = 'ready' | 'play' | 'who' | 'done'
+/** Kolik pokladů je v kterém kole; od čtvrtého kola se navíc promíchají. */
+const COUNTS = [3, 4, 5, 6, 7, 8]
+type Round = { before: Thing[]; after: Thing[]; gone: Thing }
+function makeRounds(): Round[] {
+  let last = ''
+  return COUNTS.map((n, r) => {
+    // zlato, kadidlo a myrha jsou ve hře vždycky
+    const before = shuffle([...THINGS.slice(0, 3), ...shuffle(THINGS.slice(3)).slice(0, n - 3)])
+    const gone = shuffle(before.filter((t) => t.id !== last))[0]
+    last = gone.id
+    return { before, gone, after: r < 3 ? before : shuffle(before) }
+  })
+}
+
+type Phase = 'ready' | 'look' | 'dark' | 'ask' | 'found' | 'who' | 'done'
+const DARK = 3600
 
 export default function Gifts({ onDone }: StationProps) {
-  const cards = useMemo(() => shuffle([...THINGS, ...THINGS].map((t, i) => ({ ...t, key: i }))), [])
+  const rounds = useMemo(makeRounds, [])
   const [phase, setPhase] = useState<Phase>('ready')
-  const [open, setOpen] = useState<number[]>([])
-  const [found, setFound] = useState<string[]>([])
+  const [r, setR] = useState(0)
   const [say, setSay] = useState('')
   const quiz = useMemo(() => shuffle(KINGS), [])
   const [q, setQ] = useState(0)
   const [given, setGiven] = useState(false)
-  const later = useStation(treasureSong, 0.4, [...THINGS.map((t) => `${IMG}/veci/${t.id}.webp`), ...KINGS.map((k) => `${IMG}/${k.id}.webp`)])
+  const later = useStation(treasureSong, 0.4, [...THINGS.map((t) => t.src), ...KINGS.map((k) => `${IMG}/${k.id}.webp`)])
+  const round = rounds[r]
 
-  const flip = (i: number) => {
-    if (phase !== 'play' || open.length === 2 || open.includes(i) || found.includes(cards[i].id)) return
-    sfx.pop(1.1)
-    const o = [...open, i]
-    setOpen(o)
-    if (o.length < 2) return
-    const [a, b] = o.map((x) => cards[x])
-    if (a.id === b.id) {
-      later(450, () => {
-        sfx.sparkle()
-        const f = [...found, a.id]
-        setFound(f)
-        setOpen([])
-        setSay(a.say)
-        if (f.length === THINGS.length) {
-          later(700, () => sfx.cheer())
-          later(2800, () => {
-            setSay('')
-            setPhase('who')
-          })
-        }
-      })
-    } else {
-      setSay('')
-      later(1500, () => {
-        setOpen([])
-        sfx.whoosh(0.2)
-      })
-    }
+  const close = () => {
+    setPhase('dark')
+    sfx.whoosh(0.5)
+    later(DARK, () => {
+      setPhase('ask')
+      sfx.sparkle()
+    })
+  }
+  const reveal = () => {
+    if (phase !== 'ask') return
+    setPhase('found')
+    sfx.cheer()
+  }
+  const next = () => {
+    if (r + 1 < rounds.length) {
+      setR(r + 1)
+      setPhase('look')
+      sfx.pop(1)
+    } else setPhase('who')
   }
 
   const giveTo = (i: number, el: Element) => {
@@ -82,23 +92,32 @@ export default function Gifts({ onDone }: StationProps) {
 
   const cur = quiz[q]
   const curAt = KINGS.findIndex((k) => k.id === cur.id)
+  const cards = phase === 'ready' || phase === 'look' || phase === 'dark' ? round.before : round.after
+  const n = cards.length
+  const cols = n <= 4 ? n : Math.ceil(n / 2)
+  const showCards = phase !== 'who' && phase !== 'done'
 
   return (
     <div className="layer v-bg k-bg k-tent" style={{ backgroundImage: `url(${IMG}/bg-stan.webp)` }}>
-      {(phase === 'ready' || phase === 'play') && (
-        <div className={'k-cards' + (phase === 'ready' ? ' wait' : '')}>
-          {cards.map((c, i) => {
-            const isFound = found.includes(c.id)
-            const face = open.includes(i) || isFound
+      {showCards && (
+        <div className={'k-cards' + (n <= 4 ? ' one' : '') + (phase === 'ready' ? ' wait' : '')} style={{ width: `calc(${cols} * var(--cw) + ${cols - 1} * 2.4vh)` }}>
+          {cards.map((c) => {
+            const gone = c.id === round.gone.id && (phase === 'ask' || phase === 'found')
+            const face = !gone || phase === 'found'
             return (
-              <button key={c.key} className={'k-pex' + (isFound ? ' found' : '')} onClick={() => flip(i)} aria-label="Kartička">
-                {/* otočení = zúžit a zase roztáhnout (levnější než 3D) */}
+              <button key={r + c.id} className={'k-pex' + (gone ? ' gap' : '')} onClick={gone ? reveal : undefined} aria-label={gone ? 'Co zmizelo?' : c.title}>
                 <span key={face ? 'f' : 'b'} className={face ? 'face' : 'back'}>
-                  {face && <img src={`${IMG}/veci/${c.id}.webp`} alt="" draggable={false} />}
+                  {face && <img src={c.src} alt="" draggable={false} />}
                 </span>
               </button>
             )
           })}
+        </div>
+      )}
+      {phase === 'dark' && (
+        <div className="k-dark">
+          <h1 className="title v-title">Zavřete oči…</h1>
+          <p className="subtitle">Nedívat se! Jeden poklad se právě schovává.</p>
         </div>
       )}
 
@@ -117,7 +136,6 @@ export default function Gifts({ onDone }: StationProps) {
           )}
         </>
       )}
-
       {phase === 'done' && (
         <div className="k-gifts-done">
           {KINGS.map((k, i) => (
@@ -128,11 +146,17 @@ export default function Gifts({ onDone }: StationProps) {
         </div>
       )}
 
-      {phase === 'ready' && <Banner title="Dary pro Ježíška" sub="Najděte dvojice. Co všechno si králové vezou?" />}
-      {phase === 'play' && <Banner small id={say || 'p'} title={THINGS.find((t) => t.say === say)?.title ?? 'Najděte dva stejné obrázky'} sub={say || undefined} />}
+      {phase === 'ready' && <Banner title="Co zmizelo?" sub="Králové si prohlížejí, co všechno vezou. Hrajeme všichni spolu!" />}
+      {phase === 'look' && <Banner id={'l' + r} small title="Co tady vidíte?" sub="Všechno pojmenujte a dobře si to zapamatujte." />}
+      {phase === 'ask' && <Banner id={'a' + r} small title="Co zmizelo?" sub="Zavolejte to všichni! Pak ťukněte na hvězdu." />}
+      {phase === 'found' && <Banner id={'f' + r} small title={round.gone.title} sub={round.gone.say} />}
       {phase === 'who' && <Banner small id={'w' + q + given} title={given ? `Ano! ${cur.name} nese ${NAME[cur.gift]}.` : `Který král nese ${NAME[cur.gift]}?`} sub={say || undefined} />}
       {phase === 'done' && <Banner id="d" title="Všechny dary máme!" sub="Zlato, kadidlo a myrha. Můžeme jet dál." />}
-      {phase === 'ready' && <StartButton top="10vh" onClick={() => setPhase('play')} />}
+
+      {phase === 'ready' && <StartButton top="10vh" onClick={() => setPhase('look')} />}
+      {phase === 'look' && <NextButton label="Zavřít oči" onClick={close} />}
+      {phase === 'found' && <NextButton onClick={next} />}
+      {showCards && phase !== 'ready' && <Dots n={rounds.length} at={r} />}
       {phase === 'done' && <NextButton onClick={onDone} />}
     </div>
   )

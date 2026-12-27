@@ -7,11 +7,11 @@ export const IMG = '/img/kralove'
 export const BG_W = 1672
 export const BG_H = 941
 
-export type King = { id: 'kaspar' | 'melichar' | 'baltazar'; name: string; from: string; gift: 'zlato' | 'kadidlo' | 'myrha'; carries: string; color: string }
+export type King = { id: 'kaspar' | 'melichar' | 'baltazar'; name: string; from: string; gift: 'zlato' | 'kadidlo' | 'myrha'; carries: string; color: string; tale: string }
 export const KINGS: King[] = [
-  { id: 'kaspar', name: 'Kašpar', from: 'z daleké Indie', gift: 'kadidlo', carries: 'voňavé kadidlo', color: '#c8323a' },
-  { id: 'melichar', name: 'Melichar', from: 'z daleké Persie', gift: 'zlato', carries: 'truhlu zlata', color: '#3560c8' },
-  { id: 'baltazar', name: 'Baltazar', from: 'z daleké Afriky', gift: 'myrha', carries: 'vzácnou myrhu', color: '#1f8a4c' },
+  { id: 'kaspar', name: 'Kašpar', from: 'z daleké Indie', gift: 'kadidlo', carries: 'voňavé kadidlo', color: '#c8323a', tale: 'Kašpar přijel z daleké Indie a přivezl kadidlo. Kadidlo je pryskyřice ze stromu. Když se zapálí, krásně voní a kouř z něj stoupá až k nebi. Lidé ho pálili, když se modlili. Kašpar ho dává Ježíškovi, protože ví, že tohle miminko přišlo z nebe.' },
+  { id: 'melichar', name: 'Melichar', from: 'z daleké Persie', gift: 'zlato', carries: 'truhlu zlata', color: '#3560c8', tale: 'Melichar přijel z daleké Persie a přivezl zlato. Zlato je vzácné a lesklé a dávalo se jen těm největším králům. Melichar tím Ježíškovi říká: I když ležíš v chlévě na seně, pro mě jsi opravdový král.' },
+  { id: 'baltazar', name: 'Baltazar', from: 'z daleké Afriky', gift: 'myrha', carries: 'vzácnou myrhu', color: '#1f8a4c', tale: 'Baltazar přijel z daleké Afriky a přivezl myrhu. Z myrhy se dělala vonná mast, která hojila rány a mírnila bolest. Baltazar tím říká: Budeš člověk jako my. I tebe bude někdy něco bolet, a ty budeš lidem pomáhat.' },
 ]
 
 /** Hudba stanice, předem načtené obrázky a časovače, které se při odchodu samy zruší. */

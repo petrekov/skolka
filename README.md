@@ -91,17 +91,29 @@ Cesta za hvězdou do Betléma a pak tradice doma. Všechno se ovládá ťuknutí
 Na začátku se zadá počet dětí (stejná paměť jako ve Vánočních zvycích).
 
 1. **Kolik nás je**
-2. **Probuzení králů** – každého krále vzbudí čtyři ťuknutí, pak se představí.
-3. **Hvězda** – jedna z hvězd se na chvilku ukáže jako kometa; děti ji pak najdou (7 kol, 5–17 hvězd).
-4. **Karavana** – spočítat velbloudy (4, 6, 8) a doplnit barvu deky v řadě (5 vzorů).
-5. **Jinou cestou** – hlídači vykouknou zpoza dun; karavana jede tam, kde nikdo nebyl (6 kol).
-6. **Dary** – pexeso (6 dvojic) a otázka, který král nese který dar.
-7. **Koruny** – drahokamy podle tvaru důlku, podle souměrnosti a zpaměti.
-8. **Betlém** – králové položí dary, přijdou zvířátka, rozsvítí se hvězda.
-9. **K+M+B** – ťukáním na tečky se křídou napíše nápis s letopočtem (od března už příští rok).
-10. **Koláč** – tolik dílků, kolik je dětí; v jednom z druhé poloviny je mandle → král dne.
-11. **Koleda** – v šesti domcích zazní po kouskách My tři králové, pak se zpívá celá. Vlastní nahrávka
-    se dá uložit jako `public/audio/tri-kralove.mp3` (jinak hraje syntéza ze `src/audio/kralove.ts`).
+2. **Příběh** – čtyři obrazy: nová hvězda, kdo jsou tři králové, ke komu jdou a proč.
+3. **Probuzení králů** – celá třída na krále jemně volá, za 10 vteřin (hvězdičky) se probudí.
+4. **Hvězda** – postřehová hra: kometa se pokaždé rozzáří jinde (2,3 s → 1,15 s); chytá se tolikrát,
+   kolik je dětí.
+5. **Karavana** – spočítat velbloudy (odpovědi jsou puntíky jako na kostce) a doplnit barvu deky v řadě.
+6. **Dary** – „Co zmizelo?“ pro celou třídu (3–8 pokladů, od 4. kola se promíchají) a otázka, který
+   král nese který dar.
+7. **Koruny** – barevné řady: jaký drahokam následuje (6 vzorů od ABAB po ABCD).
+8. **Betlém** – král položí dar a vypráví se, odkud je, co nese a proč; pak zvířátka a hvězda.
+9. **Jinou cestou** – kdo byl Herodes a proč se mu králové vyhýbají; pak vojáci vykukují zpoza dun
+   a karavana jede tam, kde nikdo nebyl (6 kol).
+10. **K+M+B** – křída píše velké K, M, B a děti písmena obtahují ve vzduchu; nakonec se objeví celý
+    nápis s letopočtem (od března už příští rok).
+11. **Koláč** – tolik dílků, kolik je dětí; v jednom z druhé poloviny je mandle → král dne.
+12. **Koleda** – v šesti domcích zazní po kouskách My tři králové, pak se zpívá celá. Vlastní nahrávka
+    se dá uložit jako `public/audio/tri-kralove.mp3` (jinak hraje klavír podle `src/audio/kralove.ts`).
+
+Hudbu hraje klavír (`src/audio/piano.ts`) z tónů `public/audio/klavir/<midi>.mp3`, které vyrobí
+`node scripts/klavir.mjs`. Dají se nahradit nahrávkou skutečného klavíru pod stejnými názvy.
+
+Vyprávění se čte nahlas, nebo se dá namluvit – když v `public/audio/hlas/` existuje soubor, přehraje
+se sám: `kralove-pribeh-1..4.mp3`, `kralove-herodes-1..3.mp3`, `kralove-dar-kaspar.mp3`,
+`kralove-dar-melichar.mp3`, `kralove-dar-baltazar.mp3`.
 
 Zdroje obrázků jsou v `assets-src/kralove`. Odvozené obrázky (duny, zhasnuté domky, důlky, křída) dělá
 `node scripts/kralove-derivaty.mjs`.

@@ -3,58 +3,64 @@ import { sfx } from '../../audio/engine'
 import { campSong, ksfx } from '../../audio/kralove'
 import type { StationProps } from '../../components/GameShell'
 import { useCover } from '../zvyky/cover'
-import { Banner, BG_H, BG_W, IMG, KINGS, NextButton, useStation, wobble } from './common'
+import { Banner, BG_H, BG_W, IMG, KINGS, NextButton, StartButton, useStation, wobble } from './common'
 
-// Probuzení králů: tři králové spí ve stanech. Děti na ně ťukají, až se vzbudí,
-// a každý král se představí – kdo je, odkud jde a co nese.
+// Probuzení králů: králové spí ve stanech a celá třída je společně jemně volá.
+// Deset hvězdiček se postupně rozsvítí (jedna za vteřinu) a králové se vzbudí a představí.
 
 const TENT_X = [0.165, 0.5, 0.833]
 const FLOOR = 0.635
-const NEED = 4 // kolik ťuknutí krále probudí
+const STARS = 10
+
+type Phase = 'ready' | 'call' | 'wake' | 'done'
 
 export default function Wake({ onDone }: StationProps) {
-  const [taps, setTaps] = useState([0, 0, 0])
-  const [done, setDone] = useState(false)
+  const [phase, setPhase] = useState<Phase>('ready')
+  const [lit, setLit] = useState(0)
+  const [awake, setAwake] = useState(0)
   const { map, k, vw } = useCover(BG_W, BG_H)
   const later = useStation(campSong, 0.35, [
     ...KINGS.flatMap((x) => [`${IMG}/${x.id}-spi.webp`, `${IMG}/${x.id}.webp`, `${IMG}/veci/${x.gift}.webp`]),
     `${IMG}/veci/hvezda.webp`,
   ])
-  const awake = taps.filter((t) => t >= NEED).length
 
-  // dokud někdo spí, občas chrupne
-  const sleeping = awake < 3
+  // než se začne volat, občas někdo chrupne
   useEffect(() => {
-    if (!sleeping) return
-    const iv = window.setInterval(() => ksfx.snore(), 3600)
+    if (phase !== 'ready') return
+    const iv = window.setInterval(() => ksfx.snore(), 3800)
     return () => clearInterval(iv)
-  }, [sleeping])
+  }, [phase])
 
-  const tap = (i: number, el: Element) => {
-    if (taps[i] >= NEED) return
-    const n = taps[i] + 1
-    setTaps(taps.map((t, j) => (j === i ? n : t)))
-    if (n < NEED) {
-      wobble(el, 2 + n * 1.5)
-      sfx.pop(0.7 + n * 0.12)
-      return
-    }
-    ksfx.wake()
-    sfx.sparkle()
-    if (awake + 1 === 3)
-      later(2600, () => {
-        setDone(true)
-        sfx.cheer()
+  const call = () => {
+    setPhase('call')
+    for (let i = 1; i <= STARS; i++)
+      later(i * 1000, () => {
+        setLit(i)
+        sfx.tick(0.9 + i * 0.05)
+        // spáči se začínají vrtět
+        if (i >= 4 && i % 2 === 0) document.querySelectorAll('.k-sleeper').forEach((el, j) => later(j * 130, () => wobble(el, 1 + i * 0.25)))
       })
+    KINGS.forEach((_, i) =>
+      later(STARS * 1000 + 700 + i * 1300, () => {
+        setPhase('wake')
+        setAwake(i + 1)
+        ksfx.wake()
+        sfx.sparkle()
+      }),
+    )
+    later(STARS * 1000 + 700 + 3 * 1300 + 700, () => {
+      setPhase('done')
+      sfx.cheer()
+    })
   }
 
   const px = (v: number) => v * k
+  const stage = lit < 4 ? 'Potichoučku: Králové, vstávejte…' : lit < 7 ? 'Trochu víc: Králové, vstávejte!' : 'A ještě jednou, všichni spolu!'
   return (
     <div className="layer v-bg k-bg" style={{ backgroundImage: `url(${IMG}/bg-tabor.webp)` }}>
       {KINGS.map((king, i) => {
-        const up = taps[i] >= NEED
         const [x, floor] = map(TENT_X[i], FLOOR)
-        if (up) {
+        if (awake > i) {
           const h = px(385)
           return (
             <div key={king.id}>
@@ -70,26 +76,34 @@ export default function Wake({ onDone }: StationProps) {
           )
         }
         const w = px(330)
+        const calm = lit < 4 ? 3 : lit < 8 ? 2 : 1
         return (
-          <button key={king.id} className="k-sleeper" style={{ left: x - w / 2, top: floor - w * 0.48, width: w }} onClick={(e) => tap(i, e.currentTarget)} aria-label={`Vzbudit krále ${king.name}`}>
+          <div key={king.id} className="k-sleeper" style={{ left: x - w / 2, top: floor - w * 0.48, width: w }}>
             <img src={`${IMG}/${king.id}-spi.webp`} alt="" draggable={false} />
-            {['z', 'z', 'Z'].slice(0, NEED - 1 - taps[i]).map((z, j) => (
+            {['z', 'z', 'Z'].slice(0, calm).map((z, j) => (
               <span key={j} className="k-zzz" style={{ left: `${14 + j * 9}%`, top: `${-22 - j * 26}%`, fontSize: px(44 + j * 16), animationDelay: `${j * 0.35 + i * 0.5}s` }}>
                 {z}
               </span>
             ))}
-          </button>
+          </div>
         )
       })}
 
-      {done && <img className="k-camp-star" src={`${IMG}/veci/hvezda.webp`} alt="" draggable={false} />}
-
-      {done ? (
-        <Banner id="done" title="Králové jsou vzhůru!" sub="A podívejte – na nebi svítí nová hvězda. Půjdeme za ní!" />
-      ) : (
-        <Banner id="play" title="Vzbuďte tři krále!" sub="Spí jako dudci. Ťukejte na ně, dokud se neprobudí." />
+      {phase === 'call' && (
+        <div className="k-timer">
+          {Array.from({ length: STARS }, (_, i) => (
+            <i key={i} className={i < lit ? 'on' : ''} />
+          ))}
+        </div>
       )}
-      {done && (
+      {phase === 'done' && <img className="k-camp-star" src={`${IMG}/veci/hvezda.webp`} alt="" draggable={false} />}
+
+      {phase === 'ready' && <Banner title="Králové ještě spí" sub="Zavoláme na ně všichni společně, ale jemně, ať se neleknou." />}
+      {phase === 'call' && <Banner id={stage} small title={stage} />}
+      {phase === 'wake' && <Banner id="w" small title="Dobré ráno!" />}
+      {phase === 'done' && <Banner id="done" title="Králové jsou vzhůru!" sub="A podívejte – hvězda zase svítí. Jdeme za ní!" />}
+      {phase === 'ready' && <StartButton label="Voláme" top="52vh" onClick={call} />}
+      {phase === 'done' && (
         <div className="k-small-next">
           <NextButton onClick={onDone} />
         </div>

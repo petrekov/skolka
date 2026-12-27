@@ -3,9 +3,10 @@ import { sfx } from '../../audio/engine'
 import { caravanSong, ksfx } from '../../audio/kralove'
 import type { StationProps } from '../../components/GameShell'
 import { shuffle, useCover } from '../zvyky/cover'
+import Pips from './Pips'
 import { Banner, BG_H, BG_W, Dots, IMG, NextButton, Riders, StartButton, useStation, wobble } from './common'
 
-// Velbloudí karavana: nejdřív děti velbloudy spočítají, pak doplňují, jaká deka chybí v řadě.
+// Velbloudí karavana: nejdřív děti velbloudy spočítají (odpovědi jsou puntíky, ne číslice), pak doplňují, jaká deka chybí v řadě.
 
 const COLOR = { C: 'cervena', M: 'modra', Z: 'zluta', G: 'zelena' } as const
 type Blanket = keyof typeof COLOR
@@ -103,7 +104,7 @@ export default function Camels({ onDone }: StationProps) {
               <div key={i} className={'k-camel' + (hidden ? ' hidden' : '')} style={{ width: w, animationDelay: `${-i * 0.19}s` }}>
                 <img src={`${IMG}/vel-${COLOR[c as Blanket]}.webp`} alt="" draggable={false} />
                 {hidden && <b className="k-ask">?</b>}
-                {counted > i && <b className="k-count">{i + 1}</b>}
+                {counted > i && <i className="k-count" />}
               </div>
             )
           })}
@@ -117,7 +118,7 @@ export default function Camels({ onDone }: StationProps) {
             const cls = (wrong.includes(o) ? ' wrong' : '') + (good ? ' good' : '')
             return task.kind === 'count' ? (
               <button key={o} className={'k-num' + cls} onClick={(e) => answer(o, e.currentTarget)}>
-                {o}
+                <Pips n={o as number} />
               </button>
             ) : (
               <button key={o} className={'k-pod' + cls} onClick={(e) => answer(o, e.currentTarget)} aria-label={COLOR[o as Blanket]}>
@@ -137,7 +138,7 @@ export default function Camels({ onDone }: StationProps) {
       {phase === 'ready' && <Banner title="Velbloudí karavana" sub="Králové nejedou sami. Kolik velbloudů jde s nimi? A jaké mají deky?" />}
       {(phase === 'come' || phase === 'leave') && <Banner id="come" small title="Karavana jde pouští…" />}
       {phase === 'ask' && <Banner id={'ask' + step} title={task.kind === 'count' ? 'Kolik je velbloudů?' : 'Jaká deka tu chybí?'} />}
-      {phase === 'right' && <Banner id="right" title={task.kind === 'count' ? (counted ? `${counted}…` : 'Spočítáme je!') : 'Správně!'} />}
+      {phase === 'right' && <Banner id="right" title={task.kind === 'count' ? 'Spočítáme je spolu!' : 'Správně!'} />}
       {phase === 'done' && <Banner id="done" title="Karavana je celá!" sub="Nikdo se neztratil. Počítáte jako opravdoví karavaníci." />}
       {phase === 'ready' && <StartButton top="-32vh" onClick={() => start(0)} />}
       {showRow && <Dots n={tasks.length} at={step} />}

@@ -1,14 +1,27 @@
 import { audio, env, inst, midiToFreq, noiseHit, noteToMidi, osc, repeat, seq, sfxOut, type NoteEvent, type Song } from './engine'
-import { arp, pads, waltzBass } from './places'
+import { arp, countSong, pads, waltzBass } from './places'
+import { forPiano } from './piano'
 
-// Hudba a zvuky pro Tři krále. Všechny skladby jsou vlastní, jen koleda „My tři králové“
+// Hudba a zvuky pro Tři krále. Všechno hraje klavír (piano.ts). Všechny skladby jsou vlastní, jen koleda „My tři králové“
 // je lidová (noty podle zpěvníku Zpívání u jesliček). Cestou zní orientální stupnice
 // (D Es Fis G A B C), doma v Čechách obyčejné dur.
 
 const A8 = [0, 1, 2, 3, 2, 1, 2, 1]
 
-/** Tábor v noci: tichá ukolébavka na flétnu a harfu. */
-export const campSong: Song = {
+/** Úvod s počítáním dětí. */
+export const countPiano: Song = forPiano(countSong)
+/** Vyprávění: klidné rozklady, které neruší čtení. */
+export const storySong: Song = forPiano({
+  bpm: 63,
+  stepsPerBeat: 2,
+  length: 64,
+  tracks: [
+    { inst: 'piano', events: seq('A4:4 D5:4 | C5:3 Bb4 A4:4 | G4:4 Bb4:4 | A4:8 | F4:4 A4:4 | D5:3 C5 Bb4:4 | A4:2 G4:2 E4:4 | D4:8') },
+    { inst: 'piano', events: arp(['D3+A3+D4+F4', 'F2+C3+F3+A3', 'G2+D3+G3+Bb3', 'D3+A3+D4+F4', 'D3+A3+D4+F4', 'Bb2+F3+Bb3+D4', 'A2+E3+A3+C#4', 'D3+A3+D4+F4'], A8) },
+  ],
+})
+/** Tábor v noci: tichá ukolébavka. */
+export const campSong: Song = forPiano({
   bpm: 66,
   stepsPerBeat: 2,
   length: 64,
@@ -17,9 +30,9 @@ export const campSong: Song = {
     { inst: 'harp', vel: 0.6, events: arp(['D3+A3+D4+F#4', 'D3+A3+D4+F#4', 'G2+D3+G3+Bb3', 'D3+A3+D4+F#4', 'D3+A3+D4+F#4', 'C3+G3+C4+Eb4', 'Eb3+G3+Bb3+Eb4', 'D3+A3+D4+F#4'], A8) },
     { inst: 'strings', vel: 0.4, events: pads(['D3+A3', 'D3+A3', 'G2+D3', 'D3+A3', 'D3+A3', 'C3+G3', 'Eb3+Bb3', 'D3+A3'], 8) },
   ],
-}
+})
 /** Hledání hvězdy: třpytivé zvonky nad harfou. */
-export const seekSong: Song = {
+export const seekSong: Song = forPiano({
   bpm: 80,
   stepsPerBeat: 2,
   length: 64,
@@ -28,9 +41,9 @@ export const seekSong: Song = {
     { inst: 'harp', vel: 0.55, events: arp(['D3+A3+D4', 'G2+D3+Bb3', 'C3+G3+Eb4', 'D3+A3+F#4', 'D3+A3+D4', 'C3+G3+Eb4', 'Eb3+Bb3+G4', 'D3+A3+F#4'], [0, 1, 2, 1, 3, 2, 1, 2]) },
     { inst: 'strings', vel: 0.35, events: pads(['D3+A3', 'G2+D3', 'C3+G3', 'D3+A3', 'D3+A3', 'C3+G3', 'Eb3+Bb3', 'D3+A3'], 8) },
   ],
-}
+})
 /** Karavana: houpavý krok velbloudů. */
-export const caravanSong: Song = {
+export const caravanSong: Song = forPiano({
   bpm: 96,
   stepsPerBeat: 2,
   length: 64,
@@ -40,9 +53,9 @@ export const caravanSong: Song = {
     { inst: 'tom', vel: 0.55, events: repeat(seq('D2 - - A2 D2 - A2 -'), 8, 64) },
     { inst: 'hat', vel: 0.3, events: repeat(seq('- - C6 - - - C6 C6'), 8, 64) },
   ],
-}
+})
 /** Kolem hlídačů: po špičkách (pizzicato a fagot). */
-export const sneakSong: Song = {
+export const sneakSong: Song = forPiano({
   bpm: 104,
   stepsPerBeat: 2,
   length: 32,
@@ -51,9 +64,9 @@ export const sneakSong: Song = {
     { inst: 'bassoon', vel: 0.7, events: seq('D3 - - - A2 - - - | G2 - - - D3 - - - | F#2 - - - G2 - - - | A2 - Bb2 - D3 - - -') },
     { inst: 'marimba', vel: 0.3, events: repeat(seq('- - D6 - - - A5 -'), 8, 32) },
   ],
-}
+})
 /** Dary a koruny: vznešená, ale hravá melodie ve stanu. */
-export const treasureSong: Song = {
+export const treasureSong: Song = forPiano({
   bpm: 88,
   stepsPerBeat: 2,
   length: 64,
@@ -62,9 +75,9 @@ export const treasureSong: Song = {
     { inst: 'pluck', vel: 0.6, events: seq('D3:2 A3:2 D3:2 A3:2 | G2:2 D3:2 D3:2 A3:2 | A2:2 E3:2 A2:2 E3:2 | D3:2 A3:2 D3:2 A3:2 | G2:2 D3:2 E3:2 B3:2 | D3:2 A3:2 D3:2 A3:2 | G2:2 D3:2 A2:2 E3:2 | A2:2 A2:2 D3:4') },
     { inst: 'strings', vel: 0.35, events: pads(['D3+A3', 'G2+D3', 'A2+E3', 'D3+A3', 'E3+B3', 'D3+A3', 'A2+E3', 'D3+A3'], 8) },
   ],
-}
+})
 /** Betlém: tichá ukolébavka na tři doby. */
-export const stableSong: Song = {
+export const stableSong: Song = forPiano({
   bpm: 72,
   stepsPerBeat: 2,
   length: 48,
@@ -87,9 +100,9 @@ export const stableSong: Song = {
     { inst: 'strings', vel: 0.4, events: pads(['F2+C3', 'D3+A3', 'G2+D3', 'F2+C3', 'Bb2+F3', 'D3+A3', 'C3+G3', 'F2+C3'], 6) },
     { inst: 'bell', vel: 0.2, events: repeat(seq('- - - - C6 - - - - - A5 -'), 12, 48) },
   ],
-}
+})
 /** Doma: svěcená křída a koláč – veselý venkovský valčík. */
-export const homeSong: Song = {
+export const homeSong: Song = forPiano({
   bpm: 116,
   stepsPerBeat: 2,
   length: 48,
@@ -111,9 +124,9 @@ export const homeSong: Song = {
     },
     { inst: 'hat', vel: 0.22, events: repeat(seq('- - C6 - C6 -'), 6, 48) },
   ],
-}
+})
 /** Zasněžená vesnice před koledou: jen zvonkohra v dálce. */
-export const villageSong: Song = {
+export const villageSong: Song = forPiano({
   bpm: 60,
   stepsPerBeat: 2,
   length: 32,
@@ -121,7 +134,7 @@ export const villageSong: Song = {
     { inst: 'bell', vel: 0.25, events: seq('- - D6:2 B5:4 | - - A5:2 G5:4 | - - B5:2 A5:4 | - - G5:2 D5:4') },
     { inst: 'strings', vel: 0.35, events: pads(['G2+D3', 'C3+G3', 'D3+A3', 'G2+D3'], 8) },
   ],
-}
+})
 
 // ---------- koleda My tři králové (lidová, 3/4, G dur, předtaktí) ----------
 /** Slova po půlslokách – každý z šesti domků dostane jednu. */
@@ -157,18 +170,17 @@ const each = <T,>(f: (v: number) => T[]) => Array.from({ length: VERSES }, (_, v
 const shift = (ev: NoteEvent[], by: number) => ev.map((e) => ({ ...e, step: e.step + by }))
 
 /** Celá koleda se třemi slokami, po dohrání začne znovu. */
-export const carolSong: Song = {
+export const carolSong: Song = forPiano({
   bpm: CAROL_BPM,
   stepsPerBeat: 2,
   length: CAROL_INTRO + VERSES * CAROL_VERSE,
   tracks: [
     { inst: 'flute', vel: 1.1, events: each((v) => carolMelody(verseStart(v), 12)) },
-    { inst: 'bell', vel: 0.5, events: each((v) => carolMelody(verseStart(v), 12)) },
     { inst: 'harp', vel: 0.75, events: [...waltzBass([['G2', 'B3+D4'], ['D3', 'A3+C4']]), ...each((v) => shift(waltzBass(CAROL_CH), verseStart(v)))] },
     { inst: 'strings', vel: 0.4, events: each((v) => shift(pads(['G2+D3', 'G2+D3', 'D3+A3', 'G2+D3', 'E3+B3', 'A2+E3', 'D3+A3', 'G2+D3'], 6), verseStart(v))) },
     { inst: 'hat', vel: 0.25, events: repeat(seq('- - C6 - C6 -'), 6, CAROL_INTRO + VERSES * CAROL_VERSE) },
   ],
-}
+})
 const CAROL_STEP = 60 / CAROL_BPM / 2
 
 /** Který řádek koledy (0–5) se právě zpívá, podle času od začátku skladby; -1 = předehra. */
@@ -179,7 +191,7 @@ export function carolLineAt(sec: number): number {
   return s < CAROL_INTRO - 2 ? -1 : k > 5 ? 5 : k
 }
 
-/** Zahraje jednu půlsloku na zvonečky a harfu. Vrací délku v ms. */
+/** Zahraje jednu půlsloku na klavír. Vrací délku v ms. */
 export function playCarolLine(line: number): number {
   const second = line % 2 === 1
   const t = audio().currentTime + 0.05
@@ -187,12 +199,11 @@ export function playCarolLine(line: number): number {
   for (const e of melody)
     for (const m of e.midi) {
       const at = t + e.step * CAROL_STEP
-      inst.bell(sfxOut(), at, midiToFreq(m + 12), e.dur * CAROL_STEP, 1)
-      inst.flute(sfxOut(), at, midiToFreq(m + 12), e.dur * CAROL_STEP, 0.8)
+      inst.piano(sfxOut(), at, midiToFreq(m + 12), e.dur * CAROL_STEP, 1)
     }
   const off = second ? 0 : 2
   for (const e of waltzBass(second ? CAROL_CH.slice(4) : CAROL_CH.slice(0, 4)))
-    for (const m of e.midi) inst.harp(sfxOut(), t + (e.step + off) * CAROL_STEP, midiToFreq(m), 1, 0.6)
+    for (const m of e.midi) inst.piano(sfxOut(), t + (e.step + off) * CAROL_STEP, midiToFreq(m), 0.5, 0.45)
   return (off + 24) * CAROL_STEP * 1000
 }
 
